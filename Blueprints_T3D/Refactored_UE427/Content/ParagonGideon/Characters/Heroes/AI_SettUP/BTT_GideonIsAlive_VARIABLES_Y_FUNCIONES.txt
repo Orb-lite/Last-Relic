@@ -1,0 +1,27 @@
+================================================================================
+ASSET: BTT_GideonIsAlive (Refactorizado · BTService)
+RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d
+CLASE PADRE: UBTService_BlueprintBase
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - IsAliveKeyName | Tipo UE4: Name | Default: "is alive" | Categoria: Blackboard
+   - GideonLife | Tipo UE4: Float | Default: 1000 | Categoria: Gideon
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: BTService_BlueprintBase
+   Acciones: Cast To Gideon, Set Value as Bool
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#22C55E] 1. FIX CRITICO: Usar Event Receive Tick AI (Controlled Pawn) en lugar de Event Tick (OwnerActor)
+   - [#8B5CF6] 2. Sincroniza clave Blackboard "is alive" (As Gideon -> life > 0)
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

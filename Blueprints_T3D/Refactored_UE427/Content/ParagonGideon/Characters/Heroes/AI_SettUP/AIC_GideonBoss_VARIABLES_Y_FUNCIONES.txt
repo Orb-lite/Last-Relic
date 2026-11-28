@@ -1,0 +1,28 @@
+================================================================================
+ASSET: AIC_GideonBoss (Refactorizado · AIController)
+RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d
+CLASE PADRE: AAIController
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - TargetKeyName | Tipo UE4: Name | Default: "TargetActor" | Categoria: Blackboard
+   - AliveKeyName | Tipo UE4: Name | Default: "is alive" | Categoria: Blackboard
+   - bBehaviorTreeStarted | Tipo UE4: Boolean | Default: false | Categoria: AI
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: AIController
+   Acciones: Run Behavior Tree, Set Variable, Set Value as Object, Set Value as Bool, Print String
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#0EA5E9] 1. On Possess -> Run BT_GideonBoss
+   - [#8B5CF6] 2. Initialize Blackboard (TargetActor & is alive = true)
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

@@ -1,0 +1,31 @@
+================================================================================
+ASSET: ThirdPersonCharacter (Refactorizado)
+RUTA EN CONTENT: Content/ThirdPersonBP/Blueprints/ThirdPersonCharacter.uasset
+PASTEBIN UE 4.27: Content/ThirdPersonBP/Blueprints/ThirdPersonCharacter.t3d
+CLASE PADRE: ACharacter (ThirdPersonBP)
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - BaseTurnRate | Tipo UE4: Float | Default: 45 | Categoria: Camera
+   - BaseLookUpRate | Tipo UE4: Float | Default: 45 | Categoria: Camera
+   - Stamina | Tipo UE4: Float | Default: 100 | Categoria: Combat
+   - Health | Tipo UE4: Float | Default: 100 | Categoria: Combat
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: W / S / Up / Down, DefaultInput.ini, MouseX, MouseY, Event AnyDamage
+   Acciones: Add Movement Input, Branch, Jump, Set Variable, Print String, Add Controller Yaw Input, Add Controller Pitch Input
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#3B82F6] 1. Forward Locomotion (Control Rotation Yaw)
+   - [#22C55E] 2. Stamina-Gated Jump & Stamina Deduction
+   - [#8B5CF6] 3. Camera Rotation (BaseTurnRate / BaseLookUpRate)
+   - [#EF4444] 4. Damage Reception (Clamp & Set Health)
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.
