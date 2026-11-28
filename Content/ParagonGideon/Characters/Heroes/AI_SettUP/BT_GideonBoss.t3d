@@ -1,0 +1,29 @@
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_0"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/EventBeginPlay.EventBeginPlay_C Name="EventBeginPlay_C_0"
+   End Object
+   Begin Object Name="EventBeginPlay_C_0"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+   End Object
+   ClassData=(AssetName="EventBeginPlay",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/EventBeginPlay",ClassName="EventBeginPlay_C")
+   NodeInstance=EventBeginPlay_C'"EventBeginPlay_C_0"'
+   CopySubNodeIndex=0
+   NodePosX=60
+   NodePosY=80
+   NodeGuid=5017CDE55CF79E3D0CE053D8C2C0E784
+   CustomProperties Pin (PinId=DA993188B4B60FDC6E2F3E542A817665,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_1"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/PrintString.PrintString_C Name="PrintString_C_1"
+   End Object
+   Begin Object Name="PrintString_C_1"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=EventBeginPlay_C'"BehaviorTreeGraphNode_Task_0.EventBeginPlay_C_0"'
+   End Object
+   ClassData=(AssetName="PrintString",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/PrintString",ClassName="PrintString_C")
+   NodeInstance=PrintString_C'"PrintString_C_1"'
+   CopySubNodeIndex=1
+   NodePosX=380
+   NodePosY=80
+   NodeGuid=67EC5DB1D0D75DA9B73B00184EE02410
+   CustomProperties Pin (PinId=6E26EDFCF96399709745748C6754E0C9,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_0 81D0C481ADD268AD2C02AC2C33E51114,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object

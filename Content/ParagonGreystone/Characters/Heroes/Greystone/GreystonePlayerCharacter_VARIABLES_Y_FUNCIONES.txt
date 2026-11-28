@@ -1,0 +1,28 @@
+================================================================================
+ASSET: GreystonePlayerCharacter (Refactorizado)
+RUTA EN CONTENT: Content/ParagonGreystone/Characters/Heroes/Greystone/GreystonePlayerCharacter.uasset
+PASTEBIN UE 4.27: Content/ParagonGreystone/Characters/Heroes/Greystone/GreystonePlayerCharacter.t3d
+CLASE PADRE: ACharacter (ParagonGreystone)
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - Attacking | Tipo UE4: Boolean | Default: false | Categoria: Combat
+   - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Combat
+   - BaseTurnRate | Tipo UE4: Float | Default: 45 | Categoria: Camera
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: Left Mouse Button, MouseX
+   Acciones: Branch, Set Variable, Switch on Int, Play Anim Montage, Spawn Emitter at Location, Delay, Add Controller Yaw Input
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#3B82F6] 1. Combat Guard, Combo Switch & Recovery
+   - [#10B981] 2. Camera Yaw Input (BaseTurnRate)
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

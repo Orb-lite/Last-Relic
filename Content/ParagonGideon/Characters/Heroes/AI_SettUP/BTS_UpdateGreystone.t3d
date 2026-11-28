@@ -1,0 +1,103 @@
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_0"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/EventReceiveTickAI.EventReceiveTickAI_C Name="EventReceiveTickAI_C_0"
+   End Object
+   Begin Object Name="EventReceiveTickAI_C_0"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+   End Object
+   ClassData=(AssetName="EventReceiveTickAI",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/EventReceiveTickAI",ClassName="EventReceiveTickAI_C")
+   NodeInstance=EventReceiveTickAI_C'"EventReceiveTickAI_C_0"'
+   CopySubNodeIndex=0
+   NodePosX=60
+   NodePosY=80
+   NodeGuid=5017CDE55CF79E3D0CE053D8C2C0E784
+   CustomProperties Pin (PinId=DA993188B4B60FDC6E2F3E542A817665,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_1"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/CastToGideon.CastToGideon_C Name="CastToGideon_C_1"
+   End Object
+   Begin Object Name="CastToGideon_C_1"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+      ParentNode=EventReceiveTickAI_C'"BehaviorTreeGraphNode_Task_0.EventReceiveTickAI_C_0"'
+   End Object
+   ClassData=(AssetName="CastToGideon",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/CastToGideon",ClassName="CastToGideon_C")
+   NodeInstance=CastToGideon_C'"CastToGideon_C_1"'
+   CopySubNodeIndex=1
+   NodePosX=380
+   NodePosY=80
+   NodeGuid=67EC5DB1D0D75DA9B73B00184EE02410
+   CustomProperties Pin (PinId=6E26EDFCF96399709745748C6754E0C9,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_0 81D0C481ADD268AD2C02AC2C33E51114,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_2"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/Branch.Branch_C Name="Branch_C_2"
+   End Object
+   Begin Object Name="Branch_C_2"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+      ParentNode=CastToGideon_C'"BehaviorTreeGraphNode_Task_1.CastToGideon_C_1"'
+   End Object
+   ClassData=(AssetName="Branch",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/Branch",ClassName="Branch_C")
+   NodeInstance=Branch_C'"Branch_C_2"'
+   CopySubNodeIndex=2
+   NodePosX=690
+   NodePosY=80
+   NodeGuid=C9B4E40071A1F914B8151D14EF9680AD
+   CustomProperties Pin (PinId=EBC9A8DD1752B959FC9B11848965C0E0,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_1 0DB991F5FA12ACD1F7AB3D246425D568,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_3"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/SetValueasBool.SetValueasBool_C Name="SetValueasBool_C_3"
+   End Object
+   Begin Object Name="SetValueasBool_C_3"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+      ParentNode=Branch_C'"BehaviorTreeGraphNode_Task_2.Branch_C_2"'
+   End Object
+   ClassData=(AssetName="SetValueasBool",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/SetValueasBool",ClassName="SetValueasBool_C")
+   NodeInstance=SetValueasBool_C'"SetValueasBool_C_3"'
+   CopySubNodeIndex=3
+   NodePosX=1000
+   NodePosY=80
+   NodeGuid=A45B51138F4226D32B1977C011755F6A
+   CustomProperties Pin (PinId=9163EDFE05CBFCB294A8114C9BFC850B,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_2 99C2F7A467461EECFE84E948F9716755,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_4"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/SetValueasFloat.SetValueasFloat_C Name="SetValueasFloat_C_4"
+   End Object
+   Begin Object Name="SetValueasFloat_C_4"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+      ParentNode=SetValueasBool_C'"BehaviorTreeGraphNode_Task_3.SetValueasBool_C_3"'
+   End Object
+   ClassData=(AssetName="SetValueasFloat",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/SetValueasFloat",ClassName="SetValueasFloat_C")
+   NodeInstance=SetValueasFloat_C'"SetValueasFloat_C_4"'
+   CopySubNodeIndex=4
+   NodePosX=1310
+   NodePosY=80
+   NodeGuid=0623D762300CC23E362F155CAE3BBB87
+   CustomProperties Pin (PinId=D578EF5FCE98461B1BE0A94450AF3FA2,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_3 D5219C1754C5BFDB81E423CCCAF2C662,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_5"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/EventTick.EventTick_C Name="EventTick_C_5"
+   End Object
+   Begin Object Name="EventTick_C_5"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+   End Object
+   ClassData=(AssetName="EventTick",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/EventTick",ClassName="EventTick_C")
+   NodeInstance=EventTick_C'"EventTick_C_5"'
+   CopySubNodeIndex=5
+   NodePosX=60
+   NodePosY=280
+   NodeGuid=B1E05434FDC239A84C226D9C63F54011
+   CustomProperties Pin (PinId=E40650296CCCBCF588CAECDCF2FBC54C,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_6"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/Branch.Branch_C Name="Branch_C_6"
+   End Object
+   Begin Object Name="Branch_C_6"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone"'
+      ParentNode=EventTick_C'"BehaviorTreeGraphNode_Task_5.EventTick_C_5"'
+   End Object
+   ClassData=(AssetName="Branch",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/Branch",ClassName="Branch_C")
+   NodeInstance=Branch_C'"Branch_C_6"'
+   CopySubNodeIndex=6
+   NodePosX=380
+   NodePosY=280
+   NodeGuid=B24115E000D6AABCB297BF5C9EE1D305
+   CustomProperties Pin (PinId=E80B977D5B0CD411B307436CC53BADA8,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_5 1B0218B0EC0F0168F70D19D8723878D1,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object

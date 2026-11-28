@@ -1,0 +1,31 @@
+================================================================================
+ASSET: GideonPlayerCharacter (Refactorizado)
+RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d
+CLASE PADRE: ACharacter (ParagonGideon)
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - Attacking | Tipo UE4: Boolean | Default: false | Categoria: Combat
+   - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Combat
+   - Mana | Tipo UE4: Float | Default: 100 | Categoria: Abilities
+   - ManaCost | Tipo UE4: Float | Default: 15 | Categoria: Abilities
+   - CastDamage | Tipo UE4: Float | Default: 40 | Categoria: Combat
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: Left Mouse Button
+   Acciones: Branch, Set Variable, Sequence, Play Anim Montage, Spawn Emitter at Location, Delay, LineTraceByChannel, Cast To Greystone, Apply Damage, Print String
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#8B5CF6] 1. Mana Check, Cost Deduction & Combat Lock
+   - [#EC4899] 2. Montage, Dark Storm VFX & Cooldown Reset
+   - [#EF4444] 3. Arcane LineTrace & Apply Damage to Greystone
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

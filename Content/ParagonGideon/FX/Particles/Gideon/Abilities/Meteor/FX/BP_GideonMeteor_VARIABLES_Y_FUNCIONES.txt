@@ -1,0 +1,36 @@
+================================================================================
+ASSET: BP_GideonMeteor (Javelin Top-Attack CoD · 6 Módulos)
+RUTA EN CONTENT: Content/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/BP_GideonMeteor.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/BP_GideonMeteor.t3d
+CLASE PADRE: AActor (ParagonGideon Javelin-Style Meteor)
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - AscentHeight | Tipo UE4: Float | Default: 1400 | Categoria: Javelin Trajectory
+   - AscentDuration | Tipo UE4: Float | Default: 0.55 | Categoria: Javelin Trajectory
+   - DirectDamage | Tipo UE4: Float | Default: 18 | Categoria: Meteor
+   - AreaDamage | Tipo UE4: Float | Default: 28 | Categoria: Meteor
+   - BurnDamage | Tipo UE4: Float | Default: 6 | Categoria: Meteor
+   - ExplosionRadius | Tipo UE4: Float | Default: 340 | Categoria: Meteor
+   - GreystoneLife | Tipo UE4: Float | Default: 144 | Categoria: Simulation
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: Event BeginPlay, SphereCollision
+   Acciones: Spawn Emitter at Location, Play Sound at Location, Set Actor Rotation, Print String, Delay, Set Actor Location, Set Homing Target Component, Branch, DoOnce, Cast To Greystone, Apply Radial Damage, DestroyActor, Set Collision Enabled, Set Actor Hidden In Game, Stop Movement Immediately, Apply Damage
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#2563EB] Módulo 1 · Fase 1 Javelin: Lock-On & Eyección Vertical (+82° Pitch)
+   - [#EA580C] Módulo 2 · Fase 2 Javelin: Ascenso Cenit (Z+1400) & Picada Top-Attack (-90°)
+   - [#0891B2] Módulo 3 · Detección Overlap, Filtro Instigator & DoOnce
+   - [#D97706] Módulo 4 · Impacto Top-Attack sobre Cobertura / Suelo (Cast Failed AoE)
+   - [#DC2626] Módulo 5 · Impacto Directo (-18 HP) & Detonación Termobárica AoE (-28 HP · R=340)
+   - [#10B981] Módulo 6 · Cráter Incendiario Residual (-6 HP) & Limpieza
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

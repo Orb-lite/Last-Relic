@@ -1,0 +1,35 @@
+================================================================================
+ASSET: BP_GideonBurden (Refactorizado · 6 Módulos)
+RUTA EN CONTENT: Content/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/BP_GideonBurden.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/BP_GideonBurden.t3d
+CLASE PADRE: AActor (ParagonGideon Burden Projectile)
+TIPO: Blueprint Graph (K2Node_*)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - InitialDamage | Tipo UE4: Float | Default: 8 | Categoria: Burden
+   - TickDamage | Tipo UE4: Float | Default: 3 | Categoria: Burden
+   - SlowSpeed | Tipo UE4: Float | Default: 320 | Categoria: Burden
+   - NormalSpeed | Tipo UE4: Float | Default: 600 | Categoria: Burden
+   - GreystoneLife | Tipo UE4: Float | Default: 144 | Categoria: Simulation
+   - GreystoneWalkSpeed | Tipo UE4: Float | Default: 600 | Categoria: Simulation
+
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: Event BeginPlay, SphereCollision
+   Acciones: Spawn Emitter at Location, Set Homing Target Component, Print String, Branch, Cast To Greystone, DestroyActor, Set Collision Enabled, Set Actor Hidden In Game, Stop Movement Immediately, Apply Damage, Spawn Emitter Attached, Set Max Walk Speed, ForLoop, Delay
+
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#2563EB] Módulo 1 · Lanzamiento & Homing (BeginPlay)
+   - [#0891B2] Módulo 2 · Detección Overlap & Filtro Instigator
+   - [#D97706] Módulo 3 · Impacto en Mundo / Muro (Cast Failed)
+   - [#7C3AED] Módulo 4 · Impacto Greystone & Daño Inicial (-8 HP)
+   - [#DC2626] Módulo 5 · Debuff Slow (320) & Loop DoT (3x -3 HP)
+   - [#10B981] Módulo 6 · Restaurar Velocidad (600) & Limpieza
+
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.
