@@ -10,7 +10,7 @@ TIPO: Blueprint Graph (K2Node_*)
    - BaseTurnRate | Tipo UE4: Float | Default: 45 | Categoria: Camera
    - BaseLookUpRate | Tipo UE4: Float | Default: 45 | Categoria: Camera
    - Stamina | Tipo UE4: Float | Default: 100 | Categoria: Combat
-   - Health | Tipo UE4: Float | Default: 100 | Categoria: Combat
+   - Health | Tipo UE4: Float | Default: 455 | Categoria: Combat
 
 2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
    Eventos: W / S / Up / Down, DefaultInput.ini, MouseX, MouseY, Event AnyDamage

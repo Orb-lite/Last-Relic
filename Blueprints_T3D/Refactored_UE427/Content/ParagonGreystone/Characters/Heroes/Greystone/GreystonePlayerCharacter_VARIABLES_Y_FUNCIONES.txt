@@ -7,6 +7,12 @@ TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - GeneralLevel | Tipo UE4: Integer | Default: 35 | Categoria: GDD Warrior Lv35
+   - SwordLevel | Tipo UE4: Integer | Default: 35 | Categoria: GDD Warrior Lv35
+   - WeaponAtk | Tipo UE4: Float | Default: 38 | Categoria: Sword (Blue Rare)
+   - WeaponTier | Tipo UE4: String | Default: "Blue (Rare · Frost)" | Categoria: Sword (Blue Rare)
+   - Health | Tipo UE4: Float | Default: 455 | Categoria: Health
+   - Ether | Tipo UE4: Float | Default: 610 | Categoria: GDD Warrior Lv35
    - Attacking | Tipo UE4: Boolean | Default: false | Categoria: Combat
    - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Combat
    - BaseTurnRate | Tipo UE4: Float | Default: 45 | Categoria: Camera

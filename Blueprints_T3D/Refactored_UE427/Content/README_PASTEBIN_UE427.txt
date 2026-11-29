@@ -29,19 +29,25 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
    Nombre: BP_GideonMeteor (Javelin Top-Attack CoD · 6 Módulos)
    Padre:  AActor (ParagonGideon Javelin-Style Meteor)
    Estado: 0 errores (blindado) | 53 nodos | 70 cables
-   Vars:   AscentHeight (Float = 1400), AscentDuration (Float = 0.55), DirectDamage (Float = 18), AreaDamage (Float = 28), BurnDamage (Float = 6), ExplosionRadius (Float = 340), GreystoneLife (Float = 144)
+   Vars:   WizardLevel (Integer = 45), MagicLevel (Integer = 45), EtherCost (Float = 45), AscentHeight (Float = 1400), AscentDuration (Float = 0.55), DirectDamage (Float = 32), AreaDamage (Float = 58), BurnDamage (Float = 12), ExplosionRadius (Float = 340), GreystoneLife (Float = 455)
 
 [Blueprint] Content/Chest_BlueTier.t3d
    Nombre: Chest_BlueTier (Refactorizado)
    Padre:  AActor (Relic + VaRest)
    Estado: 0 errores (blindado) | 16 nodos | 19 cables
-   Vars:   RelicName (String = "ice_Sword_BlueTier"), bChestOpened (Boolean = false), EndpointURL (String = "https://api.last-relic.local/relics/claim")
+   Vars:   RelicName (String = "ice_Sword_BlueTier"), WeaponTier (String = "Blue (Rare · Astral Alchemy)"), ElementalAffix (String = "Frost (-20% Speed 3s)"), WeaponAtk (Float = 38), RequiredSwordLevel (Integer = 30), bChestOpened (Boolean = false), EndpointURL (String = "https://api.last-relic.local/relics/claim")
 
 [Blueprint] Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d
    Nombre: Main_UI (Refactorizado)
    Padre:  UUserWidget (UMG)
    Estado: 0 errores (blindado) | 9 nodos | 8 cables
-   Vars:   Health (Float = 100), HealthPrefix (String = "HP Greystone: ")
+   Vars:   Health (Float = 455), HealthPrefix (String = "Lv.35 Warrior HP: ")
+
+[Blueprint] Content/InfinityBladeAdversaries/Enemy/Enemy_Troll/BP_EnemyTroll.t3d
+   Nombre: BP_EnemyTroll (Gorila Brute · SK_Troll_Poison Lv.38)
+   Padre:  ACharacter (InfinityBladeAdversaries/Enemy_Troll)
+   Estado: 0 errores (blindado) | 58 nodos | 74 cables
+   Vars:   GeneralLevel (Integer = 38), ClubLevel (Integer = 38), DefenseLevel (Integer = 32), ArmorDef (Float = 78), Health (Float = 873), MaxHealth (Float = 873), AggroRange (Float = 1400), AttackRange (Float = 240), AttackCount (Integer = 0), bIsAttacking (Boolean = false), HandSwipeDamage (Float = 26), OverheadDamage (Float = 42), ChargeDamage (Float = 34), PoisonDamage (Float = 18)
 
 [Blueprint] Content/ModularGothicFantasyEnvironment/Blueprints/LanternMasterBP.t3d
    Nombre: LanternMasterBP (Refactorizado)
@@ -52,8 +58,8 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
 [Blueprint] Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d
    Nombre: Greystone (Refactorizado)
    Padre:  ACharacter (ModularGothicFantasyEnvironment)
-   Estado: 0 errores (blindado) | 33 nodos | 42 cables
-   Vars:   AttackCount (Integer = 0), Stamina (Float = 100), AttackStaminaCost (Float = 15), BaseDamage (Float = 35), Health (Float = 100), MaxHealth (Float = 100)
+   Estado: 0 errores (blindado) | 34 nodos | 43 cables
+   Vars:   GeneralLevel (Integer = 35), SwordLevel (Integer = 35), DefenseLevel (Integer = 30), WeaponMastery (Float = 0.5), WeaponAtk (Float = 38), WeaponTier (String = "Blue (Rare · Astral Alchemy · Frost)"), ArmorDef (Float = 75), AttackCount (Integer = 0), Stamina (Float = 100), AttackStaminaCost (Float = 15), BaseDamage (Float = 36.2), Health (Float = 455), MaxHealth (Float = 455), Ether (Float = 610)
 
 [Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d
    Nombre: AIC_GideonBoss (Refactorizado · AIController)
@@ -65,13 +71,13 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
    Nombre: BP_GideonBurden (Refactorizado · 6 Módulos)
    Padre:  AActor (ParagonGideon Burden Projectile)
    Estado: 0 errores (blindado) | 34 nodos | 40 cables
-   Vars:   InitialDamage (Float = 8), TickDamage (Float = 3), SlowSpeed (Float = 320), NormalSpeed (Float = 600), GreystoneLife (Float = 144), GreystoneWalkSpeed (Float = 600)
+   Vars:   WizardLevel (Integer = 45), MagicLevel (Integer = 45), EtherCost (Float = 40), InitialDamage (Float = 24), TickDamage (Float = 9), SlowSpeed (Float = 240), NormalSpeed (Float = 600), GreystoneLife (Float = 455), GreystoneWalkSpeed (Float = 600)
 
 [BehaviorTree] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d
    Nombre: BT_GideonBoss (Refactorizado · Árbol)
    Padre:  UBehaviorTree (BB_GideonBoss)
    Estado: 0 errores (blindado) | 10 nodos | 9 cables
-   Vars:   GideonLife (Float = 1000), AttackRange (Float = 260), AttackCount (Integer = 0)
+   Vars:   GideonLife (Float = 999), AttackRange (Float = 260), AttackCount (Integer = 0)
 
 [Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d
    Nombre: BTS_UpdateGreystone (Refactorizado · BTService)
@@ -83,13 +89,13 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
    Nombre: BTT_GideonComboAttack (Refactorizado · 2 Ataques)
    Padre:  UBTTask_BlueprintBase
    Estado: 0 errores (blindado) | 26 nodos | 44 cables
-   Vars:   AttackCount (Name = "AttackCount"), GideonLife (Float = 1000), GideonMesh (Object Reference (Actor/Component) = "Gideon.Mesh")
+   Vars:   AttackCount (Name = "AttackCount"), WizardLevel (Integer = 45), MagicLevel (Integer = 45), GideonLife (Float = 999), GideonMesh (Object Reference (Actor/Component) = "Gideon.Mesh")
 
 [Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d
    Nombre: BTT_GideonIsAlive (Refactorizado · BTService)
    Padre:  UBTService_BlueprintBase
    Estado: 0 errores (blindado) | 8 nodos | 10 cables
-   Vars:   IsAliveKeyName (Name = "is alive"), GideonLife (Float = 1000)
+   Vars:   IsAliveKeyName (Name = "is alive"), GideonLife (Float = 999)
 
 [Blueprint] Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_BossAI.t3d
    Nombre: Gideon_BossAI (vs Greystone)
@@ -100,8 +106,8 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
 [Blueprint] Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d
    Nombre: GideonPlayerCharacter (Refactorizado)
    Padre:  ACharacter (ParagonGideon)
-   Estado: 0 errores (blindado) | 38 nodos | 44 cables
-   Vars:   Attacking (Boolean = false), AttackCount (Integer = 0), Mana (Float = 100), ManaCost (Float = 15), CastDamage (Float = 40), life (Float = 1000), max life (Float = 1000)
+   Estado: 0 errores (blindado) | 39 nodos | 45 cables
+   Vars:   GeneralLevel (Integer = 45), MagicLevel (Integer = 45), DefenseLevel (Integer = 41), ArmorDef (Float = 90), Attacking (Boolean = false), AttackCount (Integer = 0), Mana (Float = 760), ManaCost (Float = 40), CastDamage (Float = 83.6), life (Float = 999), max life (Float = 999)
 
 [Blueprint] Content/ParagonGreystone/Characters/Heroes/Greystone/Greystone_AnimBlueprint.t3d
    Nombre: Greystone_AnimBlueprint (Refactorizado)
@@ -113,7 +119,7 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
    Nombre: GreystonePlayerCharacter (Refactorizado)
    Padre:  ACharacter (ParagonGreystone)
    Estado: 0 errores (blindado) | 19 nodos | 21 cables
-   Vars:   Attacking (Boolean = false), AttackCount (Integer = 0), BaseTurnRate (Float = 45)
+   Vars:   GeneralLevel (Integer = 35), SwordLevel (Integer = 35), WeaponAtk (Float = 38), WeaponTier (String = "Blue (Rare · Frost)"), Health (Float = 455), Ether (Float = 610), Attacking (Boolean = false), AttackCount (Integer = 0), BaseTurnRate (Float = 45)
 
 [Blueprint] Content/QuadrapedCreatures/Barghest/Blueprint/BP_BARGHEST_OptionsSetUp.t3d
    Nombre: BP_BARGHEST_OptionsSetUp (Refactorizado)
@@ -125,7 +131,7 @@ RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
    Nombre: ThirdPersonCharacter (Refactorizado)
    Padre:  ACharacter (ThirdPersonBP)
    Estado: 0 errores (blindado) | 27 nodos | 25 cables
-   Vars:   BaseTurnRate (Float = 45), BaseLookUpRate (Float = 45), Stamina (Float = 100), Health (Float = 100)
+   Vars:   BaseTurnRate (Float = 45), BaseLookUpRate (Float = 45), Stamina (Float = 100), Health (Float = 455)
 
 [Blueprint] Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode.t3d
    Nombre: ThirdPersonGameMode (Refactorizado)

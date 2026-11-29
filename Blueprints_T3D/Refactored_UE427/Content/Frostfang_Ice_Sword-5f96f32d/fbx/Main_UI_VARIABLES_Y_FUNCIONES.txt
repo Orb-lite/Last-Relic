@@ -7,8 +7,8 @@ TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - Health | Tipo UE4: Float | Default: 100 | Categoria: HUD
-   - HealthPrefix | Tipo UE4: String | Default: "HP Greystone: " | Categoria: HUD
+   - Health | Tipo UE4: Float | Default: 455 | Categoria: HUD
+   - HealthPrefix | Tipo UE4: String | Default: "Lv.35 Warrior HP: " | Categoria: HUD
 
 2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
    Eventos: Event Tick

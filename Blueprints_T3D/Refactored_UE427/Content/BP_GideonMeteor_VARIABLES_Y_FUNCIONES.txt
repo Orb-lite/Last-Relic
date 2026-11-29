@@ -7,13 +7,16 @@ TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - WizardLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
+   - MagicLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
+   - EtherCost | Tipo UE4: Float | Default: 45 | Categoria: GDD Wizard Lv45
    - AscentHeight | Tipo UE4: Float | Default: 1400 | Categoria: Javelin Trajectory
    - AscentDuration | Tipo UE4: Float | Default: 0.55 | Categoria: Javelin Trajectory
-   - DirectDamage | Tipo UE4: Float | Default: 18 | Categoria: Meteor
-   - AreaDamage | Tipo UE4: Float | Default: 28 | Categoria: Meteor
-   - BurnDamage | Tipo UE4: Float | Default: 6 | Categoria: Meteor
+   - DirectDamage | Tipo UE4: Float | Default: 32 | Categoria: Meteor (Seal of Cataclysm)
+   - AreaDamage | Tipo UE4: Float | Default: 58 | Categoria: Meteor (Seal of Cataclysm)
+   - BurnDamage | Tipo UE4: Float | Default: 12 | Categoria: Meteor (Seal of Cataclysm)
    - ExplosionRadius | Tipo UE4: Float | Default: 340 | Categoria: Meteor
-   - GreystoneLife | Tipo UE4: Float | Default: 144 | Categoria: Simulation
+   - GreystoneLife | Tipo UE4: Float | Default: 455 | Categoria: Simulation
 
 2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
    Eventos: Event BeginPlay, SphereCollision

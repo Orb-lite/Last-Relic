@@ -8,6 +8,10 @@ TIPO: Blueprint Graph (K2Node_*)
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
    - RelicName | Tipo UE4: String | Default: "ice_Sword_BlueTier" | Categoria: Relic
+   - WeaponTier | Tipo UE4: String | Default: "Blue (Rare · Astral Alchemy)" | Categoria: Weapon Stats
+   - ElementalAffix | Tipo UE4: String | Default: "Frost (-20% Speed 3s)" | Categoria: Weapon Stats
+   - WeaponAtk | Tipo UE4: Float | Default: 38 | Categoria: Weapon Stats
+   - RequiredSwordLevel | Tipo UE4: Integer | Default: 30 | Categoria: Weapon Stats
    - bChestOpened | Tipo UE4: Boolean | Default: false | Categoria: Relic
    - EndpointURL | Tipo UE4: String | Default: "https://api.last-relic.local/relics/claim" | Categoria: Network
 
