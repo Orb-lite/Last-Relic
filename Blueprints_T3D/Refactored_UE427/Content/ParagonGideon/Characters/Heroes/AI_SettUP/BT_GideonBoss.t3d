@@ -1,0 +1,302 @@
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Root Name="BehaviorTreeGraphNode_Root_0"
+   BlackboardAsset=BlackboardData'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BB_GideonBoss.BB_GideonBoss"'
+   NodePosX=560
+   NodePosY=30
+   NodeGuid=316BF55D415BC53D70303060DF6CBC84
+   CustomProperties Pin (PinId=6A529D19D5185FADBF4AC2B44B2F2614,PinName="In",Direction="EGPD_Output",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 2F8426A5B370CF3D9CF4E9982D47B684,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_0"
+   Begin Object Class=/Script/AIModule.BTComposite_Selector Name="BTComposite_Selector_1"
+   End Object
+   Begin Object Name="BTComposite_Selector_1"
+      Children(0)=(ChildComposite=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"')
+      Children(1)=(ChildComposite=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_3.BTComposite_Sequence_7"')
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+   End Object
+   Services(0)=BehaviorTreeGraphNode_Service'"BehaviorTreeGraphNode_Service_0"'
+   ClassData=(ClassName="BTComposite_Selector")
+   NodeInstance=BTComposite_Selector'"BTComposite_Selector_1"'
+   SubNodes(0)=BehaviorTreeGraphNode_Service'"BehaviorTreeGraphNode_Service_0"'
+   CopySubNodeIndex=0
+   NodePosX=500
+   NodePosY=155
+   NodeGuid=27E3B7789B945060BC77E71805A329D9
+   CustomProperties Pin (PinId=2F8426A5B370CF3D9CF4E9982D47B684,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Root_0 6A529D19D5185FADBF4AC2B44B2F2614,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=9CB16F7CA4EC92C0385DFDBC3ADBEB79,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_1 F744A30430407FA8C704DCACAE770611,BehaviorTreeGraphNode_Composite_3 12938782CB527762D9C1F0E055650EDB,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_1"
+   Begin Object Class=/Script/AIModule.BTComposite_Selector Name="BTComposite_Selector_2"
+   End Object
+   Begin Object Name="BTComposite_Selector_2"
+      Children(0)=(ChildComposite=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_2.BTComposite_Sequence_3"')
+      Children(1)=(ChildTask=BTTask_MoveTo'"BehaviorTreeGraphNode_Task_2.BTTask_MoveTo_6"')
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_0"'
+   Services(0)=BehaviorTreeGraphNode_Service'"BehaviorTreeGraphNode_Service_1"'
+   ClassData=(ClassName="BTComposite_Selector")
+   NodeInstance=BTComposite_Selector'"BTComposite_Selector_2"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_0"'
+   SubNodes(1)=BehaviorTreeGraphNode_Service'"BehaviorTreeGraphNode_Service_1"'
+   CopySubNodeIndex=2
+   NodePosX=245
+   NodePosY=390
+   NodeGuid=214A7B29E21FA0F1C355DBD87C28D948
+   CustomProperties Pin (PinId=F744A30430407FA8C704DCACAE770611,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 9CB16F7CA4EC92C0385DFDBC3ADBEB79,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=987EE54D8A68963912167374145FEF80,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_2 715B7C5826AA814C57F1FD14B89DF8F5,BehaviorTreeGraphNode_Task_2 D71CCFDCE4B3E60033AF29DC7A849FB9,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_2"
+   Begin Object Class=/Script/AIModule.BTComposite_Sequence Name="BTComposite_Sequence_3"
+   End Object
+   Begin Object Name="BTComposite_Sequence_3"
+      Children(0)=(ChildTask=BTT_GideonComboAttack_C'"BehaviorTreeGraphNode_Task_0.BTT_GideonComboAttack_C_4"')
+      Children(1)=(ChildTask=BTTask_Wait'"BehaviorTreeGraphNode_Task_1.BTTask_Wait_5"')
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_1"'
+   ClassData=(ClassName="BTComposite_Sequence")
+   NodeInstance=BTComposite_Sequence'"BTComposite_Sequence_3"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_1"'
+   CopySubNodeIndex=5
+   NodePosX=110
+   NodePosY=635
+   NodeGuid=AAEE9395A6BFA84D0C513BD83888D1F4
+   CustomProperties Pin (PinId=715B7C5826AA814C57F1FD14B89DF8F5,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_1 987EE54D8A68963912167374145FEF80,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=B48B9FD10D84C89DB90F574C93B3B124,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_0 33A9890A43D07C927079F598DDE7052B,BehaviorTreeGraphNode_Task_1 919227A50616B5F1978492549821CC48,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_0"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack.BTT_GideonComboAttack_C Name="BTT_GideonComboAttack_C_4"
+   End Object
+   Begin Object Name="BTT_GideonComboAttack_C_4"
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_2.BTComposite_Sequence_3"'
+   End Object
+   ClassData=(AssetName="BTT_GideonComboAttack",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack",ClassName="BTT_GideonComboAttack_C")
+   NodeInstance=BTT_GideonComboAttack_C'"BTT_GideonComboAttack_C_4"'
+   CopySubNodeIndex=7
+   NodePosX=48
+   NodePosY=825
+   NodeGuid=505820C7986AD273C832F2B4065DABCA
+   CustomProperties Pin (PinId=33A9890A43D07C927079F598DDE7052B,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_2 B48B9FD10D84C89DB90F574C93B3B124,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_1"
+   Begin Object Class=/Script/AIModule.BTTask_Wait Name="BTTask_Wait_5"
+   End Object
+   Begin Object Name="BTTask_Wait_5"
+      WaitTime=2.200000
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_2.BTComposite_Sequence_3"'
+   End Object
+   ClassData=(ClassName="BTTask_Wait")
+   NodeInstance=BTTask_Wait'"BTTask_Wait_5"'
+   CopySubNodeIndex=8
+   NodePosX=292
+   NodePosY=825
+   NodeGuid=A0DAA878A2A439DC027E91A43C934065
+   CustomProperties Pin (PinId=919227A50616B5F1978492549821CC48,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_2 B48B9FD10D84C89DB90F574C93B3B124,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_2"
+   Begin Object Class=/Script/AIModule.BTTask_MoveTo Name="BTTask_MoveTo_6"
+   End Object
+   Begin Object Name="BTTask_MoveTo_6"
+      FilterClass=Class'"/Script/AIModule.NavFilter_AIControllerDefault"'
+      AcceptableRadius=180.000000
+      bStopOnOverlapNeedsUpdate=False
+      BlackboardKey=(SelectedKeyName="TargetActor")
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_2"'
+   Decorators(1)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_3"'
+   ClassData=(ClassName="BTTask_MoveTo")
+   NodeInstance=BTTask_MoveTo'"BTTask_MoveTo_6"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_2"'
+   SubNodes(1)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_3"'
+   CopySubNodeIndex=9
+   NodePosX=495
+   NodePosY=645
+   NodeGuid=9056665153E10F19C3B76948CDD676A0
+   CustomProperties Pin (PinId=D71CCFDCE4B3E60033AF29DC7A849FB9,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_1 987EE54D8A68963912167374145FEF80,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_3"
+   Begin Object Class=/Script/AIModule.BTComposite_Sequence Name="BTComposite_Sequence_7"
+   End Object
+   Begin Object Name="BTComposite_Sequence_7"
+      Children(0)=(ChildTask=BTTask_PlayAnimation'"BehaviorTreeGraphNode_Task_3.BTTask_PlayAnimation_8"')
+      Children(1)=(ChildTask=BTTask_Wait'"BehaviorTreeGraphNode_Task_4.BTTask_Wait_9"')
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_4"'
+   ClassData=(ClassName="BTComposite_Sequence")
+   NodeInstance=BTComposite_Sequence'"BTComposite_Sequence_7"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_4"'
+   CopySubNodeIndex=12
+   NodePosX=970
+   NodePosY=400
+   NodeGuid=FCC0F4CFBEFDE4A3423D106C20CA9D1A
+   CustomProperties Pin (PinId=12938782CB527762D9C1F0E055650EDB,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 9CB16F7CA4EC92C0385DFDBC3ADBEB79,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=6CFE8C2B73A2378B1F5CBBA0ED954E32,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_3 059950B1424331D547DA6164DC74486C,BehaviorTreeGraphNode_Task_4 2DCB90EED8E66F5EF52DFFB046D116E7,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_3"
+   Begin Object Class=/Script/AIModule.BTTask_PlayAnimation Name="BTTask_PlayAnimation_8"
+   End Object
+   Begin Object Name="BTTask_PlayAnimation_8"
+      AnimationToPlay=AnimSequence'"/Game/ParagonGideon/Characters/Heroes/Gideon/Animations/Death_Back.Death_Back"'
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_3.BTComposite_Sequence_7"'
+   End Object
+   ClassData=(ClassName="BTTask_PlayAnimation")
+   NodeInstance=BTTask_PlayAnimation'"BTTask_PlayAnimation_8"'
+   CopySubNodeIndex=14
+   NodePosX=895
+   NodePosY=635
+   NodeGuid=3BC9FA6C96BA90C8AD736AA4088DE971
+   CustomProperties Pin (PinId=059950B1424331D547DA6164DC74486C,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_3 6CFE8C2B73A2378B1F5CBBA0ED954E32,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_4"
+   Begin Object Class=/Script/AIModule.BTTask_Wait Name="BTTask_Wait_9"
+   End Object
+   Begin Object Name="BTTask_Wait_9"
+      WaitTime=9999.000000
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_3.BTComposite_Sequence_7"'
+   End Object
+   ClassData=(ClassName="BTTask_Wait")
+   NodeInstance=BTTask_Wait'"BTTask_Wait_9"'
+   CopySubNodeIndex=15
+   NodePosX=1140
+   NodePosY=635
+   NodeGuid=D0A73523CF7C12071FDB2724514B6BBE
+   CustomProperties Pin (PinId=2DCB90EED8E66F5EF52DFFB046D116E7,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_3 6CFE8C2B73A2378B1F5CBBA0ED954E32,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/UnrealEd.EdGraphNode_Comment Name="EdGraphNode_Comment_0"
+   bCommentBubbleVisible_InDetailsPanel=False
+   NodePosX=30
+   NodePosY=345
+   NodeWidth=780
+   NodeHeight=590
+   bCommentBubblePinned=False
+   bCommentBubbleVisible=False
+   NodeComment="is alive"
+   NodeGuid=8638BEEDAC38A58D2A001B60320FDC34
+End Object
+Begin Object Class=/Script/UnrealEd.EdGraphNode_Comment Name="EdGraphNode_Comment_1"
+   bCommentBubbleVisible_InDetailsPanel=False
+   NodePosX=870
+   NodePosY=345
+   NodeWidth=470
+   NodeHeight=470
+   bCommentBubblePinned=False
+   bCommentBubbleVisible=False
+   NodeComment="is death"
+   NodeGuid=4E5767A6364518CE78127F68A8726177
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Service Name="BehaviorTreeGraphNode_Service_0"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.BTT_GideonIsAlive_C Name="BTT_GideonIsAlive_C_0"
+   End Object
+   Begin Object Name="BTT_GideonIsAlive_C_0"
+      Interval=0.500000
+      RandomDeviation=0.100000
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(AssetName="BTT_GideonIsAlive",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive",ClassName="BTT_GideonIsAlive_C")
+   NodeInstance=BTT_GideonIsAlive_C'"BTT_GideonIsAlive_C_0"'
+   CopySubNodeIndex=0
+   NodeGuid=FF354F00A190146C5EA55B6C3FA76DD5
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_0"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_0"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_0"
+      CachedDescription="is alive is Is Set"
+      BlackboardKey=(SelectedKeyName="is alive")
+      FlowAbortMode=Self
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_0"'
+   CopySubNodeIndex=2
+   NodeGuid=9B2D10BFD713BAFB4C3EAA444924C342
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Service Name="BehaviorTreeGraphNode_Service_1"
+   Begin Object Class=/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.BTS_UpdateGreystone_C Name="BTS_UpdateGreystone_C_1"
+   End Object
+   Begin Object Name="BTS_UpdateGreystone_C_1"
+      Interval=0.150000
+      RandomDeviation=0.050000
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"'
+   End Object
+   ClassData=(AssetName="BTS_UpdateGreystone",GeneratedClassPackage="/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone",ClassName="BTS_UpdateGreystone_C")
+   NodeInstance=BTS_UpdateGreystone_C'"BTS_UpdateGreystone_C_1"'
+   CopySubNodeIndex=2
+   NodeGuid=BD03F8D0220E24B49F0DDC64BC395D0D
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_1"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_1"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_1"
+      CachedDescription="bInAttackRange is Is Set"
+      BlackboardKey=(SelectedKeyName="bInAttackRange")
+      FlowAbortMode=Both
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_1"'
+   CopySubNodeIndex=5
+   NodeGuid=156E6262F31584B6E67BE6D46D22FD0F
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_2"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_2"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_2"
+      CachedDescription="bInAttackRange is Is Not Set"
+      BlackboardKey=(SelectedKeyName="bInAttackRange")
+      OperationType=NotSet
+      BasicOperation=NotSet
+      FlowAbortMode=Self
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_2"'
+   CopySubNodeIndex=9
+   NodeGuid=08823CF544288B354CAAB7C0DA1FF28C
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_3"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_3"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_3"
+      CachedDescription="TargetActor is Is Set"
+      BlackboardKey=(SelectedKeyName="TargetActor")
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_1.BTComposite_Selector_2"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_3"'
+   CopySubNodeIndex=9
+   NodeGuid=6A4AC344E4F326A08EB9E5E47AC45F19
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_4"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_4"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_4"
+      CachedDescription="is alive is Is Not Set"
+      BlackboardKey=(SelectedKeyName="is alive")
+      OperationType=NotSet
+      BasicOperation=NotSet
+      FlowAbortMode=Both
+      TreeAsset=BehaviorTree'"/Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_4"'
+   CopySubNodeIndex=12
+   NodeGuid=1D1F467DB5016BBDA81E2DC02B361204
+End Object
