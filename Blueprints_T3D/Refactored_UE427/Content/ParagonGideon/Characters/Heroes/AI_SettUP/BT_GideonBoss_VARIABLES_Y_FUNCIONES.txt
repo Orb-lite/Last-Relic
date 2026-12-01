@@ -7,7 +7,7 @@ TIPO: Behavior Tree (BehaviorTreeGraphNode_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - GideonLife | Tipo UE4: Float | Default: 1000 | Categoria: Boss
+   - GideonLife | Tipo UE4: Float | Default: 999 | Categoria: Boss
    - AttackRange | Tipo UE4: Float | Default: 260 | Categoria: AI
    - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Blackboard
 
