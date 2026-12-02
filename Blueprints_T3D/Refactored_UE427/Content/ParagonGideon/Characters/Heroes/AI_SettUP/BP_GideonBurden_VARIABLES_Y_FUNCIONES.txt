@@ -1,38 +1,37 @@
-================================================================================
-ASSET: BP_GideonBurden (Refactorizado · 6 Módulos)
-RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.uasset
-PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.t3d
-CLASE PADRE: AActor (ParagonGideon Burden Projectile)
-TIPO: Blueprint Graph (K2Node_*)
+ASSET: BP_GideonBurden
+ENTIDAD GDD: GIDEON · Seal of Gravity (GDD 6.0s): 34 Inicial + -60% Slow (240 u/s) + 14 DoT
+RUTA REPO (.uasset): Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.uasset
+PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.t3d
+CLASE PADRE: Actor
+TIPO: Ability (12 nodos, 15 cables)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - WizardLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
-   - MagicLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
-   - EtherCost | Tipo UE4: Float | Default: 40 | Categoria: GDD Wizard Lv45
-   - InitialDamage | Tipo UE4: Float | Default: 24 | Categoria: Burden (Seal of Gravity)
-   - TickDamage | Tipo UE4: Float | Default: 9 | Categoria: Burden (Seal of Gravity)
-   - SlowSpeed | Tipo UE4: Float | Default: 240 | Categoria: Burden (-60% Speed)
-   - NormalSpeed | Tipo UE4: Float | Default: 600 | Categoria: Burden
-   - GreystoneLife | Tipo UE4: Float | Default: 455 | Categoria: Simulation
-   - GreystoneWalkSpeed | Tipo UE4: Float | Default: 600 | Categoria: Simulation
+   - DirectDamage | Tipo UE4: float | Default: 34 | Categoria: Seal of Gravity
+   - ResidualDamage | Tipo UE4: float | Default: 14 | Categoria: Seal of Gravity
+   - SlowSpeed | Tipo UE4: float | Default: 240 | Categoria: GDD -60% Speed
 
-2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
-   Eventos: Event BeginPlay, SphereCollision
-   Acciones: Spawn Emitter at Location, Set Homing Target Component, Print String, Branch, Cast To Greystone, DestroyActor, Set Collision Enabled, Set Actor Hidden In Game, Stop Movement Immediately, Apply Damage, Spawn Emitter Attached, Set Max Walk Speed, ForLoop, Delay
+2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
+   - Slow / Duration = 240 u/s (-60%) / 6.0s  // Seal of Gravity GDD p.6
 
-3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
-   - [#2563EB] Módulo 1 · Lanzamiento & Homing (BeginPlay)
-   - [#0891B2] Módulo 2 · Detección Overlap & Filtro Instigator
-   - [#D97706] Módulo 3 · Impacto en Mundo / Muro (Cast Failed)
-   - [#7C3AED] Módulo 4 · Impacto Greystone & Daño Inicial (-8 HP)
-   - [#DC2626] Módulo 5 · Debuff Slow (320) & Loop DoT (3x -3 HP)
-   - [#10B981] Módulo 6 · Restaurar Velocidad (600) & Limpieza
+3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
+   Problemas detectados en Git:
+   [01] Duración y velocidad desalineadas con Seal of Gravity del GDD (6.0s y slow 60%+ a 240 u/s).
+   Cambios implementados en este refactor:
+   [OK 01] Aplica 34 dmg, adjunta P_Gideon_Burden_DoT, reduce MaxWalkSpeed a 240 u/s durante 6.0s (2x 3.0s) con tick residual de 14 dmg.
 
-4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
-   a) Abre este asset en Unreal Engine 4.27.
-   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
-      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
-       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
-   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
+   Eventos: Behavior Tree / Subgrafo
+   - [#1D4ED8] Seal of Gravity (GDD 6.0s / 40 Ether): 34 inicial + P_Gideon_Burden_DoT + -60% Speed (240 u/s) + 14 DoT
+
+5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
+   - /Game/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/P_Gideon_Burden_DoT.P_Gideon_Burden_DoT
+   - /Game/ParagonGideon/Audio/Cues/Gideon_Effort_Ability_Q_Cast.Gideon_Effort_Ability_Q_Cast
+   - /Game/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.Greystone_C
+
+6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
+   a) Abre Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.uasset en Unreal Engine 4.27.
+   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
+   c) Abre Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
+      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

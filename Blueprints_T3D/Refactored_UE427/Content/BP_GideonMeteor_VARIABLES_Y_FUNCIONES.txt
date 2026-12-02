@@ -1,39 +1,37 @@
-================================================================================
-ASSET: BP_GideonMeteor (Javelin Top-Attack CoD · 6 Módulos)
-RUTA EN CONTENT: Content/BP_GideonMeteor.uasset
-PASTEBIN UE 4.27: Content/BP_GideonMeteor.t3d
-CLASE PADRE: AActor (ParagonGideon Javelin-Style Meteor)
-TIPO: Blueprint Graph (K2Node_*)
+ASSET: BP_GideonMeteor
+ENTIDAD GDD: GIDEON · Seal of Cataclysm: Portal 0.9s + BigImpact + P_ky_explosion + 58 AoE (R=420)
+RUTA REPO (.uasset): Content/BP_GideonMeteor.uasset
+PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/BP_GideonMeteor.t3d
+CLASE PADRE: Actor
+TIPO: Ability (10 nodos, 13 cables)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - WizardLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
-   - MagicLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
-   - EtherCost | Tipo UE4: Float | Default: 45 | Categoria: GDD Wizard Lv45
-   - AscentHeight | Tipo UE4: Float | Default: 1400 | Categoria: Javelin Trajectory
-   - AscentDuration | Tipo UE4: Float | Default: 0.55 | Categoria: Javelin Trajectory
-   - DirectDamage | Tipo UE4: Float | Default: 32 | Categoria: Meteor (Seal of Cataclysm)
-   - AreaDamage | Tipo UE4: Float | Default: 58 | Categoria: Meteor (Seal of Cataclysm)
-   - BurnDamage | Tipo UE4: Float | Default: 12 | Categoria: Meteor (Seal of Cataclysm)
-   - ExplosionRadius | Tipo UE4: Float | Default: 340 | Categoria: Meteor
-   - GreystoneLife | Tipo UE4: Float | Default: 455 | Categoria: Simulation
+   - ImpactDamage | Tipo UE4: float | Default: 58 | Categoria: Seal of Cataclysm
+   - ImpactRadius | Tipo UE4: float | Default: 420 | Categoria: Seal of Cataclysm
 
-2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
-   Eventos: Event BeginPlay, SphereCollision
-   Acciones: Spawn Emitter at Location, Play Sound at Location, Set Actor Rotation, Print String, Delay, Set Actor Location, Set Homing Target Component, Branch, DoOnce, Cast To Greystone, Apply Radial Damage, DestroyActor, Set Collision Enabled, Set Actor Hidden In Game, Stop Movement Immediately, Apply Damage
+2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
+   - Telegraph / AoE = 0.9s / 58.0 dmg R=420 cm  // Seal of Cataclysm Boss Tier 3
 
-3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
-   - [#2563EB] Módulo 1 · Fase 1 Javelin: Lock-On & Eyección Vertical (+82° Pitch)
-   - [#EA580C] Módulo 2 · Fase 2 Javelin: Ascenso Cenit (Z+1400) & Picada Top-Attack (-90°)
-   - [#0891B2] Módulo 3 · Detección Overlap, Filtro Instigator & DoOnce
-   - [#D97706] Módulo 4 · Impacto Top-Attack sobre Cobertura / Suelo (Cast Failed AoE)
-   - [#DC2626] Módulo 5 · Impacto Directo (-18 HP) & Detonación Termobárica AoE (-28 HP · R=340)
-   - [#10B981] Módulo 6 · Cráter Incendiario Residual (-6 HP) & Limpieza
+3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
+   Problemas detectados en Git:
+   [01] ErrorMsg/ErrorType activos en f580e3a en su EventGraph de impacto.
+   Cambios implementados en este refactor:
+   [OK 01] Telegraph de 0.9s con P_Gideon_Meteor_Portal + RMB_Cast, seguido de impacto doble VFX y ApplyRadialDamage(58, R=420).
 
-4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
-   a) Abre este asset en Unreal Engine 4.27.
-   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
-      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
-       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
-   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
+   Eventos: Behavior Tree / Subgrafo
+   - [#7C3AED] Seal of Cataclysm (45 Ether): Portal 0.9s telegraph -> P_Gideon_MeteorBigImpact + P_ky_explosion -> 58 AoE (R=420)
+
+5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
+   - /Game/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/P_Gideon_Meteor_Portal.P_Gideon_Meteor_Portal
+   - /Game/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/P_Gideon_MeteorBigImpact.P_Gideon_MeteorBigImpact
+   - /Game/FXVarietyPack/Particles/P_ky_explosion.P_ky_explosion
+   - /Game/ParagonGideon/Audio/Cues/Gideon_Effort_Ability_RMB_Cast.Gideon_Effort_Ability_RMB_Cast
+
+6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
+   a) Abre Content/BP_GideonMeteor.uasset en Unreal Engine 4.27.
+   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
+   c) Abre Blueprints_T3D/Refactored_UE427/Content/BP_GideonMeteor.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
+      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

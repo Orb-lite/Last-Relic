@@ -1,38 +1,61 @@
-================================================================================
-ASSET: GideonPlayerCharacter (Refactorizado)
-RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.uasset
-PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d
-CLASE PADRE: ACharacter (ParagonGideon)
-TIPO: Blueprint Graph (K2Node_*)
+ASSET: GideonPlayerCharacter
+ENTIDAD GDD: GIDEON · Boss Tier 3 Blue · 1000/2200 HP (Oath 2.2x) · Fase 2 Enrage · 120m Ping · Vault Loot
+RUTA REPO (.uasset): Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.uasset
+PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d
+CLASE PADRE: Character
+TIPO: Character (56 nodos, 69 cables)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - GeneralLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
-   - MagicLevel | Tipo UE4: Integer | Default: 45 | Categoria: GDD Wizard Lv45
-   - DefenseLevel | Tipo UE4: Integer | Default: 41 | Categoria: GDD Wizard Lv45
-   - ArmorDef | Tipo UE4: Float | Default: 90 | Categoria: GDD Wizard Lv45
-   - Attacking | Tipo UE4: Boolean | Default: false | Categoria: Combat
-   - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Combat
-   - Mana | Tipo UE4: Float | Default: 760 | Categoria: Abilities
-   - ManaCost | Tipo UE4: Float | Default: 40 | Categoria: Abilities
-   - CastDamage | Tipo UE4: Float | Default: 83.6 | Categoria: Combat
-   - life | Tipo UE4: Float | Default: 999 | Categoria: Life and Mana
-   - max life | Tipo UE4: Float | Default: 999 | Categoria: Life and Mana
+   - life | Tipo UE4: float | Default: 1000 | Categoria: Boss Tier 3 Stats
+   - max life | Tipo UE4: float | Default: 1000 | Categoria: Boss Tier 3 Stats
+   - Armor | Tipo UE4: float | Default: 90 | Categoria: Boss Tier 3 Stats
+   - DefenseLevel | Tipo UE4: int | Default: 41 | Categoria: Boss Tier 3 Stats
+   - MagicLevel | Tipo UE4: int | Default: 45 | Categoria: Boss Tier 3 Stats
+   - GeneralLevel | Tipo UE4: int | Default: 45 | Categoria: Boss Tier 3 Stats
+   - Ether | Tipo UE4: float | Default: 760 | Categoria: Boss Tier 3 Stats
+   - MaxEther | Tipo UE4: float | Default: 760 | Categoria: Boss Tier 3 Stats
+   - bIsOathMode | Tipo UE4: bool | Default: false | Categoria: Modo de Partida
+   - bIsDead | Tipo UE4: bool | Default: false | Categoria: Estado Boss
+   - bPhase2Enraged | Tipo UE4: bool | Default: false | Categoria: Estado Boss
+   - DamageLedgerTotal | Tipo UE4: float | Default: 0 | Categoria: Retroactive Damage Ledger
+   - VaultLootRoll | Tipo UE4: int | Default: 50 | Categoria: Difficulty III Loot
 
-2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
-   Eventos: Left Mouse Button, Event AnyDamage
-   Acciones: Branch, Set Variable, Sequence, Play Anim Montage, Spawn Emitter at Location, Delay, LineTraceByChannel, Cast To Greystone, Apply Damage, Print String
+2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
+   - AIControllerClass = AIC_GideonBoss  // AutoPossessAI = PlacedInWorldOrSpawned
+   - life / max life = 1000.0 (2200.0 Oath)  // Difficulty III - High (1.80x–2.20x)
+   - Armor / DefenseLevel = 90.0 / 41  // EffectiveArmor = 141.7 (58.6% mitigado)
+   - Ether / MagicLevel = 760.0 / 45  // Alimenta rotación de 4 habilidades Boss
 
-3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
-   - [#8B5CF6] 1. Mana Check, Cost Deduction & Combat Lock
-   - [#EC4899] 2. Montage, Dark Storm VFX & Cooldown Reset
-   - [#EF4444] 3. Arcane LineTrace & Apply Damage to Greystone
-   - [#F97316] 4. Event AnyDamage (Sincroniza life para BTT_GideonIsAlive)
+3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
+   Problemas detectados en Git:
+   [01] En Git f580e3a sigue con lógica mínima y sin escalado Oath 2.2x ni mitigación Armor*(1+DefLv*0.014).
+   [02] Faltaban umbral Fase 2 Enrage (<= 50% HP), Damage Ledger, 120m Stairway Echo Ping y Vault Roll Difficulty III.
+   Cambios implementados en este refactor:
+   [OK 01] BeginPlay escala MaxHealth = 1000 (Wanderer 1x) o 2200 (Oath 2.2x), Ether=760, Armor=90 y reproduce LevelStart_Montage.
+   [OK 02] EventAnyDamage calcula mitigación Server (100/(100+EffArmor)), registra DamageLedgerTotal y activa P_ky_darkStorm al <= 50% HP.
+   [OK 03] HandleBossDeath emite Echo Ping 120m, spawnea Chest_BlueTier garantizado y tira Vault Roll (14% Gold / 49% Purple).
 
-4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
-   a) Abre este asset en Unreal Engine 4.27.
-   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
-      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
-       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
-   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
+   Eventos: Behavior Tree / Subgrafo
+   - [#1D4ED8] 1. BeginPlay: Escalado GDD Difficulty III (1000 HP Wanderer / 2200 HP Oath 2.2x + Ether 760)
+   - [#B91C1C] 2. AnyDamage: Mitigación Server (Armor 90 + DefLv 41), Ledger de Daño y Fase 2 Enrage (<=50% HP)
+   - [#047857] 3. Muerte Boss: 120m Echo Ping + Chest_BlueTier garantizado + Roll Vault III (14% Gold / 49% Purple)
+
+5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
+   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.AIC_GideonBoss_C
+   - /Game/ParagonGideon/Characters/Heroes/Gideon/Animations/LevelStart_Montage.LevelStart_Montage
+   - /Game/ParagonGideon/Characters/Heroes/Gideon/Animations/Death_Back_Montage.Death_Back_Montage
+   - /Game/ParagonGideon/FX/Particles/Gideon/P_Death_Gideon.P_Death_Gideon
+   - /Game/FXVarietyPack/Particles/P_ky_darkStorm.P_ky_darkStorm
+   - /Game/ParagonGideon/Audio/Cues/Gideon_Effort_Death.Gideon_Effort_Death
+   - /Game/Chest_BlueTier.Chest_BlueTier_C
+   - /Game/Chest_PurpleTier.Chest_PurpleTier_C
+   - /Game/Chest_GoldTier.Chest_GoldTier_C
+
+6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
+   a) Abre Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.uasset en Unreal Engine 4.27.
+   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
+   c) Abre Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
+      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

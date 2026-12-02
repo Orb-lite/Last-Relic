@@ -1,0 +1,38 @@
+ASSET: BTS_TrollUpdate
+ENTIDAD GDD: TROLL · Reparentado a BTService_BlueprintBase · 25m Aggro / 220cm Melee
+RUTA REPO (.uasset): Content/LastRelic/AI_Troll/BTS_TrollUpdate.uasset
+PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTS_TrollUpdate.t3d
+CLASE PADRE: BTService_BlueprintBase
+TIPO: BTService (16 nodos, 25 cables)
+================================================================================
+
+1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
+   - Health | Tipo UE4: float | Default: 220 | Categoria: Troll Sync
+   - AggroRadius | Tipo UE4: float | Default: 2500 | Categoria: GDD Common 25m
+   - MeleeRadius | Tipo UE4: float | Default: 220 | Categoria: Melee Reach
+
+2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
+   - Parent Class = BTService_BlueprintBase  // Desvincular de BTS_UpdateGreystone_C
+   - Aggro / Melee = 2500.0 cm (25m) / 220.0 cm  // Audio/Alert radius GDD Difficulty I
+
+3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
+   Problemas detectados en Git:
+   [01] En Git hereda de BTS_UpdateGreystone y escribe "is alive" y "bInAttackRange" inexistentes en BB_EnemyTroll.
+   Cambios implementados en este refactor:
+   [OK 01] Reparent Blueprint -> BTService_BlueprintBase y actualiza bIsIsAlive, TargetActor, DistanceToTarget, bInAggroRange y bInInRange.
+
+4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
+   Eventos: Behavior Tree / Subgrafo
+   - [#B45309] Reparentar a BTService_BlueprintBase (desvincular de BTS_UpdateGreystone) y actualizar BB_EnemyTroll
+
+5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
+   - /Game/LastRelic/AI_Troll/BB_EnemyTroll.BB_EnemyTroll
+   - /Game/LastRelic/AI_Troll/BP_EnemyTroll.BP_EnemyTroll_C
+   - /Game/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.Greystone_C
+
+6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
+   a) Abre Content/LastRelic/AI_Troll/BTS_TrollUpdate.uasset en Unreal Engine 4.27.
+   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
+   c) Abre Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTS_TrollUpdate.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
+      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
+   d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

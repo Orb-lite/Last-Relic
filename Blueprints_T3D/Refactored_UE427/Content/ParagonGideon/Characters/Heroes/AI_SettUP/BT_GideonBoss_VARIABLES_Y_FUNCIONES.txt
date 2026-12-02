@@ -1,28 +1,42 @@
-================================================================================
-ASSET: BT_GideonBoss (Refactorizado · Árbol)
-RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.uasset
-PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d
-CLASE PADRE: UBehaviorTree (BB_GideonBoss)
-TIPO: Behavior Tree (BehaviorTreeGraphNode_*)
+ASSET: BT_GideonBoss
+ENTIDAD GDD: GIDEON · Árbol Boss limpio · Ataca (<=1100), Persigue (R=650), Muere con Death_Back
+RUTA REPO (.uasset): Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.uasset
+PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d
+CLASE PADRE: BehaviorTree
+TIPO: BehaviorTree (10 nodos, 9 cables)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - GideonLife | Tipo UE4: Float | Default: 999 | Categoria: Boss
-   - AttackRange | Tipo UE4: Float | Default: 260 | Categoria: AI
-   - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Blackboard
+   - GideonLife | Tipo UE4: float | Default: 1000 | Categoria: Simulación BT
+   - AttackRange | Tipo UE4: float | Default: 1100 | Categoria: Simulación BT
+   - BB.is alive | Tipo UE4: bool | Default: true | Categoria: Blackboard
+   - BB.bInAttackRange | Tipo UE4: bool | Default: false | Categoria: Blackboard
+   - BB.AttackCount | Tipo UE4: int | Default: 0 | Categoria: Blackboard
 
-2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
+   - BlackboardAsset = BB_GideonBoss  // is alive, TargetActor, bInAttackRange, AttackCount
+   - MoveTo AcceptableRadius = 650.0 cm  // Distancia media ideal de caster Tier 3
+
+3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
+   Problemas detectados en Git:
+   [01] En Git f580e3a BT_GideonBoss referencia ExoGame_Troll_React_Heavy_Front en vez de Death_Back.
+   [02] Ramas duplicadas de "is alive" bloqueaban persecución y ataque.
+   Cambios implementados en este refactor:
+   [OK 01] Reemplaza la animación del Troll por /Game/ParagonGideon/.../Animations/Death_Back.
+   [OK 02] Configura Abort Both / LowerPriority en Attack vs MoveTo (R=650 cm).
+
+4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
    Eventos: ROOT
-   Acciones: Selector, Sequence, BTT_GideonComboAttack, Wait, Move To, Play Animation
+   - [#1D4ED8] BT_GideonBoss limpio: elimina ExoGame_Troll_React_Heavy_Front y evalúa Attack (<=1100) vs MoveTo (R=650)
 
-3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
-   - [#8B919A] is alive
-   - [#8B919A] is death
+5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
+   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/BB_GideonBoss.BB_GideonBoss
+   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack.BTT_GideonComboAttack_C
+   - /Game/ParagonGideon/Characters/Heroes/Gideon/Animations/Death_Back.Death_Back
 
-4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
-   a) Abre este asset en Unreal Engine 4.27.
-   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
-      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
-       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
-   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
+   a) Abre Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.uasset en Unreal Engine 4.27.
+   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
+   c) Abre Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
+      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

@@ -1,27 +1,36 @@
-================================================================================
-ASSET: BTT_GideonIsAlive (Refactorizado · BTService)
-RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.uasset
-PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d
-CLASE PADRE: UBTService_BlueprintBase
-TIPO: Blueprint Graph (K2Node_*)
+ASSET: BTT_GideonIsAlive
+ENTIDAD GDD: GIDEON · Service vida Boss + Regeneración pasiva Ether Pool (Cap 760)
+RUTA REPO (.uasset): Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.uasset
+PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d
+CLASE PADRE: BTService_BlueprintBase
+TIPO: BTService (12 nodos, 14 cables)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - IsAliveKeyName | Tipo UE4: Name | Default: "is alive" | Categoria: Blackboard
-   - GideonLife | Tipo UE4: Float | Default: 999 | Categoria: Gideon
+   - GideonLife | Tipo UE4: float | Default: 1000 | Categoria: Blackboard Sync
+   - Ether | Tipo UE4: float | Default: 760 | Categoria: Ether Sync
 
-2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
-   Eventos: BTService_BlueprintBase
-   Acciones: Cast To Gideon, Set Value as Bool
+2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
+   - Parent Class = BTService_BlueprintBase  // Nunca llamar FinishExecute en Services
+   - Interval / RandomDeviation = 0.25s / 0.10s  // Sincronía continua de vida y Ether
 
-3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
-   - [#22C55E] 1. FIX CRITICO: Usar Event Receive Tick AI (Controlled Pawn) en lugar de Event Tick (OwnerActor)
-   - [#8B5CF6] 2. Sincroniza clave Blackboard "is alive" (As Gideon -> life > 0)
+3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
+   Problemas detectados en Git:
+   [01] Binario en f580e3a tiene ErrorMsg/ErrorType activos y prefijo BTT_ siendo BTService.
+   Cambios implementados en este refactor:
+   [OK 01] EventReceiveTickAI valida GideonLife > 0 para escribir "is alive" y regenera +6 Ether/tick hasta 760.
 
-4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
-   a) Abre este asset en Unreal Engine 4.27.
-   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
-      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
-       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
-   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
+4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
+   Eventos: Behavior Tree / Subgrafo
+   - [#1D4ED8] Service BTService_BlueprintBase: sincroniza "is alive" y regenera Ether Pool (Cap 760) mientras Gideon viva
+
+5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
+   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/BB_GideonBoss.BB_GideonBoss
+   - /Game/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.GideonPlayerCharacter_C
+
+6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
+   a) Abre Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.uasset en Unreal Engine 4.27.
+   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
+   c) Abre Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
+      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.
