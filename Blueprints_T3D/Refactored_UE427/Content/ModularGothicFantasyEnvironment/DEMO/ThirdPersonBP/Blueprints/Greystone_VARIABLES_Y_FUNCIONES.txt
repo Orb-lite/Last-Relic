@@ -1,60 +1,41 @@
-ASSET: Greystone
-ENTIDAD GDD: SYSTEMS · Jugador Warrior: 3 Maestrías + Parry/Riposte 1.60x + Vial Belt + Black Bell
-RUTA REPO (.uasset): Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.uasset
-PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d
-CLASE PADRE: Character
-TIPO: Character (60 nodos, 69 cables)
+================================================================================
+ASSET: Greystone (Refactorizado)
+RUTA EN CONTENT: Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.uasset
+PASTEBIN UE 4.27: Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d
+CLASE PADRE: ACharacter (ModularGothicFantasyEnvironment)
+TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - GeneralLevel | Tipo UE4: int | Default: 35 | Categoria: 3 Separate Mastery Axes
-   - SwordLevel | Tipo UE4: int | Default: 35 | Categoria: 3 Separate Mastery Axes
-   - DefenseLevel | Tipo UE4: int | Default: 30 | Categoria: 3 Separate Mastery Axes
-   - MagicLevel | Tipo UE4: int | Default: 25 | Categoria: 3 Separate Mastery Axes
-   - WeaponMastery | Tipo UE4: float | Default: 0.5 | Categoria: Separate Track (0..1)
-   - WeaponAtk | Tipo UE4: float | Default: 38 | Categoria: Astral Blue Sword
-   - Health | Tipo UE4: float | Default: 455 | Categoria: Universal Vitality
-   - MaxHealth | Tipo UE4: float | Default: 455 | Categoria: Universal Vitality
-   - Ether | Tipo UE4: float | Default: 460 | Categoria: Ether Pool
-   - ArmorDef | Tipo UE4: float | Default: 75 | Categoria: Logical Gear Slots
-   - ShieldDef | Tipo UE4: float | Default: 24 | Categoria: Logical Gear Slots
-   - AttackCount | Tipo UE4: int | Default: 0 | Categoria: Combat Combo
-   - bIsParryWindow | Tipo UE4: bool | Default: false | Categoria: Parry & Riposte
-   - bRiposteReady | Tipo UE4: bool | Default: false | Categoria: Parry & Riposte
-   - bVialOnCooldown | Tipo UE4: bool | Default: false | Categoria: Vial Belt (1.0s CD)
-   - bNoRespawnActive | Tipo UE4: bool | Default: false | Categoria: Act IV Black Bell
-   - bIsDead | Tipo UE4: bool | Default: false | Categoria: Estado
+   - GeneralLevel | Tipo UE4: Integer | Default: 35 | Categoria: GDD Warrior Lv35
+   - SwordLevel | Tipo UE4: Integer | Default: 35 | Categoria: GDD Warrior Lv35
+   - DefenseLevel | Tipo UE4: Integer | Default: 30 | Categoria: GDD Warrior Lv35
+   - WeaponMastery | Tipo UE4: Float | Default: 0.5 | Categoria: Sword (Blue Rare)
+   - WeaponAtk | Tipo UE4: Float | Default: 38 | Categoria: Sword (Blue Rare)
+   - WeaponTier | Tipo UE4: String | Default: "Blue (Rare · Astral Alchemy · Frost)" | Categoria: Sword (Blue Rare)
+   - ArmorDef | Tipo UE4: Float | Default: 75 | Categoria: GDD Warrior Lv35
+   - AttackCount | Tipo UE4: Integer | Default: 0 | Categoria: Combat
+   - Stamina | Tipo UE4: Float | Default: 100 | Categoria: Combat
+   - AttackStaminaCost | Tipo UE4: Float | Default: 15 | Categoria: Combat
+   - BaseDamage | Tipo UE4: Float | Default: 36.2 | Categoria: Combat
+   - Health | Tipo UE4: Float | Default: 455 | Categoria: Health
+   - MaxHealth | Tipo UE4: Float | Default: 455 | Categoria: Health
+   - Ether | Tipo UE4: Float | Default: 610 | Categoria: GDD Warrior Lv35
 
-2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
-   - 3 Mastery Axes = SwordLv 35 / DefLv 30 / WeaponMastery 0.50  // Ejes completamente independientes
-   - Parry / Riposte = 1.60x (-35% Armor)  // P_Greystone_Deflect_Looping en ventana
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: LeftMouseButton, Event AnyDamage
+   Acciones: Branch, Print String, Set Variable, Switch on Int, Play Anim Montage, SphereTraceByChannel, Cast To Gideon, Apply Damage
 
-3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
-   Problemas detectados en Git:
-   [01] Sin curva Universal Vitality, sin ejes separados de maestría, sin Parry/Riposte 1.60x ni Vial Belt (1.0s CD / 0.8s cast).
-   Cambios implementados en este refactor:
-   [OK 01] BeginPlay calcula HP=185+(GeneralLv-8)*10 (455 @ Lv.35) y crea Main_UI.
-   [OK 02] Combate implementa 3-hit combo, multiplicador Riposte 1.60x, Vial Belt con 0.8s cast + 1.0s CD, Parry P_Greystone_Deflect_Looping y gate Act IV Black Bell (No Respawn).
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#3B82F6] 1. Input & Stamina Gate
+   - [#8B5CF6] 2. Combo State & Attack Montages
+   - [#EF4444] 3. Sword Sweep Trace & Apply Damage
+   - [#F97316] 4. Event AnyDamage (Vida de Greystone y Muerte)
 
-4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
-   Eventos: Behavior Tree / Subgrafo
-   - [#1D4ED8] 1. BeginPlay: Curva Universal Vitality HP = 185 + (GenLv - 8)*10 (455 HP) + Main_UI
-   - [#B45309] 2. Combo 3 Golpes (SwordLv/WeaponMastery) + Riposte 1.60x + SphereTrace + P_Greystone_Primary_Impact
-   - [#047857] 3. Vial Belt (Keys 1-4): 0.8s Cast + 1.0s Shared Cooldown
-   - [#991B1B] 4. AnyDamage: Parry Window -> Riposte, Mitigación DefLv y Act IV Black Bell No Respawn
-
-5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
-   - /Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Attack_PrimaryA_Montage.Attack_PrimaryA_Montage
-   - /Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Attack_PrimaryB_Montage.Attack_PrimaryB_Montage
-   - /Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Attack_PrimaryC_Montage.Attack_PrimaryC_Montage
-   - /Game/ParagonGreystone/FX/Particles/Greystone/Abilities/Deflect/FX/P_Greystone_Deflect_Looping.P_Greystone_Deflect_Looping
-   - /Game/ParagonGreystone/FX/Particles/Greystone/Abilities/Primary/FX/P_Greystone_Primary_Impact.P_Greystone_Primary_Impact
-   - /Game/ParagonGreystone/FX/Particles/Greystone/Abilities/Ultimate/FX/P_Greystone_HToKill_Resurrect.P_Greystone_HToKill_Resurrect
-   - /Game/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.Main_UI_C
-
-6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
-   a) Abre Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.uasset en Unreal Engine 4.27.
-   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
-   c) Abre Blueprints_T3D/Refactored_UE427/Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
-      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

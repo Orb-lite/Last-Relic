@@ -1,36 +1,28 @@
-ASSET: AIC_GideonBoss
-ENTIDAD GDD: GIDEON · Event OnPossess -> RunBehaviorTree(BT_GideonBoss) + Init BB_GideonBoss
-RUTA REPO (.uasset): Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.uasset
-PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d
-CLASE PADRE: AIController
-TIPO: AIController (10 nodos, 15 cables)
+================================================================================
+ASSET: AIC_GideonBoss (Refactorizado · AIController)
+RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d
+CLASE PADRE: AAIController
+TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - GideonLife | Tipo UE4: float | Default: 1000 | Categoria: Blackboard Init
+   - TargetKeyName | Tipo UE4: Name | Default: "TargetActor" | Categoria: Blackboard
+   - AliveKeyName | Tipo UE4: Name | Default: "is alive" | Categoria: Blackboard
+   - bBehaviorTreeStarted | Tipo UE4: Boolean | Default: false | Categoria: AI
 
-2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
-   - BTAsset = BT_GideonBoss  // BlackboardAsset = BB_GideonBoss
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: AIController
+   Acciones: Run Behavior Tree, Set Variable, Set Value as Object, Set Value as Bool, Print String
 
-3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
-   Problemas detectados en Git:
-   [01] No inicializaba "is alive" = True ni TargetActor/bInAttackRange al poseer, disparando rama muerta al inicio.
-   Cambios implementados en este refactor:
-   [OK 01] EventOnPossess -> CastToGideon -> RunBehaviorTree(BT_GideonBoss) -> GetBlackboard(Target=Pawn).
-   [OK 02] Escribe "is alive"=True, TargetActor=Player(0), bInAttackRange=False, AttackCount=0, DistanceToTarget=1200.
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#0EA5E9] 1. On Possess -> Run BT_GideonBoss
+   - [#8B5CF6] 2. Initialize Blackboard (TargetActor & is alive = true)
 
-4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
-   Eventos: Behavior Tree / Subgrafo
-   - [#1D4ED8] Inicializa todas las claves reales de BB_GideonBoss tras RunBehaviorTree(BT_GideonBoss)
-
-5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
-   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.BT_GideonBoss
-   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/BB_GideonBoss.BB_GideonBoss
-   - /Game/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.GideonPlayerCharacter_C
-
-6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
-   a) Abre Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.uasset en Unreal Engine 4.27.
-   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
-   c) Abre Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
-      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

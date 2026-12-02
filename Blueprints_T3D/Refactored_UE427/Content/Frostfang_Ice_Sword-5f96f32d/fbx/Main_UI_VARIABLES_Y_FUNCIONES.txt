@@ -1,36 +1,27 @@
-ASSET: Main_UI
-ENTIDAD GDD: SYSTEMS · HUD UMG limpio: Barra HP (Health/MaxHealth) + Texto Greystone
-RUTA REPO (.uasset): Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.uasset
-PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d
-CLASE PADRE: UserWidget
-TIPO: HUDWidget (11 nodos, 11 cables)
+================================================================================
+ASSET: Main_UI (Refactorizado)
+RUTA EN CONTENT: Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.uasset
+PASTEBIN UE 4.27: Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d
+CLASE PADRE: UUserWidget (UMG)
+TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - Health | Tipo UE4: float | Default: 455 | Categoria: Player HUD
-   - MaxHealth | Tipo UE4: float | Default: 455 | Categoria: Player HUD
-   - Ether | Tipo UE4: float | Default: 460 | Categoria: Player HUD
-   - HealthPrefix | Tipo UE4: string | Default: "Lv.35 Warrior HP: " | Categoria: Player HUD
+   - Health | Tipo UE4: Float | Default: 455 | Categoria: HUD
+   - HealthPrefix | Tipo UE4: String | Default: "Lv.35 Warrior HP: " | Categoria: HUD
 
-2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
-   - HealthPrefix = Lv.35 Warrior HP:   // Actualizado por EventTick
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: Event Tick
+   Acciones: Cast To Greystone, Set Text (TextBlock)
 
-3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
-   Problemas detectados en Git:
-   [01] División por literal fijo impedía escalar barra con Universal Vitality (455 -> 1105+ HP).
-   Cambios implementados en este refactor:
-   [OK 01] Normaliza Health / MaxHealth dinámicamente para ProgressBar y formatea TextBlock en tiempo real.
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#0EA5E9] 1. Player Character Cast & Health Read
+   - [#A855F7] 2. HUD Format String & SetTextBlock
 
-4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
-   Eventos: Behavior Tree / Subgrafo
-   - [#0F766E] Main_UI limpio: barra de vida normalizada (HP/MaxHealth) y texto dinámico Greystone
-
-5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
-   - /Game/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.Greystone_C
-
-6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
-   a) Abre Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.uasset en Unreal Engine 4.27.
-   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
-   c) Abre Blueprints_T3D/Refactored_UE427/Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
-      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

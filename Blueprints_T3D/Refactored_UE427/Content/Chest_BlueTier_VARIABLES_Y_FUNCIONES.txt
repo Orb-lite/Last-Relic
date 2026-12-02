@@ -1,38 +1,32 @@
-ASSET: Chest_BlueTier
-ENTIDAD GDD: SYSTEMS · Cofre Astral Alchemy (Blue Rare) + Roll + Claim VaRest JSON
-RUTA REPO (.uasset): Content/Chest_BlueTier.uasset
-PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/Chest_BlueTier.t3d
-CLASE PADRE: Actor
-TIPO: LootChest (13 nodos, 15 cables)
+================================================================================
+ASSET: Chest_BlueTier (Refactorizado)
+RUTA EN CONTENT: Content/Chest_BlueTier.uasset
+PASTEBIN UE 4.27: Content/Chest_BlueTier.t3d
+CLASE PADRE: AActor (Relic + VaRest)
+TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - bChestOpened | Tipo UE4: bool | Default: false | Categoria: Chest State
-   - bOmniMastery100 | Tipo UE4: bool | Default: false | Categoria: 35% -> 50% Cap
-   - WeaponTier | Tipo UE4: string | Default: "Blue (Rare · Astral Alchemy)" | Categoria: Reward
-   - ElementalAffix | Tipo UE4: string | Default: "Frost (-20% Speed 3s)" | Categoria: Reward
-   - EndpointURL | Tipo UE4: string | Default: "https://api.last-relic.local/relics/claim" | Categoria: VaRest
+   - RelicName | Tipo UE4: String | Default: "ice_Sword_BlueTier" | Categoria: Relic
+   - WeaponTier | Tipo UE4: String | Default: "Blue (Rare · Astral Alchemy)" | Categoria: Weapon Stats
+   - ElementalAffix | Tipo UE4: String | Default: "Frost (-20% Speed 3s)" | Categoria: Weapon Stats
+   - WeaponAtk | Tipo UE4: Float | Default: 38 | Categoria: Weapon Stats
+   - RequiredSwordLevel | Tipo UE4: Integer | Default: 30 | Categoria: Weapon Stats
+   - bChestOpened | Tipo UE4: Boolean | Default: false | Categoria: Relic
+   - EndpointURL | Tipo UE4: String | Default: "https://api.last-relic.local/relics/claim" | Categoria: Network
 
-2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
-   - ElementalAffix = Frost (-20% Speed 3s)  // Astral Alchemy Tier 3 Blue
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: Key: E
+   Acciones: LineTraceByChannel, Branch, DoOnce, Set Variable, Construct Json Object, Set String Field, Call URL, Print String
 
-3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
-   Problemas detectados en Git:
-   [01] Requería validación limpia contra Greystone y registro completo de afijo elemental.
-   Cambios implementados en este refactor:
-   [OK 01] Valida bChestOpened, castea a Greystone, activa P_ky_aquaStorm y envía payload JSON completo vía VaRest POST.
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#3B82F6] 1. Interact LineTrace & One-Shot Lock (bChestOpened)
+   - [#F97316] 2. VaRest JSON Payload & Relic Claim Endpoint
 
-4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
-   Eventos: Behavior Tree / Subgrafo
-   - [#1D4ED8] Chest_BlueTier: Astral Alchemy Guaranteed + VaRest POST Telemetry Claim
-
-5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
-   - /Game/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.Greystone_C
-   - /Game/FXVarietyPack/Particles/P_ky_aquaStorm.P_ky_aquaStorm
-
-6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
-   a) Abre Content/Chest_BlueTier.uasset en Unreal Engine 4.27.
-   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
-   c) Abre Blueprints_T3D/Refactored_UE427/Content/Chest_BlueTier.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
-      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

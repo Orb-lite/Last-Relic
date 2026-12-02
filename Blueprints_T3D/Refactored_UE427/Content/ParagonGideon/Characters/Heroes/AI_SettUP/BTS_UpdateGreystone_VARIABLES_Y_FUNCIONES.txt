@@ -1,35 +1,29 @@
-ASSET: BTS_UpdateGreystone
-ENTIDAD GDD: GIDEON · Detecta a Greystone dentro de Aggro 4000 cm y Cast 1100 cm
-RUTA REPO (.uasset): Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.uasset
-PASTEBIN (.t3d): Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d
-CLASE PADRE: BTService_BlueprintBase
-TIPO: BTService (14 nodos, 22 cables)
+================================================================================
+ASSET: BTS_UpdateGreystone (Refactorizado · BTService)
+RUTA EN CONTENT: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.uasset
+PASTEBIN UE 4.27: Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d
+CLASE PADRE: UBTService_BlueprintBase
+TIPO: Blueprint Graph (K2Node_*)
 ================================================================================
 
 1. VARIABLES (My Blueprint -> Variables) QUE DEBES CREAR / VERIFICAR:
-   - AggroRange | Tipo UE4: float | Default: 4000 | Categoria: Dungeon Aggro
-   - AttackRange | Tipo UE4: float | Default: 1100 | Categoria: Combat Cast Range
+   - AttackRange | Tipo UE4: Float | Default: 260 | Categoria: AI
+   - TargetKeyName | Tipo UE4: Name | Default: "TargetActor" | Categoria: Blackboard
+   - DistanceKeyName | Tipo UE4: Name | Default: "DistanceToTarget" | Categoria: Blackboard
+   - InRangeKeyName | Tipo UE4: Name | Default: "bInAttackRange" | Categoria: Blackboard
 
-2. CLASS DEFAULTS Y PROPIEDADES CLAVE (Details Panel):
-   - AggroRange / AttackRange = 4000.0 / 1100.0 cm  // Permite avanzar y castear en catacumba
+2. EVENTOS Y FUNCIONES / NODOS DE ACCION EN EL GRAFO:
+   Eventos: BTService_BlueprintBase
+   Acciones: Set Value as Float, Set Value as Bool, Set Value as Object
 
-3. DIAGNOSTICO GIT HEAD (f580e3a) -> REFACTOR APLICADO:
-   Problemas detectados en Git:
-   [01] Distancia fija corta sin chequeo de Aggro 4000 cm para limpiar bInAttackRange al alejarse.
-   Cambios implementados en este refactor:
-   [OK 01] Evalúa <= 4000 cm (Aggro Dungeon) -> actualiza TargetActor, DistanceToTarget y bInAttackRange (<= 1100 cm).
+3. MODULOS CON COMENTARIOS Y COLORES INCLUIDOS EN EL .t3d:
+   - [#22C55E] 1. Measure Distance Gideon <-> Greystone
+   - [#8B5CF6] 2. Sync Blackboard (DistanceToTarget, bInAttackRange & TargetActor)
 
-4. EVENTOS DE ENTRADA Y MODULOS DEL GRAFO:
-   Eventos: Behavior Tree / Subgrafo
-   - [#0F766E] Evalúa Aggro 4000 cm (Dungeon Catacomb) y Cast Range 1100 cm hacia Greystone
-
-5. REFERENCIAS VERIFICADAS EN /Game/ (Orb-lite/Last-Relic):
-   - /Game/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.Greystone_C
-   - /Game/ParagonGideon/Characters/Heroes/AI_SettUP/BB_GideonBoss.BB_GideonBoss
-
-6. INSTRUCCIONES PARA PEGAR EN UE 4.27:
-   a) Abre Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.uasset en Unreal Engine 4.27.
-   b) Crea/verifica las Variables de la seccion 1 y Class Defaults de la seccion 2.
-   c) Abre Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d, Ctrl+A, Ctrl+C y Ctrl+V en el EventGraph.
-      (Si algun nodo Get/Set aparece gris: clic derecho -> Create Variable).
+4. BLINDAJE ANTI-ERRORES AL PEGAR EN UE 4.27:
+   a) Abre este asset en Unreal Engine 4.27.
+   b) Si pegas en Blueprint: verifica primero las Variables de la seccion 1.
+      (Tip: si ya pegaste antes de crear una variable, clic derecho sobre el nodo
+       gris Get/Set -> "Create Variable" y UE 4.27 le asigna el tipo exacto).
+   c) Abre el archivo .t3d, Ctrl+A, Ctrl+C y pega con Ctrl+V en el grafo.
    d) Clic en Compile (arriba a la izquierda) y Ctrl+S para guardar el .uasset.

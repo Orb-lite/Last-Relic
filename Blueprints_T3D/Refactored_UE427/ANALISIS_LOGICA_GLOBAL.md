@@ -1,64 +1,77 @@
-# Reporte Global de Lógica y Refactorización GDD — The Last Relic (UE 4.27)
+# Reporte Global de Lógica del Juego — Last Relic (UE 4.27)
 
-Alineado al **Master Design Document (12 páginas)** y verificado contra el árbol real de assets `/Game/...` en `Orb-lite/Last-Relic` (base `f580e3a`).
+Generado: 2026-11-29T00:21:06.742Z
 
 ## Resumen Cuantitativo
-- **Assets refactorizados con Pastebin `.t3d` + Checklist**: 19 (9 Gideon Boss, 6 Troll Común, 4 Sistemas Core GDD)
-- **Nodos totales verificados**: 408
-- **Conexiones (wires) verificadas sin pines rotos**: 510
-- **Variables tipadas UE 4.27 declaradas**: 96
-- **Módulos comentados**: 28
-- **Errores de simulación / exportación T3D**: 0
+- Assets analizados: 19 (18 Blueprints, 1 Behavior Trees)
+- Nodos totales: 420
+- Conexiones totales: 507
+- Módulos de comentario: 57
+- Variables declaradas: 108
+- Errores críticos: 0 · Avisos: 1
 
----
+## Flujos Principales del Juego
+### 1. Ciclo IA Boss Gideon (Posesión -> Persecución -> Combate) [OK]
+AIC_GideonBoss inicia BT_GideonBoss con is alive=true y TargetActor; BTS_UpdateGreystone mide distancia cada 0.15s para alternar entre Move To y BTT_GideonComboAttack.
+- GideonPlayerCharacter (Refactorizado): Boss Character (AI Controller = AIC_GideonBoss) (0 errores)
+- AIC_GideonBoss (Refactorizado · AIController): EventPossess -> RunBehaviorTree + Init Blackboard (0 errores)
+- BT_GideonBoss (Refactorizado · Árbol): Selector Root -> Rama is alive / Move To / Combo (0 errores)
+- BTT_GideonIsAlive (Refactorizado · BTService): BTService (EventReceiveTickAI -> actualiza "is alive") (0 errores)
+- BTS_UpdateGreystone (Refactorizado · BTService): Actualiza DistanceToTarget, bInAttackRange y TargetActor (0 errores)
 
-## 1. Gideon — Boss Tier 3 Blue (`GideonPlayerCharacter` & `BT_GideonBoss`)
-- **Clase y Escalado GDD**: Wizard / Boss Tier 3 Blue (`Oath` multiplicador `2.2x` -> **2200 HP** sobre base `1000 HP`, `Ether=760`, `Armor=90`, `DefenseLevel=41`).
-- **Mitigación Exacta**: `100 / (100 + EffectiveArmor)` -> `0.414` (`100 / 241.5`) + Ledger retroactivo de daño por jugador.
-- **IA y Percepción (`AIC_GideonBoss` + `BTS_UpdateGreystone` + `BTT_GideonIsAlive`)**: Aggro **4000 cm**, Cast **1100 cm**, regeneración `+6 Ether/tick`, limpieza de animación Troll filtrada en `BT_GideonBoss`, soporte `EventReceiveAbortAI -> FinishAbort` en `BTT_GideonComboAttack`.
-- **Rotación de Combate (Switch 0..3 con Ether Gate `>= 35` y SpellPower Scaling)**:
-  - `Slot 0`: Cosmic Bolt (`-28`, `Primary_Attack_A_Medium_Montage`, `P_ky_hit2`).
-  - `Slot 1`: `BP_GideonBurden` (`Seal of Gravity`: `6.0s` slow `-60%` a `240 u/s` + DoT `+14`).
-  - `Slot 2`: `BP_GideonMeteor` (`Seal of Cataclysm`: portal `0.9s` telegraph + `P_ky_explosion` + `58` AoE).
-  - `Slot 3`: Abyssal Surge (burst fase 2 / Ether drain).
-- **Fase 2 Enrage (`<= 50% HP`)**: Activa `bPhase2Enraged`, VFX `P_ky_darkStorm`, **120m Stairway Echo Ping** y al morir garantiza `/Game/Chest_BlueTier` + Vault Roll (**14% Gold / 49% Purple**).
-- **Aviso de Skeleton en Git**: Verifica en UE 4.27 que `GideonPlayerCharacter` y `Gideon_AnimBlueprint` apunten a `/Game/ParagonGideon/Characters/Heroes/Gideon/Meshes/Gideon` (y evita usar `Gideon_Skeleton1` huérfano).
+### 2. Ciclo Habilidades Wizard Lv.45 (Burden & Meteor Javelin Top-Attack) [OK]
+BTT_GideonComboAttack alterna Slot 0 (Seal of Gravity: -24 directo + 3x -9 DoT + Slow 240) y Slot 1 (Seal of Cataclysm: Javelin +82°, cenit Z+1400, -32 directo + -58 AoE + -12 Burn).
+- BTT_GideonComboAttack (Refactorizado · 2 Ataques): Gideon Wizard Lv.45 (999 HP) -> Switch AttackCount (0..1) (0 errores)
+- BP_GideonBurden (Refactorizado · 6 Módulos): Seal of Gravity -> -24 directo + 3x -9 DoT + Slow 240 (-60%) (0 errores)
+- BP_GideonMeteor (Javelin Top-Attack CoD · 6 Módulos): Seal of Cataclysm -> -32 directo + -58 AoE (R=340) + -12 Burn (0 errores)
 
-## 2. Troll — Monstruo Común Tier I (`BP_EnemyTroll` & `BT_Troll`)
-- **Escalado GDD**: Common Monster Tier I (`Wanderer 1.0x = 220 HP` / `Oath 1.4x = 308 HP`), `Armor=18` (`Mitigation = 0.847`).
-- **IA Corregida**: `BTS_TrollUpdate` reparentado a `BTService_BlueprintBase` (en Git `f580e3a` estaba como Task), `Aggro=1400 cm`, `Attack=240 cm`.
-- **Combate (`BTT_TrollComboAttack`)**: Combo cuerpo a cuerpo con `P_ky_hit2`, `ExoGame_Troll_Hit_React` y abortado seguro `EventReceiveAbortAI -> FinishAbort`.
-- **Loot Tabla Difficulty I**: Al morir dropea `62% Chest_GreyTier / 30% Chest_GreenTier / 8% Chest_BlueTier` + notificación de **Starter Belt Vial** garantizado.
+### 3. Ciclo Warrior de Espada Lv.35, Animación y HUD (Greystone & ThirdPerson) [OK]
+Sword Warrior Lv.35 (455 HP, 610 Ether, BaseDamage 36.2, ArmorMit 0.484x) con combo de espada, salto con Stamina, EventAnyDamage y sincronización de AnimBP + Main_UI.
+- Greystone (Refactorizado): Sword Lv.35 (455 HP · 36.2 Dmg · ArmorMit 0.484x) combo 3 golpes (0 errores)
+- Greystone_AnimBlueprint (Refactorizado): Calcula Speed y bIsInAir en cada frame (0 errores)
+- ThirdPersonCharacter (Refactorizado): Locomoción, Salto con Stamina y EventAnyDamage (Max 455 HP) (0 errores)
+- Main_UI (Refactorizado): Actualiza barra de vida en formato "Lv.35 Warrior HP: X" (0 errores)
 
-## 3. Sistemas Core GDD (`Greystone`, `ThirdPersonGameMode`, `Chest_BlueTier`, `Main_UI`)
-- **Greystone (Jugador Warrior)**:
-  - **Universal Vitality**: `MaxHP = 185 + (GeneralLv - 8) * 10` (`455 HP` @ Lv.35).
-  - **3 Ejes de Maestría Separados**: `SwordLv`, `DefenseLv`, `WeaponMastery`.
-  - **Combo 3 Golpes**: `Attack_PrimaryA/B/C_Montage` + ventana **Parry/Riposte `1.60x`** (`P_Greystone_Deflect_Looping` + `P_Greystone_Primary_Impact`).
-  - **Vial Belt**: Curación con cast `0.8s` + cooldown `1.0s` + chequeo **Act IV Black Bell (`bNoRespawnActive`)** en `AnyDamage`.
-- **ThirdPersonGameMode**: Loop completo de **5 Actos (`AdvanceMatchAct`)** con bloqueo de respawn al llegar al Acto IV (Black Bell), **Omni-Lv.100 Gold Cap (`35% -> 50%`)**, y fórmula `SquadScore = Kills*100 + Assists*45 + TeamHealing/25`.
-- **Chest_BlueTier**: Bloqueo `bChestOpened`, `CastToGreystone`, VFX `P_ky_aquaStorm`, y telemetría/reclamo **VaRest POST JSON**.
-- **Main_UI**: Binding dinámico `Health / MaxHealth` normalizado (`0..1`) conectado a ProgressBar + TextBlock.
+### 4. Ciclo Mundo, Ice Sword Blue Rare e Integración VaRest [OK]
+Chest_BlueTier entrega ice_Sword_BlueTier (Tier Blue Rare · 38 Atk · Frost -20% Spd) por VaRest; ThirdPersonGameMode monta Main_UI; LanternMasterBP y Barghest animan el mundo.
+- ThirdPersonGameMode (Refactorizado): Inicializa RelicsCollected=0 y monta Main_UI (0 errores)
+- Chest_BlueTier (Refactorizado): Overlap -> VaRest JSON POST -> equipa Ice Sword Blue Rare (38 Atk) (0 errores)
+- LanternMasterBP (Refactorizado): Timeline encender/apagar PointLight al acercarse (0 errores)
+- BP_BARGHEST_OptionsSetUp (Refactorizado): Configura estado agresivo e inicia animación inicial (0 errores)
 
-## 4. Inventario Completo de Pastebins `.t3d`
-| Entidad | Asset | Clase | Nodos | Cables | Pastebin `.t3d` |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| gideon | `GideonPlayerCharacter` | `Character` | 56 | 69 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d` |
-| gideon | `AIC_GideonBoss` | `AIController` | 10 | 15 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d` |
-| gideon | `BTT_GideonIsAlive` | `BTService_BlueprintBase` | 12 | 14 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d` |
-| gideon | `BTS_UpdateGreystone` | `BTService_BlueprintBase` | 14 | 22 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d` |
-| gideon | `BT_GideonBoss` | `BehaviorTree` | 10 | 9 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d` |
-| gideon | `BTT_GideonComboAttack` | `BTTask_BlueprintBase` | 45 | 68 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack.t3d` |
-| gideon | `BP_GideonBurden` | `Actor` | 12 | 15 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.t3d` |
-| gideon | `BP_GideonMeteor` | `Actor` | 10 | 13 | `Blueprints_T3D/Refactored_UE427/Content/BP_GideonMeteor.t3d` |
-| gideon | `Gideon_AnimBlueprint` | `AnimInstance` | 14 | 17 | `Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_AnimBlueprint.t3d` |
-| troll | `BP_EnemyTroll` | `Character` | 38 | 45 | `Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BP_EnemyTroll.t3d` |
-| troll | `AIC_EnemyTroll` | `AIController` | 10 | 15 | `Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/AIC_EnemyTroll.t3d` |
-| troll | `BTS_TrollUpdate` | `BTService_BlueprintBase` | 16 | 25 | `Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTS_TrollUpdate.t3d` |
-| troll | `BT_Troll` | `BehaviorTree` | 11 | 10 | `Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BT_Troll.t3d` |
-| troll | `BTT_TrollComboAttack` | `BTTask_BlueprintBase` | 26 | 37 | `Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTT_TrollComboAttack.t3d` |
-| troll | `Troll_ABP` | `AnimInstance` | 11 | 12 | `Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/Troll_ABP.t3d` |
-| systems | `Greystone` | `Character` | 60 | 69 | `Blueprints_T3D/Refactored_UE427/Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d` |
-| systems | `ThirdPersonGameMode` | `GameModeBase` | 29 | 29 | `Blueprints_T3D/Refactored_UE427/Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode.t3d` |
-| systems | `Chest_BlueTier` | `Actor` | 13 | 15 | `Blueprints_T3D/Refactored_UE427/Content/Chest_BlueTier.t3d` |
-| systems | `Main_UI` | `UserWidget` | 11 | 11 | `Blueprints_T3D/Refactored_UE427/Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d` |
+### 5. Ciclo Monstruo Gorila: Enemy_Troll (SK_Troll_Poison Lv.38 · 4 Ataques) [OK]
+Bruto Gorila Catacomb Tier III (873 HP, ArmorMit 0.470x) con persecución AIMoveTo y combo de 4 ataques reales: HandSwipe (-26), Overhead Slam (-42 AoE), Charge (-34) y Poison Vomit (-18).
+- BP_EnemyTroll (Gorila Brute · SK_Troll_Poison Lv.38): Aggro -> AIMoveTo -> Combo 4 ataques Gorila + AnyDamage 0.470x (0 errores)
+- Greystone (Refactorizado): Recibe impactos del Troll y responde con Ice Sword Blue Rare (0 errores)
+- Chest_BlueTier (Refactorizado): Recompensa / Ice Sword Blue Rare (38 Atk · Frost) (0 errores)
+
+## Contrato de Blackboard (BB_GideonBoss)
+- TargetActor (Object) [ok]: Escritores: AIC_GideonBoss (Refactorizado · AIController), BTS_UpdateGreystone (Refactorizado · BTService) | Lectores: BT_GideonBoss (Refactorizado · Árbol), BT_GideonBoss (Refactorizado · Árbol) — Contrato completo: tiene escritor activo y lector en Behavior Tree.
+- is alive (Bool) [ok]: Escritores: AIC_GideonBoss (Refactorizado · AIController), BTT_GideonIsAlive (Refactorizado · BTService), BTT_GideonIsAlive (Refactorizado · BTService) | Lectores: BT_GideonBoss (Refactorizado · Árbol), BT_GideonBoss (Refactorizado · Árbol) — Inicializada en AIC_GideonBoss y actualizada en BTT_GideonIsAlive mediante Event Receive Tick AI (Controlled Pawn).
+- bInAttackRange (Bool) [ok]: Escritores: BTS_UpdateGreystone (Refactorizado · BTService) | Lectores: BT_GideonBoss (Refactorizado · Árbol), BT_GideonBoss (Refactorizado · Árbol) — Contrato completo: tiene escritor activo y lector en Behavior Tree.
+- DistanceToTarget (Float) [missing_reader]: Escritores: BTS_UpdateGreystone (Refactorizado · BTService) | Lectores: Ninguno — Actualizada por Service/Blueprint (informativa o pendiente de Decorator).
+- AttackCount (Int) [ok]: Escritores: BTT_GideonComboAttack (Refactorizado · 2 Ataques) | Lectores: BTT_GideonComboAttack (Refactorizado · 2 Ataques) — Contrato completo: tiene escritor activo y lector en Behavior Tree.
+
+## Hallazgos y Recomendaciones
+- [WARNING] Selector · BT_GideonBoss (Refactorizado · Árbol): "BTT_GideonIsAlive" está conectado como BTService pero usa prefijo BTT_ (Task). -> Verifica que "BTT_GideonIsAlive" herede de BTService_BlueprintBase (recomendado renombrarlo a BTS_GideonIsAlive).
+
+## Inventario por Asset
+- BP_GideonMeteor (Javelin Top-Attack CoD · 6 Módulos) (Content/BP_GideonMeteor) | 53 nodos, 70 cables, 10 vars, 0 errores, 0 avisos
+- Chest_BlueTier (Refactorizado) (Content/Chest_BlueTier) | 16 nodos, 19 cables, 7 vars, 0 errores, 0 avisos
+- Main_UI (Refactorizado) (Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI) | 9 nodos, 8 cables, 2 vars, 0 errores, 0 avisos
+- BP_EnemyTroll (Gorila Brute · SK_Troll_Poison Lv.38) (Content/InfinityBladeAdversaries/Enemy/Enemy_Troll/BP_EnemyTroll) | 58 nodos, 74 cables, 14 vars, 0 errores, 0 avisos
+- LanternMasterBP (Refactorizado) (Content/ModularGothicFantasyEnvironment/Blueprints/LanternMasterBP) | 11 nodos, 12 cables, 2 vars, 0 errores, 0 avisos
+- Greystone (Refactorizado) (Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone) | 34 nodos, 43 cables, 14 vars, 0 errores, 0 avisos
+- AIC_GideonBoss (Refactorizado · AIController) (Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss) | 10 nodos, 10 cables, 3 vars, 0 errores, 0 avisos
+- BP_GideonBurden (Refactorizado · 6 Módulos) (Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden) | 34 nodos, 40 cables, 9 vars, 0 errores, 0 avisos
+- BT_GideonBoss (Refactorizado · Árbol) (Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss) | 10 nodos, 9 cables, 3 vars, 0 errores, 1 avisos
+- BTS_UpdateGreystone (Refactorizado · BTService) (Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone) | 14 nodos, 18 cables, 4 vars, 0 errores, 0 avisos
+- BTT_GideonComboAttack (Refactorizado · 2 Ataques) (Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack) | 26 nodos, 44 cables, 5 vars, 0 errores, 0 avisos
+- BTT_GideonIsAlive (Refactorizado · BTService) (Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive) | 8 nodos, 10 cables, 2 vars, 0 errores, 0 avisos
+- Gideon_BossAI (vs Greystone) (Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_BossAI) | 31 nodos, 39 cables, 5 vars, 0 errores, 0 avisos
+- GideonPlayerCharacter (Refactorizado) (Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter) | 39 nodos, 45 cables, 11 vars, 0 errores, 0 avisos
+- Greystone_AnimBlueprint (Refactorizado) (Content/ParagonGreystone/Characters/Heroes/Greystone/Greystone_AnimBlueprint) | 8 nodos, 8 cables, 2 vars, 0 errores, 0 avisos
+- GreystonePlayerCharacter (Refactorizado) (Content/ParagonGreystone/Characters/Heroes/Greystone/GreystonePlayerCharacter) | 19 nodos, 21 cables, 9 vars, 0 errores, 0 avisos
+- BP_BARGHEST_OptionsSetUp (Refactorizado) (Content/QuadrapedCreatures/Barghest/Blueprint/BP_BARGHEST_OptionsSetUp) | 8 nodos, 7 cables, 1 vars, 0 errores, 0 avisos
+- ThirdPersonCharacter (Refactorizado) (Content/ThirdPersonBP/Blueprints/ThirdPersonCharacter) | 27 nodos, 25 cables, 4 vars, 0 errores, 0 avisos
+- ThirdPersonGameMode (Refactorizado) (Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode) | 5 nodos, 5 cables, 1 vars, 0 errores, 0 avisos

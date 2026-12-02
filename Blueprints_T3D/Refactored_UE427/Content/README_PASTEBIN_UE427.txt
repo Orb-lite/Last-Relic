@@ -1,116 +1,140 @@
 ================================================================================
-  THE LAST RELIC · PASTEBIN UE 4.27 & CHECKLIST DE REFACTORIZACION GDD (19 ASSETS)
+LAST RELIC · ESTRUCTURA DE CARPETAS CONTENT/ PARA UNREAL ENGINE 4.27
 ================================================================================
-Repositorio objetivo: Orb-lite/Last-Relic (HEAD base f580e3a)
-Rama de diseno: Master Design Document (12 paginas) — Version determinista UE 4.27
 
-POR QUE NO SE MODIFICAN LOS .uasset BINARIOS FUERA DEL EDITOR:
-Unreal Engine 4.27 almacena bytecode Kismet y tablas Name/Export/Import serializadas.
-Escribir binarios sin UnrealEditor rompe la carga del proyecto.
-Estos 19 archivos .t3d usan EXCLUSIVAMENTE rutas /Game/... verificadas en Git para
-copiar/pegar directo (Ctrl+A -> Ctrl+C -> Ctrl+V) dentro del EventGraph de UE 4.27.
+COMO USAR ESTE ZIP EN UNREAL ENGINE 4.27:
+1. Descomprime este ZIP en la carpeta RAIZ de tu proyecto UE 4.27 (donde esta el .uproject)
+   para que Content/ cree todas las subcarpetas exactas (ParagonGideon, ParagonGreystone,
+   ThirdPersonBP, ModularGothicFantasyEnvironment, etc.).
+2. Cada carpeta incluye:
+   - <Asset>.t3d -> Pastebin nativo UE 4.27 / BlueprintUE con variables, comentarios y colores.
+   - <Asset>_VARIABLES_Y_FUNCIONES.txt -> Guia exacta de variables, tipos y pasos anti-errores.
+   - <Asset>.uasset -> Solo si subiste el .uasset original en esta sesion (UE 4.27 compila los
+     binarios .uasset definitivos al guardar con Ctrl+S dentro del Editor).
+3. Abre el Blueprint o Behavior Tree en UE 4.27, crea/verifica las variables indicadas,
+   pega el contenido del .t3d (Ctrl+A -> Ctrl+C -> Ctrl+V), pulsa Compile y guarda (Ctrl+S).
 
-INVENTARIO DE ARCHIVOS .t3d LISTOS PARA CTRL+V (19 ASSETS):
+BLACKBOARD RECOMENDADO (BB_GideonBoss):
+   - is alive (Bool)
+   - bInAttackRange (Bool)
+   - TargetActor (Object -> Actor)
+   - AttackCount (Int)
+   - DistanceToTarget (Float)
+
 --------------------------------------------------------------------------------
-01. [GIDEON] GideonPlayerCharacter (Character · 56 nodos / 69 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Boss Tier 3 Blue · 1000/2200 HP (Oath 2.2x) · Fase 2 Enrage · 120m Ping · Vault Loot
-02. [GIDEON] AIC_GideonBoss (AIController · 10 nodos / 15 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Event OnPossess -> RunBehaviorTree(BT_GideonBoss) + Init BB_GideonBoss
-03. [GIDEON] BTT_GideonIsAlive (BTService · 12 nodos / 14 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Service vida Boss + Regeneración pasiva Ether Pool (Cap 760)
-04. [GIDEON] BTS_UpdateGreystone (BTService · 14 nodos / 22 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Detecta a Greystone dentro de Aggro 4000 cm y Cast 1100 cm
-05. [GIDEON] BT_GideonBoss (BehaviorTree · 10 nodos / 9 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Árbol Boss limpio · Ataca (<=1100), Persigue (R=650), Muere con Death_Back
-06. [GIDEON] BTT_GideonComboAttack (BTTask · 45 nodos / 68 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Combo Boss 4 Fases con Gate de Ether (760) + SpellPower + Abort Safety
-07. [GIDEON] BP_GideonBurden (Ability · 12 nodos / 15 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Seal of Gravity (GDD 6.0s): 34 Inicial + -60% Slow (240 u/s) + 14 DoT
-08. [GIDEON] BP_GideonMeteor (Ability · 10 nodos / 13 cables)
-    .uasset : Content/BP_GideonMeteor.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/BP_GideonMeteor.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/BP_GideonMeteor_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Seal of Cataclysm: Portal 0.9s + BigImpact + P_ky_explosion + 58 AoE (R=420)
-09. [GIDEON] Gideon_AnimBlueprint (AnimBP · 14 nodos / 17 cables)
-    .uasset : Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_AnimBlueprint.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_AnimBlueprint.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_AnimBlueprint_VARIABLES_Y_FUNCIONES.txt
-    Logica  : AnimBP limpio · Speed + Direction + bIsDead + bPhase2Enraged
-10. [TROLL] BP_EnemyTroll (Character · 38 nodos / 45 cables)
-    .uasset : Content/LastRelic/AI_Troll/BP_EnemyTroll.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BP_EnemyTroll.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BP_EnemyTroll_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Monstruo Común Tier I · 220/308 HP (Oath 1.4x) · Hit React · Loot 62/30/8 + Vial
-11. [TROLL] AIC_EnemyTroll (AIController · 10 nodos / 15 cables)
-    .uasset : Content/LastRelic/AI_Troll/AIC_EnemyTroll.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/AIC_EnemyTroll.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/AIC_EnemyTroll_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Inicializa las 5 claves reales de BB_EnemyTroll al poseer
-12. [TROLL] BTS_TrollUpdate (BTService · 16 nodos / 25 cables)
-    .uasset : Content/LastRelic/AI_Troll/BTS_TrollUpdate.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTS_TrollUpdate.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTS_TrollUpdate_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Reparentado a BTService_BlueprintBase · 25m Aggro / 220cm Melee
-13. [TROLL] BT_Troll (BehaviorTree · 11 nodos / 10 cables)
-    .uasset : Content/LastRelic/AI_Troll/BT_Troll.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BT_Troll.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BT_Troll_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Patrulla/Idle -> Chase 25m -> Melee 220cm -> Death
-14. [TROLL] BTT_TrollComboAttack (BTTask · 26 nodos / 37 cables)
-    .uasset : Content/LastRelic/AI_Troll/BTT_TrollComboAttack.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTT_TrollComboAttack.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/BTT_TrollComboAttack_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Combo Melee Común: HandSwipe / Hammer / Overhead (18 dmg)
-15. [TROLL] Troll_ABP (AnimBP · 11 nodos / 12 cables)
-    .uasset : Content/LastRelic/AI_Troll/Troll_ABP.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/Troll_ABP.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/LastRelic/AI_Troll/Troll_ABP_VARIABLES_Y_FUNCIONES.txt
-    Logica  : AnimBP limpio · SK_Troll_Poison_Skeleton_BlendSpace1D
-16. [SYSTEMS] Greystone (Character · 60 nodos / 69 cables)
-    .uasset : Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Jugador Warrior: 3 Maestrías + Parry/Riposte 1.60x + Vial Belt + Black Bell
-17. [SYSTEMS] ThirdPersonGameMode (GameMode · 29 nodos / 29 cables)
-    .uasset : Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Ciclo 5 Actos + Black Bell (Act IV No Respawn) + Coronation + OmniCap 50%
-18. [SYSTEMS] Chest_BlueTier (LootChest · 13 nodos / 15 cables)
-    .uasset : Content/Chest_BlueTier.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/Chest_BlueTier.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/Chest_BlueTier_VARIABLES_Y_FUNCIONES.txt
-    Logica  : Cofre Astral Alchemy (Blue Rare) + Roll + Claim VaRest JSON
-19. [SYSTEMS] Main_UI (HUDWidget · 11 nodos / 11 cables)
-    .uasset : Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.uasset
-    .t3d    : Blueprints_T3D/Refactored_UE427/Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d
-    Guia    : Blueprints_T3D/Refactored_UE427/Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI_VARIABLES_Y_FUNCIONES.txt
-    Logica  : HUD UMG limpio: Barra HP (Health/MaxHealth) + Texto Greystone
+RESUMEN DE AUDITORIA Y ARCHIVOS EN CONTENT/:
+--------------------------------------------------------------------------------
 
-NOTA CRITICA DE MESH PARA GIDEON (HEAD f580e3a):
-Aviso Git f580e3a: Gideon_Skeleton1.uasset fue subido en f580e3a, pero Meshes/Gideon.uasset sigue solo en tu PC local. Haz git add a Content/ParagonGideon/Characters/Heroes/Gideon/Meshes/Gideon.uasset si otro dev clona el repo.
+[Blueprint] Content/BP_GideonMeteor.t3d
+   Nombre: BP_GideonMeteor (Javelin Top-Attack CoD · 6 Módulos)
+   Padre:  AActor (ParagonGideon Javelin-Style Meteor)
+   Estado: 0 errores (blindado) | 53 nodos | 70 cables
+   Vars:   WizardLevel (Integer = 45), MagicLevel (Integer = 45), EtherCost (Float = 45), AscentHeight (Float = 1400), AscentDuration (Float = 0.55), DirectDamage (Float = 32), AreaDamage (Float = 58), BurnDamage (Float = 12), ExplosionRadius (Float = 340), GreystoneLife (Float = 455)
 
-SCRIPT AUXILIAR EN UE 4.27:
-Ejecuta Script/Setup_LastRelic_GDD_Blueprints.py en Tools -> Execute Python Script
-para auditar las rutas /Game/, el skeleton de Gideon y las claves de Blackboard.
+[Blueprint] Content/Chest_BlueTier.t3d
+   Nombre: Chest_BlueTier (Refactorizado)
+   Padre:  AActor (Relic + VaRest)
+   Estado: 0 errores (blindado) | 16 nodos | 19 cables
+   Vars:   RelicName (String = "ice_Sword_BlueTier"), WeaponTier (String = "Blue (Rare · Astral Alchemy)"), ElementalAffix (String = "Frost (-20% Speed 3s)"), WeaponAtk (Float = 38), RequiredSwordLevel (Integer = 30), bChestOpened (Boolean = false), EndpointURL (String = "https://api.last-relic.local/relics/claim")
+
+[Blueprint] Content/Frostfang_Ice_Sword-5f96f32d/fbx/Main_UI.t3d
+   Nombre: Main_UI (Refactorizado)
+   Padre:  UUserWidget (UMG)
+   Estado: 0 errores (blindado) | 9 nodos | 8 cables
+   Vars:   Health (Float = 455), HealthPrefix (String = "Lv.35 Warrior HP: ")
+
+[Blueprint] Content/InfinityBladeAdversaries/Enemy/Enemy_Troll/BP_EnemyTroll.t3d
+   Nombre: BP_EnemyTroll (Gorila Brute · SK_Troll_Poison Lv.38)
+   Padre:  ACharacter (InfinityBladeAdversaries/Enemy_Troll)
+   Estado: 0 errores (blindado) | 58 nodos | 74 cables
+   Vars:   GeneralLevel (Integer = 38), ClubLevel (Integer = 38), DefenseLevel (Integer = 32), ArmorDef (Float = 78), Health (Float = 873), MaxHealth (Float = 873), AggroRange (Float = 1400), AttackRange (Float = 240), AttackCount (Integer = 0), bIsAttacking (Boolean = false), HandSwipeDamage (Float = 26), OverheadDamage (Float = 42), ChargeDamage (Float = 34), PoisonDamage (Float = 18)
+
+[Blueprint] Content/ModularGothicFantasyEnvironment/Blueprints/LanternMasterBP.t3d
+   Nombre: LanternMasterBP (Refactorizado)
+   Padre:  AActor (ModularGothicFantasyEnvironment)
+   Estado: 0 errores (blindado) | 11 nodos | 12 cables
+   Vars:   MaxIntensity (Float = 6500), bIsLit (Boolean = false)
+
+[Blueprint] Content/ModularGothicFantasyEnvironment/DEMO/ThirdPersonBP/Blueprints/Greystone.t3d
+   Nombre: Greystone (Refactorizado)
+   Padre:  ACharacter (ModularGothicFantasyEnvironment)
+   Estado: 0 errores (blindado) | 34 nodos | 43 cables
+   Vars:   GeneralLevel (Integer = 35), SwordLevel (Integer = 35), DefenseLevel (Integer = 30), WeaponMastery (Float = 0.5), WeaponAtk (Float = 38), WeaponTier (String = "Blue (Rare · Astral Alchemy · Frost)"), ArmorDef (Float = 75), AttackCount (Integer = 0), Stamina (Float = 100), AttackStaminaCost (Float = 15), BaseDamage (Float = 36.2), Health (Float = 455), MaxHealth (Float = 455), Ether (Float = 610)
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/AIC_GideonBoss.t3d
+   Nombre: AIC_GideonBoss (Refactorizado · AIController)
+   Padre:  AAIController
+   Estado: 0 errores (blindado) | 10 nodos | 10 cables
+   Vars:   TargetKeyName (Name = "TargetActor"), AliveKeyName (Name = "is alive"), bBehaviorTreeStarted (Boolean = false)
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BP_GideonBurden.t3d
+   Nombre: BP_GideonBurden (Refactorizado · 6 Módulos)
+   Padre:  AActor (ParagonGideon Burden Projectile)
+   Estado: 0 errores (blindado) | 34 nodos | 40 cables
+   Vars:   WizardLevel (Integer = 45), MagicLevel (Integer = 45), EtherCost (Float = 40), InitialDamage (Float = 24), TickDamage (Float = 9), SlowSpeed (Float = 240), NormalSpeed (Float = 600), GreystoneLife (Float = 455), GreystoneWalkSpeed (Float = 600)
+
+[BehaviorTree] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BT_GideonBoss.t3d
+   Nombre: BT_GideonBoss (Refactorizado · Árbol)
+   Padre:  UBehaviorTree (BB_GideonBoss)
+   Estado: 0 errores (blindado) | 10 nodos | 9 cables
+   Vars:   GideonLife (Float = 999), AttackRange (Float = 260), AttackCount (Integer = 0)
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTS_UpdateGreystone.t3d
+   Nombre: BTS_UpdateGreystone (Refactorizado · BTService)
+   Padre:  UBTService_BlueprintBase
+   Estado: 0 errores (blindado) | 14 nodos | 18 cables
+   Vars:   AttackRange (Float = 260), TargetKeyName (Name = "TargetActor"), DistanceKeyName (Name = "DistanceToTarget"), InRangeKeyName (Name = "bInAttackRange")
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonComboAttack.t3d
+   Nombre: BTT_GideonComboAttack (Refactorizado · 2 Ataques)
+   Padre:  UBTTask_BlueprintBase
+   Estado: 0 errores (blindado) | 26 nodos | 44 cables
+   Vars:   AttackCount (Name = "AttackCount"), WizardLevel (Integer = 45), MagicLevel (Integer = 45), GideonLife (Float = 999), GideonMesh (Object Reference (Actor/Component) = "Gideon.Mesh")
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/AI_SettUP/BTT_GideonIsAlive.t3d
+   Nombre: BTT_GideonIsAlive (Refactorizado · BTService)
+   Padre:  UBTService_BlueprintBase
+   Estado: 0 errores (blindado) | 8 nodos | 10 cables
+   Vars:   IsAliveKeyName (Name = "is alive"), GideonLife (Float = 999)
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/Gideon/Gideon_BossAI.t3d
+   Nombre: Gideon_BossAI (vs Greystone)
+   Padre:  ACharacter / AI Boss (GideonPlayerCharacter)
+   Estado: 0 errores (blindado) | 31 nodos | 39 cables
+   Vars:   BossHealth (Float = 1000), AggroRange (Float = 1600), AttackRange (Float = 260), AttackCount (Integer = 0), bIsAttacking (Boolean = false)
+
+[Blueprint] Content/ParagonGideon/Characters/Heroes/Gideon/GideonPlayerCharacter.t3d
+   Nombre: GideonPlayerCharacter (Refactorizado)
+   Padre:  ACharacter (ParagonGideon)
+   Estado: 0 errores (blindado) | 39 nodos | 45 cables
+   Vars:   GeneralLevel (Integer = 45), MagicLevel (Integer = 45), DefenseLevel (Integer = 41), ArmorDef (Float = 90), Attacking (Boolean = false), AttackCount (Integer = 0), Mana (Float = 760), ManaCost (Float = 40), CastDamage (Float = 83.6), life (Float = 999), max life (Float = 999)
+
+[Blueprint] Content/ParagonGreystone/Characters/Heroes/Greystone/Greystone_AnimBlueprint.t3d
+   Nombre: Greystone_AnimBlueprint (Refactorizado)
+   Padre:  UAnimInstance (ParagonGreystone)
+   Estado: 0 errores (blindado) | 8 nodos | 8 cables
+   Vars:   Speed (Float = 0), bIsInAir (Boolean = false)
+
+[Blueprint] Content/ParagonGreystone/Characters/Heroes/Greystone/GreystonePlayerCharacter.t3d
+   Nombre: GreystonePlayerCharacter (Refactorizado)
+   Padre:  ACharacter (ParagonGreystone)
+   Estado: 0 errores (blindado) | 19 nodos | 21 cables
+   Vars:   GeneralLevel (Integer = 35), SwordLevel (Integer = 35), WeaponAtk (Float = 38), WeaponTier (String = "Blue (Rare · Frost)"), Health (Float = 455), Ether (Float = 610), Attacking (Boolean = false), AttackCount (Integer = 0), BaseTurnRate (Float = 45)
+
+[Blueprint] Content/QuadrapedCreatures/Barghest/Blueprint/BP_BARGHEST_OptionsSetUp.t3d
+   Nombre: BP_BARGHEST_OptionsSetUp (Refactorizado)
+   Padre:  ASkeletalMeshActor (QuadrapedCreatures)
+   Estado: 0 errores (blindado) | 8 nodos | 7 cables
+   Vars:   bIsAggro (Boolean = true)
+
+[Blueprint] Content/ThirdPersonBP/Blueprints/ThirdPersonCharacter.t3d
+   Nombre: ThirdPersonCharacter (Refactorizado)
+   Padre:  ACharacter (ThirdPersonBP)
+   Estado: 0 errores (blindado) | 27 nodos | 25 cables
+   Vars:   BaseTurnRate (Float = 45), BaseLookUpRate (Float = 45), Stamina (Float = 100), Health (Float = 455)
+
+[Blueprint] Content/ThirdPersonBP/Blueprints/ThirdPersonGameMode.t3d
+   Nombre: ThirdPersonGameMode (Refactorizado)
+   Padre:  AGameModeBase (ThirdPersonBP)
+   Estado: 0 errores (blindado) | 5 nodos | 5 cables
+   Vars:   RelicsCollected (Integer = 0)
