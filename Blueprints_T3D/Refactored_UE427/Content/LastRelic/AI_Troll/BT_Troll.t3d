@@ -1,0 +1,380 @@
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Root Name="BehaviorTreeGraphNode_Root_0"
+   BlackboardAsset=BlackboardData'"/Game/LastRelic/AI_Troll/BB_EnemyTroll.BB_EnemyTroll"'
+   NodePosX=96
+   NodePosY=-464
+   NodeGuid=E60480BA476FBE41711165989FE36307
+   CustomProperties Pin (PinId=4339519541199E082175B3B8AE0564EF,PinName="In",Direction="EGPD_Output",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 EC67E1B1D24192913E2673204C76EB28,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_0"
+   Begin Object Class=/Script/AIModule.BTComposite_Selector Name="BTComposite_Selector_1"
+   End Object
+   Begin Object Name="BTComposite_Selector_1"
+      Children(0)=(ChildComposite=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_1.BTComposite_Sequence_2"',Decorators=(BTDecorator_Blackboard'"BehaviorTreeGraphNode_Decorator_7.BTDecorator_Blackboard_0"'))
+      Children(1)=(ChildComposite=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_2.BTComposite_Sequence_4"',Decorators=(BTDecorator_Blackboard'"BehaviorTreeGraphNode_Decorator_8.BTDecorator_Blackboard_1"'))
+      Children(2)=(ChildComposite=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_3.BTComposite_Selector_6"',Decorators=(BTDecorator_Blackboard'"BehaviorTreeGraphNode_Decorator_10.BTDecorator_Blackboard_3"',BTDecorator_Blackboard'"BehaviorTreeGraphNode_Decorator_36.BTDecorator_Blackboard_2"'))
+      Children(3)=(ChildTask=BTTask_Wait'"BehaviorTreeGraphNode_Task_5.BTTask_Wait_11"')
+      Services(0)=BTS_TrollUpdate_C'"BehaviorTreeGraphNode_Service_1.BTS_TrollUpdate_C_0"'
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+   End Object
+   Services(0)=BehaviorTreeGraphNode_Service'"BehaviorTreeGraphNode_Service_1"'
+   ClassData=(ClassName="BTComposite_Selector")
+   NodeInstance=BTComposite_Selector'"BTComposite_Selector_1"'
+   SubNodes(0)=BehaviorTreeGraphNode_Service'"BehaviorTreeGraphNode_Service_1"'
+   CopySubNodeIndex=1
+   NodePosX=32
+   NodePosY=-288
+   NodeGuid=547076E0412D0ECFCF8A99A64D1ACB07
+   CustomProperties Pin (PinId=EC67E1B1D24192913E2673204C76EB28,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Root_0 4339519541199E082175B3B8AE0564EF,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=C5BE10888E7BC5744BC5D5FC104CBCCD,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_1 8A632B56AD3DA8DE275E8388330AD167,BehaviorTreeGraphNode_Composite_2 B6564EBF1ADEEFA7AC88A11884E9961E,BehaviorTreeGraphNode_Composite_3 82786A4B98177E931A6F14D80620072A,BehaviorTreeGraphNode_Task_5 3E7B731249E237C6779944D4D7D54E7F,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_1"
+   Begin Object Class=/Script/AIModule.BTComposite_Sequence Name="BTComposite_Sequence_2"
+   End Object
+   Begin Object Name="BTComposite_Sequence_2"
+      Children(0)=(ChildTask=BTTask_PlayAnimation'"BehaviorTreeGraphNode_Task_7.BTTask_PlayAnimation_1"')
+      Children(1)=(ChildTask=BTTask_Wait'"BehaviorTreeGraphNode_Task_0.BTTask_Wait_3"')
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_7"'
+   ClassData=(ClassName="BTComposite_Sequence")
+   NodeInstance=BTComposite_Sequence'"BTComposite_Sequence_2"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_7"'
+   CopySubNodeIndex=2
+   NodePosX=-656
+   NodePosY=16
+   NodeGuid=866ADA7F41A4B003FE718A89B8677BCB
+   CustomProperties Pin (PinId=8A632B56AD3DA8DE275E8388330AD167,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 C5BE10888E7BC5744BC5D5FC104CBCCD,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=ABCCD03F717DCF37DAB11F08EF4AB68E,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_7 2C1462184AC336530295A78713D38EF0,BehaviorTreeGraphNode_Task_0 ADD96F7AC3C3E7926E1A88E85DF49E2B,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_0"
+   Begin Object Class=/Script/AIModule.BTTask_Wait Name="BTTask_Wait_3"
+   End Object
+   Begin Object Name="BTTask_Wait_3"
+      WaitTime=9999.000000
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_1.BTComposite_Sequence_2"'
+   End Object
+   ClassData=(ClassName="BTTask_Wait")
+   NodeInstance=BTTask_Wait'"BTTask_Wait_3"'
+   CopySubNodeIndex=3
+   NodePosX=-480
+   NodePosY=240
+   NodeGuid=148F488F43F73C2F4C6FC1AD4A5B6AC5
+   CustomProperties Pin (PinId=ADD96F7AC3C3E7926E1A88E85DF49E2B,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_1 ABCCD03F717DCF37DAB11F08EF4AB68E,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_2"
+   Begin Object Class=/Script/AIModule.BTComposite_Sequence Name="BTComposite_Sequence_4"
+   End Object
+   Begin Object Name="BTComposite_Sequence_4"
+      Children(0)=(ChildTask=BTTask_Wait'"BehaviorTreeGraphNode_Task_1.BTTask_Wait_5"')
+      Children(1)=(ChildTask=BTTask_PlayAnimation'"BehaviorTreeGraphNode_Task_6.BTTask_PlayAnimation_0"')
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_8"'
+   ClassData=(ClassName="BTComposite_Sequence")
+   NodeInstance=BTComposite_Sequence'"BTComposite_Sequence_4"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_8"'
+   CopySubNodeIndex=4
+   NodePosX=-336
+   NodePosY=16
+   NodeGuid=A9103E93498503E4948C5DAD500B0A14
+   CustomProperties Pin (PinId=B6564EBF1ADEEFA7AC88A11884E9961E,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 C5BE10888E7BC5744BC5D5FC104CBCCD,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=D4F4ADE6203D7882F4C9D564BE0A013B,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_1 81D973537D6C5C6BFCB52F38E35B25D2,BehaviorTreeGraphNode_Task_6 5BBF35474FA02D84B6B9058089BC0B8A,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_1"
+   Begin Object Class=/Script/AIModule.BTTask_Wait Name="BTTask_Wait_5"
+   End Object
+   Begin Object Name="BTTask_Wait_5"
+      WaitTime=0.450000
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_2.BTComposite_Sequence_4"'
+   End Object
+   ClassData=(ClassName="BTTask_Wait")
+   NodeInstance=BTTask_Wait'"BTTask_Wait_5"'
+   CopySubNodeIndex=5
+   NodePosX=-368
+   NodePosY=272
+   NodeGuid=FE3329524493E2FCD4B83DAEAAC9290A
+   CustomProperties Pin (PinId=81D973537D6C5C6BFCB52F38E35B25D2,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_2 D4F4ADE6203D7882F4C9D564BE0A013B,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_3"
+   Begin Object Class=/Script/AIModule.BTComposite_Selector Name="BTComposite_Selector_6"
+   End Object
+   Begin Object Name="BTComposite_Selector_6"
+      Children(0)=(ChildTask=BTTask_MoveTo'"BehaviorTreeGraphNode_Task_4.BTTask_MoveTo_10"',Decorators=(BTDecorator_Blackboard'"BehaviorTreeGraphNode_Decorator_13.BTDecorator_Blackboard_6"'))
+      Children(1)=(ChildComposite=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_4.BTComposite_Sequence_7"',Decorators=(BTDecorator_Blackboard'"BehaviorTreeGraphNode_Decorator_11.BTDecorator_Blackboard_4"'))
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_10"'
+   Decorators(1)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_36"'
+   ClassData=(ClassName="BTComposite_Selector")
+   NodeInstance=BTComposite_Selector'"BTComposite_Selector_6"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_10"'
+   SubNodes(1)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_36"'
+   CopySubNodeIndex=6
+   NodePosX=304
+   NodePosY=48
+   NodeGuid=1837096649C78D3D547D92970A3AF6C1
+   CustomProperties Pin (PinId=82786A4B98177E931A6F14D80620072A,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 C5BE10888E7BC5744BC5D5FC104CBCCD,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=E14847B2670CC1DE8644866CF93BB867,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_4 D59F7368502968C485B61BACCE1E117D,BehaviorTreeGraphNode_Composite_4 D1765DAC9A6F5BB84B19061404582201,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Composite Name="BehaviorTreeGraphNode_Composite_4"
+   Begin Object Class=/Script/AIModule.BTComposite_Sequence Name="BTComposite_Sequence_7"
+   End Object
+   Begin Object Name="BTComposite_Sequence_7"
+      Children(0)=(ChildTask=BTT_TrollComboAttack_C'"BehaviorTreeGraphNode_Task_2.BTT_TrollComboAttack_C_8"')
+      Children(1)=(ChildTask=BTTask_Wait'"BehaviorTreeGraphNode_Task_3.BTTask_Wait_9"')
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_3.BTComposite_Selector_6"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_11"'
+   ClassData=(ClassName="BTComposite_Sequence")
+   NodeInstance=BTComposite_Sequence'"BTComposite_Sequence_7"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_11"'
+   CopySubNodeIndex=7
+   NodePosX=432
+   NodePosY=288
+   NodeGuid=EE0AC92A486039C2342E4A8F80E3D1FF
+   CustomProperties Pin (PinId=D1765DAC9A6F5BB84B19061404582201,PinName="In",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_3 E14847B2670CC1DE8644866CF93BB867,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+   CustomProperties Pin (PinId=4D1AC825A4C9A709E9D36F2C3AFEDEB0,PinName="Out",Direction="EGPD_Output",PinType.PinCategory="MultipleNodes",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Task_2 EF43635E8356D26E6C15B1301D61ABD7,BehaviorTreeGraphNode_Task_3 CD1648D136E7BD65FBF1F5B4A8D0C4DC,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_2"
+   Begin Object Class=/Game/LastRelic/AI_Troll/BTT_TrollComboAttack.BTT_TrollComboAttack_C Name="BTT_TrollComboAttack_C_8"
+   End Object
+   Begin Object Name="BTT_TrollComboAttack_C_8"
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_4.BTComposite_Sequence_7"'
+   End Object
+   ClassData=(AssetName="BTT_TrollComboAttack",GeneratedClassPackage="/Game/LastRelic/AI_Troll/BTT_TrollComboAttack",ClassName="BTT_TrollComboAttack_C")
+   NodeInstance=BTT_TrollComboAttack_C'"BTT_TrollComboAttack_C_8"'
+   CopySubNodeIndex=8
+   NodePosX=368
+   NodePosY=528
+   NodeGuid=6D1E24F34F52D0CAED07D2A511FACE59
+   CustomProperties Pin (PinId=EF43635E8356D26E6C15B1301D61ABD7,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_4 4D1AC825A4C9A709E9D36F2C3AFEDEB0,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_3"
+   Begin Object Class=/Script/AIModule.BTTask_Wait Name="BTTask_Wait_9"
+   End Object
+   Begin Object Name="BTTask_Wait_9"
+      WaitTime=1.600000
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_4.BTComposite_Sequence_7"'
+   End Object
+   ClassData=(ClassName="BTTask_Wait")
+   NodeInstance=BTTask_Wait'"BTTask_Wait_9"'
+   CopySubNodeIndex=9
+   NodePosX=624
+   NodePosY=528
+   NodeGuid=FE165681480C0317351F7D9A89706AF1
+   CustomProperties Pin (PinId=CD1648D136E7BD65FBF1F5B4A8D0C4DC,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_4 4D1AC825A4C9A709E9D36F2C3AFEDEB0,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_4"
+   Begin Object Class=/Script/AIModule.BTTask_MoveTo Name="BTTask_MoveTo_10"
+      Begin Object Class=/Script/AIModule.BlackboardKeyType_Object Name="BlackboardKey_Object_0" Archetype=BlackboardKeyType_Object'"/Script/AIModule.Default__BTTask_MoveTo:BlackboardKey_Object_0"'
+      End Object
+      Begin Object Class=/Script/AIModule.BlackboardKeyType_Vector Name="BlackboardKey_Vector" Archetype=BlackboardKeyType_Vector'"/Script/AIModule.Default__BTTask_MoveTo:BlackboardKey_Vector"'
+      End Object
+   End Object
+   Begin Object Name="BTTask_MoveTo_10"
+      Begin Object Name="BlackboardKey_Object_0"
+      End Object
+      Begin Object Name="BlackboardKey_Vector"
+      End Object
+      AcceptableRadius=180.000000
+      FilterClass=Class'"/Script/AIModule.NavFilter_AIControllerDefault"'
+      bStopOnOverlapNeedsUpdate=False
+      BlackboardKey=(SelectedKeyName="TargetActor")
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_3.BTComposite_Selector_6"'
+   End Object
+   Decorators(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_13"'
+   ClassData=(ClassName="BTTask_MoveTo")
+   NodeInstance=BTTask_MoveTo'"BTTask_MoveTo_10"'
+   SubNodes(0)=BehaviorTreeGraphNode_Decorator'"BehaviorTreeGraphNode_Decorator_13"'
+   CopySubNodeIndex=10
+   NodePosX=48
+   NodePosY=304
+   NodeGuid=AE78DA874155D1939040D9BC747EB006
+   CustomProperties Pin (PinId=D59F7368502968C485B61BACCE1E117D,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_3 E14847B2670CC1DE8644866CF93BB867,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_5"
+   Begin Object Class=/Script/AIModule.BTTask_Wait Name="BTTask_Wait_11"
+   End Object
+   Begin Object Name="BTTask_Wait_11"
+      WaitTime=0.500000
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTTask_Wait")
+   NodeInstance=BTTask_Wait'"BTTask_Wait_11"'
+   CopySubNodeIndex=11
+   NodePosX=720
+   NodePosY=-160
+   NodeGuid=DE02CE3B4A474DC89D412EB20D3C4547
+   CustomProperties Pin (PinId=3E7B731249E237C6779944D4D7D54E7F,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_0 C5BE10888E7BC5744BC5D5FC104CBCCD,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/UnrealEd.EdGraphNode_Comment Name="EdGraphNode_Comment_0"
+   bCommentBubbleVisible_InDetailsPanel=False
+   NodePosX=-672
+   NodePosY=-48
+   NodeWidth=656
+   NodeHeight=480
+   bCommentBubblePinned=False
+   bCommentBubbleVisible=False
+   NodeComment="Death / HitReact (Troll_ABP prioridad 1-2)"
+   NodeGuid=D4AA7F8A4DB92B3C1FC0B3B921EFA321
+End Object
+Begin Object Class=/Script/UnrealEd.EdGraphNode_Comment Name="EdGraphNode_Comment_1"
+   bCommentBubbleVisible_InDetailsPanel=False
+   NodePosX=48
+   NodePosY=-16
+   NodeWidth=730
+   NodeHeight=675
+   bCommentBubblePinned=False
+   bCommentBubbleVisible=False
+   NodeComment="Aggro -> MoveTo (Troll_BS) & BTT_TrollComboAttack"
+   NodeGuid=7E62213F47A8E92A9EDBDC946E881A41
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_6"
+   Begin Object Class=/Script/AIModule.BTTask_PlayAnimation Name="BTTask_PlayAnimation_0"
+   End Object
+   Begin Object Name="BTTask_PlayAnimation_0"
+      AnimationToPlay=AnimSequence'"/Game/LastRelic/AI_Troll/ExoGame_Troll_React_Heavy_Front.ExoGame_Troll_React_Heavy_Front"'
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_2.BTComposite_Sequence_4"'
+   End Object
+   ClassData=(ClassName="BTTask_PlayAnimation")
+   NodeInstance=BTTask_PlayAnimation'"BTTask_PlayAnimation_0"'
+   CopySubNodeIndex=12
+   NodePosX=-256
+   NodePosY=272
+   NodeGuid=44CBA2094D6B81966A657DA55F78B5AA
+   CustomProperties Pin (PinId=5BBF35474FA02D84B6B9058089BC0B8A,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_2 D4F4ADE6203D7882F4C9D564BE0A013B,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Task Name="BehaviorTreeGraphNode_Task_7"
+   Begin Object Class=/Script/AIModule.BTTask_PlayAnimation Name="BTTask_PlayAnimation_1"
+   End Object
+   Begin Object Name="BTTask_PlayAnimation_1"
+      AnimationToPlay=AnimSequence'"/Game/LastRelic/AI_Troll/ExoGame_Troll_React_Death.ExoGame_Troll_React_Death"'
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Sequence'"BehaviorTreeGraphNode_Composite_1.BTComposite_Sequence_2"'
+   End Object
+   ClassData=(ClassName="BTTask_PlayAnimation")
+   NodeInstance=BTTask_PlayAnimation'"BTTask_PlayAnimation_1"'
+   CopySubNodeIndex=13
+   NodePosX=-768
+   NodePosY=320
+   NodeGuid=DA95F3084FA7E53E794526ADCED8B5A6
+   CustomProperties Pin (PinId=2C1462184AC336530295A78713D38EF0,PinName="In",PinType.PinCategory="SingleComposite",PinType.PinSubCategory="",PinType.PinSubCategoryObject=None,PinType.PinSubCategoryMemberReference=(),PinType.PinValueType=(),PinType.ContainerType=None,PinType.bIsReference=False,PinType.bIsConst=False,PinType.bIsWeakPointer=False,PinType.bIsUObjectWrapper=False,LinkedTo=(BehaviorTreeGraphNode_Composite_1 ABCCD03F717DCF37DAB11F08EF4AB68E,),PersistentGuid=00000000000000000000000000000000,bHidden=False,bNotConnectable=False,bDefaultValueIsReadOnly=False,bDefaultValueIsIgnored=False,bAdvancedView=False,bOrphanedPin=False,)
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Service Name="BehaviorTreeGraphNode_Service_1"
+   Begin Object Class=/Game/LastRelic/AI_Troll/BTS_TrollUpdate.BTS_TrollUpdate_C Name="BTS_TrollUpdate_C_0"
+   End Object
+   Begin Object Name="BTS_TrollUpdate_C_0"
+      bShowEventDetails=True
+      Interval=0.150000
+      RandomDeviation=0.050000
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(AssetName="BTS_TrollUpdate",GeneratedClassPackage="/Game/LastRelic/AI_Troll/BTS_TrollUpdate",ClassName="BTS_TrollUpdate_C")
+   NodeInstance=BTS_TrollUpdate_C'"BTS_TrollUpdate_C_0"'
+   CopySubNodeIndex=1
+   NodeGuid=08B01EFD4BAD227FCA46FE826D4A3715
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_7"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_0"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_0"
+      CachedDescription="bIsDead is Is Set"
+      BlackboardKey=(SelectedKeyName="bIsDead")
+      FlowAbortMode=Both
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_0"'
+   CopySubNodeIndex=2
+   NodeGuid=AF7F75F040F3BACEBD36FDBBF68CDC27
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_8"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_1"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_1"
+      CachedDescription="bIsHitReact is Is Set"
+      BlackboardKey=(SelectedKeyName="bIsHitReact")
+      FlowAbortMode=Both
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_1"'
+   CopySubNodeIndex=4
+   NodeGuid=5BB8237447772DE98D8C86973845AC1F
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_10"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_3"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_3"
+      CachedDescription="bIsAlive is Is Set"
+      BlackboardKey=(SelectedKeyName="bIsAlive")
+      FlowAbortMode=Self
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_3"'
+   CopySubNodeIndex=6
+   NodeGuid=420D38904950BA00891807903752D9DD
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_36"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_2"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_2"
+      CachedDescription="TargetActor is Is Set"
+      BlackboardKey=(SelectedKeyName="TargetActor")
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_0.BTComposite_Selector_1"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_2"'
+   CopySubNodeIndex=6
+   NodeGuid=B06A47A14A70A7F81C162C837ED0817A
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_11"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_4"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_4"
+      CachedDescription="bInAggroRange is Is Set"
+      BlackboardKey=(SelectedKeyName="bInAggroRange")
+      FlowAbortMode=Both
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_3.BTComposite_Selector_6"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_4"'
+   CopySubNodeIndex=7
+   NodeGuid=1CF4F02247C6B2EB06442FA30F98A887
+End Object
+Begin Object Class=/Script/BehaviorTreeEditor.BehaviorTreeGraphNode_Decorator Name="BehaviorTreeGraphNode_Decorator_13"
+   Begin Object Class=/Script/AIModule.BTDecorator_Blackboard Name="BTDecorator_Blackboard_6"
+   End Object
+   Begin Object Name="BTDecorator_Blackboard_6"
+      FloatValue=220.000000
+      CachedDescription="DistanceToTarget Is Greater Than Or Equal To 220.000000"
+      OperationType=5
+      BlackboardKey=(SelectedKeyName="DistanceToTarget")
+      FlowAbortMode=Self
+      TreeAsset=BehaviorTree'"/Game/LastRelic/AI_Troll/BT_Troll.BT_Troll"'
+      ParentNode=BTComposite_Selector'"BehaviorTreeGraphNode_Composite_3.BTComposite_Selector_6"'
+   End Object
+   ClassData=(ClassName="BTDecorator_Blackboard")
+   NodeInstance=BTDecorator_Blackboard'"BTDecorator_Blackboard_6"'
+   CopySubNodeIndex=10
+   NodeGuid=E02FC6C8404014134E8CD38652435E4A
+End Object
+
