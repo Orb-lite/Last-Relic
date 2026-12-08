@@ -101,11 +101,11 @@ void UValdrisInventoryWidget::EnsureFallbackWidgetTree()
 	MainCol->AddChild(SW_MainPanels);
 
 	Frame->SetContent(MainCol);
-	if (UCanvasPanelSlot* Slot = Root->AddChildToCanvas(Frame))
+	if (UCanvasPanelSlot* FrameSlot = Root->AddChildToCanvas(Frame))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.5f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.5f));
-		Slot->SetSize(FVector2D(980.0f, 620.0f));
+		FrameSlot->SetAnchors(FAnchors(0.5f, 0.5f));
+		FrameSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+		FrameSlot->SetSize(FVector2D(980.0f, 620.0f));
 	}
 }
 

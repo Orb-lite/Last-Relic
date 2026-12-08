@@ -67,7 +67,7 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	{
 		UTextBlock* Txt = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
 		Txt->SetColorAndOpacity(FSlateColor(Color));
-		FSlateFontInfo FontInfo = Txt->GetFont();
+		FSlateFontInfo FontInfo = Txt->Font;
 		FontInfo.Size = Size;
 		Txt->SetFont(FontInfo);
 		return Txt;
@@ -83,11 +83,11 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	AlertBorder->SetPadding(FMargin(10.0f, 6.0f));
 	TXT_PvPAlert = MakeText(TEXT("TXT_PvPAlert"), MutedGold, 12);
 	AlertBorder->SetContent(TXT_PvPAlert);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(AlertBorder))
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(AlertBorder))
 	{
-		Slot->SetAnchors(FAnchors(0.0f, 0.0f));
-		Slot->SetPosition(FVector2D(24.0f, 20.0f));
-		Slot->SetAutoSize(true);
+		CanvasSlot->SetAnchors(FAnchors(0.0f, 0.0f));
+		CanvasSlot->SetPosition(FVector2D(24.0f, 20.0f));
+		CanvasSlot->SetAutoSize(true);
 	}
 
 	// Top-Center: Acto, Supervivientes, Respawn y Boss
@@ -118,12 +118,12 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	BRD_BossBarContainer->SetContent(BossInner);
 	TopCenterBox->AddChild(BRD_BossBarContainer);
 
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(TopCenterBox))
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(TopCenterBox))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.0f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.0f));
-		Slot->SetPosition(FVector2D(0.0f, 20.0f));
-		Slot->SetSize(FVector2D(420.0f, 140.0f));
+		CanvasSlot->SetAnchors(FAnchors(0.5f, 0.0f));
+		CanvasSlot->SetAlignment(FVector2D(0.5f, 0.0f));
+		CanvasSlot->SetPosition(FVector2D(0.0f, 20.0f));
+		CanvasSlot->SetSize(FVector2D(420.0f, 140.0f));
 	}
 
 	// Bottom-Left: HP, Ether, Armas y Escudo
@@ -153,12 +153,12 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	VitalsBox->AddChild(TXT_ShieldSlot);
 	VitalsBorder->SetContent(VitalsBox);
 
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(VitalsBorder))
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(VitalsBorder))
 	{
-		Slot->SetAnchors(FAnchors(0.0f, 1.0f));
-		Slot->SetAlignment(FVector2D(0.0f, 1.0f));
-		Slot->SetPosition(FVector2D(24.0f, -20.0f));
-		Slot->SetSize(FVector2D(320.0f, 175.0f));
+		CanvasSlot->SetAnchors(FAnchors(0.0f, 1.0f));
+		CanvasSlot->SetAlignment(FVector2D(0.0f, 1.0f));
+		CanvasSlot->SetPosition(FVector2D(24.0f, -20.0f));
+		CanvasSlot->SetSize(FVector2D(320.0f, 175.0f));
 	}
 
 	// Bottom-Right: Belt 1-4 y 3 Ether Seals
@@ -172,12 +172,12 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	BeltBox->AddChild(TXT_EtherSealsSummary);
 	BeltBorder->SetContent(BeltBox);
 
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BeltBorder))
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(BeltBorder))
 	{
-		Slot->SetAnchors(FAnchors(1.0f, 1.0f));
-		Slot->SetAlignment(FVector2D(1.0f, 1.0f));
-		Slot->SetPosition(FVector2D(-24.0f, -20.0f));
-		Slot->SetAutoSize(true);
+		CanvasSlot->SetAnchors(FAnchors(1.0f, 1.0f));
+		CanvasSlot->SetAlignment(FVector2D(1.0f, 1.0f));
+		CanvasSlot->SetPosition(FVector2D(-24.0f, -20.0f));
+		CanvasSlot->SetAutoSize(true);
 	}
 }
 
@@ -322,7 +322,7 @@ void UValdrisHUDWidget::RefreshFromInventory()
 	if (TXT_ShieldSlot)
 	{
 		const FValdrisGearItemData Shield = BoundInventory->GetEquippedShield();
-		TXT_ShieldSlot->SetText(FText::FromString(FString::Printf(
+		TXT_ShieldCanvasSlot->SetText(FText::FromString(FString::Printf(
 			TEXT("Shield: %s"),
 			Shield.IsValidItem() ? *Shield.DisplayName.ToString() : TEXT("None")
 		)));
