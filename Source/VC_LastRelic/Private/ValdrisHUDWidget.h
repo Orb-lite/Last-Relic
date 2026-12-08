@@ -5,10 +5,120 @@
 #include "ValdrisUITypes.h"
 #include "ValdrisHUDWidget.generated.h"
 
-class UProgressBar;
-class UTextBlock;
+class ASceneCapture2D;
 class UBorder;
+class UCanvasPanel;
+class UImage;
+class UMaterialInstanceDynamic;
+class UMaterialInterface;
+class UProgressBar;
+class USizeBox;
+class UTextBlock;
+class UTextureRenderTarget2D;
 class UValdrisInventoryComponent;
+
+/**
+ * Minimapa tactico en tiempo real integrado con /Game/Map_Mat y /Game/MapTarget_Render.
+ * Genera automaticamente una captura ortografica cenital si no hay SceneCapture2D asignado en el nivel.
+ */
+UCLASS(Blueprintable)
+class VC_LASTRELIC_API UValdrisMinimapWidget : public UUserWidget
+{
+	GENERATED_BODY()
+
+public:
+	UValdrisMinimapWidget(const FObjectInitializer& ObjectInitializer);
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|Minimap")
+	void InitializeMinimapAssets();
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|Minimap")
+	void ToggleFullMap();
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|Minimap")
+	void SetMinimapZoom(float NewOrthoWidth);
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|Minimap")
+	void SetMinimapRotationMode(bool bRotate);
+
+	UFUNCTION(BlueprintPure, Category = "Valdris|Minimap")
+	bool IsFullMapExpanded() const { return bFullMapExpanded; }
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap")
+	TSoftObjectPtr<UMaterialInterface> MinimapMaterialAsset;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap")
+	TSoftObjectPtr<UTextureRenderTarget2D> MinimapRenderTargetAsset;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap", meta = (ClampMin = "800.0", ClampMax = "25000.0"))
+	float MinimapOrthoWidth = 3600.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap", meta = (ClampMin = "500.0", ClampMax = "15000.0"))
+	float MinimapCameraHeight = 2600.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap", meta = (ClampMin = "0.016", ClampMax = "0.5"))
+	float CaptureIntervalSeconds = 0.05f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap")
+	bool bRotateWithPlayer = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap")
+	bool bAllowAutoCaptureSpawn = true;
+
+protected:
+	virtual void NativeOnInitialized() override;
+	virtual void NativeConstruct() override;
+	virtual void NativeDestruct() override;
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UBorder* BRD_MinimapContainer = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	USizeBox* SB_MinimapViewport = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UImage* IMG_Minimap = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UCanvasPanel* PNL_MinimapMarkers = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UBorder* BRD_PlayerMarker = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UTextBlock* TXT_MinimapHeader = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UTextBlock* TXT_MinimapCoords = nullptr;
+
+private:
+	UPROPERTY(Transient)
+	UMaterialInstanceDynamic* MinimapDynamicMaterial = nullptr;
+
+	UPROPERTY(Transient)
+	UTextureRenderTarget2D* ResolvedRenderTarget = nullptr;
+
+	UPROPERTY(Transient)
+	TWeakObjectPtr<ASceneCapture2D> ActiveCaptureActor;
+
+	UPROPERTY(Transient)
+	TArray<UBorder*> PooledEntityMarkers;
+
+	bool bOwnedCaptureActor = false;
+	bool bFullMapExpanded = false;
+	bool bPrevKeyMDown = false;
+	bool bPrevZoomInDown = false;
+	bool bPrevZoomOutDown = false;
+	float TimeUntilNextCapture = 0.0f;
+
+	void EnsureFallbackWidgetTree();
+	void EnsureCaptureActor();
+	void UpdateCaptureTransform(APawn* PlayerPawn, bool bForceCapture);
+	void UpdateEntityMarkers(APawn* PlayerPawn);
+	void ApplyExpandedLayout();
+	UBorder* AcquireMarkerWidget(int32 PoolIndex);
+};
 
 UCLASS()
 class VC_LASTRELIC_API UValdrisHUDWidget : public UUserWidget
@@ -27,6 +137,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD")
 	void RefreshFromInventory();
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD|Minimap")
+	void ToggleMinimapFullView();
+
+	UFUNCTION(BlueprintPure, Category = "Valdris|HUD|Minimap")
+	UValdrisMinimapWidget* GetMinimapWidget() const { return MinimapWidget; }
 
 protected:
 	virtual void NativeOnInitialized() override;
@@ -81,6 +197,12 @@ protected:
 
 	UPROPERTY(meta = (BindWidgetOptional))
 	UTextBlock* TXT_EtherSealsSummary = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UValdrisMinimapWidget* MinimapWidget = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UImage* IMG_Minimap = nullptr;
 
 private:
 	UPROPERTY()

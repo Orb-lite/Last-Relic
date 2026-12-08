@@ -1,4 +1,5 @@
 #include "RelicChestRewards.h"
+#include "ValdrisHUDWidget.h"
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
@@ -18,7 +19,9 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
 #include "TimerManager.h"
@@ -1108,7 +1111,8 @@ URelicPlayerRewardInventoryComponent::URelicPlayerRewardInventoryComponent()
 	  bPrevKeyTwoDown(false),
 	  bPrevKeyThreeDown(false),
 	  bPrevKeyFDown(false),
-	  bPrevRightMouseDown(false)
+	  bPrevRightMouseDown(false),
+	  bCheckedAutoMinimap(false)
 {
 	PrimaryComponentTick.bCanEverTick = true;
 }
@@ -1145,6 +1149,12 @@ void URelicPlayerRewardInventoryComponent::TickComponent(float DeltaTime, ELevel
 		return;
 	}
 
+	if (!bCheckedAutoMinimap && PC->IsLocalController())
+	{
+		bCheckedAutoMinimap = true;
+		EnsureMinimapOverlayAttached(PC, World);
+	}
+
 	const bool bLeftDown = PC->IsInputKeyDown(EKeys::LeftMouseButton);
 	if (bLeftDown && !bPrevLeftMouseDown)
 	{
@@ -1176,6 +1186,40 @@ void URelicPlayerRewardInventoryComponent::TickComponent(float DeltaTime, ELevel
 	bPrevKeyThreeDown = bThreeDown;
 	bPrevKeyFDown = bFDown;
 	bPrevRightMouseDown = bRightDown;
+}
+
+void URelicPlayerRewardInventoryComponent::EnsureMinimapOverlayAttached(APlayerController* PC, UWorld* World)
+{
+	if (!PC || !World || ActiveAutoMinimapWidget.IsValid())
+	{
+		return;
+	}
+
+	for (TObjectIterator<UUserWidget> It; It; ++It)
+	{
+		UUserWidget* Widget = *It;
+		if (!IsValid(Widget) || Widget->HasAnyFlags(RF_ClassDefaultObject) || Widget->GetWorld() != World)
+		{
+			continue;
+		}
+		if ((Widget->IsA<UValdrisHUDWidget>() || Widget->IsA<UValdrisMinimapWidget>()) && Widget->IsInViewport())
+		{
+			return;
+		}
+	}
+
+	const bool bHasMapMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Map_Mat.Map_Mat")) != nullptr;
+	const bool bHasMapRT = LoadObject<UTextureRenderTarget2D>(nullptr, TEXT("/Game/MapTarget_Render.MapTarget_Render")) != nullptr;
+	if (!bHasMapMat && !bHasMapRT)
+	{
+		return;
+	}
+
+	if (UValdrisMinimapWidget* Minimap = CreateWidget<UValdrisMinimapWidget>(PC, UValdrisMinimapWidget::StaticClass()))
+	{
+		Minimap->AddToViewport(15);
+		ActiveAutoMinimapWidget = Minimap;
+	}
 }
 
 void URelicPlayerRewardInventoryComponent::AddRewards(int32 InPotions, int32 InFood, int32 InMageScrolls, const FString& SourceLabel)

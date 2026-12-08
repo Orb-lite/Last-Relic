@@ -11,6 +11,7 @@ class UParticleSystem;
 class UParticleSystemComponent;
 class URelicPlayerRewardInventoryComponent;
 class ARelicRewardChest;
+class UUserWidget;
 
 USTRUCT(BlueprintType)
 struct VC_LASTRELIC_API FRelicPlayerStatsSnapshot
@@ -152,6 +153,12 @@ private:
 	bool bPrevKeyThreeDown;
 	bool bPrevKeyFDown;
 	bool bPrevRightMouseDown;
+	bool bCheckedAutoMinimap;
+
+	UPROPERTY(Transient)
+	TWeakObjectPtr<UUserWidget> ActiveAutoMinimapWidget;
+
+	void EnsureMinimapOverlayAttached(APlayerController* PC, UWorld* World);
 };
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
