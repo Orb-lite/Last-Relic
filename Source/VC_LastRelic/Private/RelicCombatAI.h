@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Animation/AnimInstance.h"
 #include "GameFramework/Character.h"
 #include "AIController.h"
 #include "BehaviorTree/BTService.h"
@@ -12,6 +13,7 @@ class UAnimMontage;
 class UAnimSequenceBase;
 class UBehaviorTree;
 class UBlackboardComponent;
+class UCharacterMovementComponent;
 class UParticleSystemComponent;
 
 UCLASS(Abstract, Blueprintable)
@@ -35,6 +37,15 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Combat|Animation")
 	bool IsAttackAnimationActive() const;
 
+	UFUNCTION(BlueprintPure, Category = "Combat|Animation")
+	bool IsDeadForAnimation() const { return bCombatDead; }
+
+	UFUNCTION(BlueprintPure, Category = "Combat|Animation")
+	bool IsHitReactActive() const { return bCombatHitReact; }
+
+	UFUNCTION(BlueprintPure, Category = "Combat|Animation")
+	int32 GetCombatAttackIndex() const { return CombatAttackIndex; }
+
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	virtual bool PerformAttack(int32 AttackIndex, AActor* Target);
 
@@ -49,6 +60,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Health")
 	float DamageReduction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Targeting")
+	FName CombatantTag;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat")
 	float AttackCollisionRadius;
@@ -72,19 +86,81 @@ protected:
 
 	void SetAnimationBool(const FName& VarName, bool bValue);
 	void SetAnimationInt(const FName& VarName, int32 Value);
+	void BeginCombatAttackState(int32 AttackIdx, float Duration);
 	void TriggerHitReact();
 	bool AttackTraceHits(AActor* Target, const FVector& Start, const FVector& End, float Radius) const;
 
 	float AttackAnimationEndTime;
+	bool bCombatDead;
+	bool bCombatAttackActive;
+	bool bCombatHitReact;
+	int32 CombatAttackIndex;
 
 private:
-	bool bCombatDead;
 	TArray<FTimerHandle> ActiveDotTimers;
 	TArray<TWeakObjectPtr<UParticleSystemComponent>> ManagedEmitters;
 	FTimerHandle DeathSinkTimer;
+	FTimerHandle HitReactTimer;
 
 	void StepDeathSink();
 	void FinishCombatantHitReact();
+};
+
+UCLASS(Blueprintable, BlueprintType)
+class VC_LASTRELIC_API URelicCombatAnimInstance : public UAnimInstance
+{
+	GENERATED_BODY()
+
+public:
+	URelicCombatAnimInstance();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	float Speed;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	float Direction;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	bool bIsMoving;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	bool bIsInAir;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	bool bIsAttacking;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	int32 AttackCount;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	int32 CurrentAttack;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	bool bIsHitReact;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Animation")
+	bool bIsDead;
+
+protected:
+	virtual void NativeUpdateAnimation(float DeltaSeconds) override;
+};
+
+UCLASS(Blueprintable, BlueprintType)
+class VC_LASTRELIC_API UGideonCombatAnimInstance : public URelicCombatAnimInstance
+{
+	GENERATED_BODY()
+};
+
+UCLASS(Blueprintable, BlueprintType)
+class VC_LASTRELIC_API UGreystoneCombatAnimInstance : public URelicCombatAnimInstance
+{
+	GENERATED_BODY()
+};
+
+UCLASS(Blueprintable, BlueprintType)
+class VC_LASTRELIC_API UTrollCombatAnimInstance : public URelicCombatAnimInstance
+{
+	GENERATED_BODY()
 };
 
 UCLASS(Blueprintable)
@@ -98,6 +174,7 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual bool PerformAttack(int32 AttackIndex, AActor* Target) override;
+	virtual void StartDeathSequence(AActor* KillerActor = nullptr) override;
 
 	UFUNCTION(BlueprintPure, Category = "Combat|Gideon")
 	bool CanCastMeteor() const;
@@ -144,7 +221,12 @@ private:
 	FVector PendingMeteorLocation;
 	float NextAllowedMeteorTime;
 
+	TMap<TWeakObjectPtr<UCharacterMovementComponent>, FTimerHandle> ActiveSlowTimers;
+	TMap<TWeakObjectPtr<UCharacterMovementComponent>, float> ActiveSlowOriginalSpeeds;
+
 	void ExecuteMeteorImpact();
+	void RestoreSlowedMovement(TWeakObjectPtr<UCharacterMovementComponent> MovementComp);
+	void RestoreAllSlows();
 };
 
 UCLASS(Blueprintable)
@@ -186,7 +268,10 @@ public:
 	ATrollCombatantCharacter();
 
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void Tick(float DeltaSeconds) override;
 	virtual bool PerformAttack(int32 AttackIndex, AActor* Target) override;
+	virtual void StartDeathSequence(AActor* KillerActor = nullptr) override;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat|Troll")
 	float NativeHandSwipeDamage;
@@ -217,8 +302,14 @@ public:
 
 private:
 	FTimerHandle AttackStateTimer;
+	FTimerHandle PendingAttackTimer;
+	int32 PendingAttackIndex;
+	TWeakObjectPtr<AActor> PendingAttackTarget;
+	FString CurrentSingleNodeAnimPath;
 
+	void ExecutePendingTrollAttack();
 	void FinishTrollAttackAnimation();
+	void PlayTrollSingleNodeAnim(const TCHAR* AssetPath, bool bLoop);
 };
 
 UCLASS(Blueprintable)
@@ -258,6 +349,7 @@ protected:
 	AActor* FindTarget() const;
 
 private:
+	TWeakObjectPtr<AActor> CachedTarget;
 	float TimeUntilAttack;
 	bool bBehaviorTreeRunning;
 	float TimeUntilTargetRefresh;

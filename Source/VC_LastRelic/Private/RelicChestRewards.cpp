@@ -194,7 +194,9 @@ namespace RelicRewardsInternal
 		static TArray<FName> List;
 		if (List.Num() == 0)
 		{
+			List.Add(FName(TEXT("bCombatDead")));
 			List.Add(FName(TEXT("bIsDead")));
+			List.Add(FName(TEXT("blnIsDead")));
 			List.Add(FName(TEXT("IsDead")));
 			List.Add(FName(TEXT("bDead")));
 			List.Add(FName(TEXT("Dead")));
@@ -226,16 +228,17 @@ namespace RelicRewardsInternal
 		{
 			return false;
 		}
+		bool bWroteAny = false;
 		UClass* ObjClass = Object->GetClass();
 		for (const FName& PropName : Candidates)
 		{
 			if (FBoolProperty* BoolProp = FindFProperty<FBoolProperty>(ObjClass, PropName))
 			{
 				BoolProp->SetPropertyValue_InContainer(Object, NewValue);
-				return true;
+				bWroteAny = true;
 			}
 		}
-		return false;
+		return bWroteAny;
 	}
 
 	static float ComputeExpToNextPlayerLevel(int32 CurrentLevel)
@@ -853,6 +856,7 @@ bool FRelicRewardHelpers::ApplyDamageToTargetActor(AActor* Target, float RawDama
 		if (HealthAfter <= 0.0f)
 		{
 			OutKilled = true;
+			HandleBlueprintActorDeath(Target);
 		}
 	}
 
@@ -1287,7 +1291,28 @@ bool URelicPlayerRewardInventoryComponent::UseMageScroll()
 		{
 			continue;
 		}
-		if (FVector::Dist(CastCenter, Candidate->GetActorLocation()) <= MageScrollRadius)
+		bool bCandDead = false;
+		if (RelicRewardsInternal::ReadBoolProperty(Candidate, RelicRewardsInternal::GetDeadBoolCandidates(), bCandDead) && bCandDead)
+		{
+			continue;
+		}
+		if (FRelicRewardHelpers::GetTargetCurrentHealth(Candidate) <= 0.0f)
+		{
+			continue;
+		}
+
+		float EnemyRadius = 34.0f;
+		if (const ACharacter* EnemyChar = Cast<ACharacter>(Candidate))
+		{
+			if (const UCapsuleComponent* Cap = EnemyChar->GetCapsuleComponent())
+			{
+				EnemyRadius = Cap->GetScaledCapsuleRadius();
+			}
+		}
+
+		const float Dist2D = FVector::Dist2D(CastCenter, Candidate->GetActorLocation());
+		const float DeltaZ = FMath::Abs(CastCenter.Z - Candidate->GetActorLocation().Z);
+		if (Dist2D <= MageScrollRadius + FMath::Max(0.0f, EnemyRadius - 34.0f) && DeltaZ <= 280.0f)
 		{
 			bool bKilled = false;
 			if (FRelicRewardHelpers::ApplyDamageToTargetActor(Candidate, MageScrollDamage, OwnerActor, OwnerController, bKilled))
@@ -1373,17 +1398,37 @@ bool URelicPlayerRewardInventoryComponent::PerformPlayerSwordAttack()
 		{
 			continue;
 		}
+		bool bCandDead = false;
+		if (RelicRewardsInternal::ReadBoolProperty(Candidate, RelicRewardsInternal::GetDeadBoolCandidates(), bCandDead) && bCandDead)
+		{
+			continue;
+		}
+		if (FRelicRewardHelpers::GetTargetCurrentHealth(Candidate) <= 0.0f)
+		{
+			continue;
+		}
+
+		float EnemyRadius = 34.0f;
+		if (const ACharacter* EnemyChar = Cast<ACharacter>(Candidate))
+		{
+			if (const UCapsuleComponent* Cap = EnemyChar->GetCapsuleComponent())
+			{
+				EnemyRadius = Cap->GetScaledCapsuleRadius();
+			}
+		}
 
 		const FVector ToTarget = Candidate->GetActorLocation() - PlayerPos;
-		const float Dist = ToTarget.Size();
-		if (Dist > SwordAttackRange)
+		const float Dist2D = ToTarget.Size2D();
+		const float DeltaZ = FMath::Abs(ToTarget.Z);
+		const float CapsuleBonus = FMath::Max(0.0f, EnemyRadius - 34.0f);
+		if (Dist2D > (SwordAttackRange + CapsuleBonus) || DeltaZ > 220.0f)
 		{
 			continue;
 		}
 
 		const FVector Dir2D = FVector(ToTarget.X, ToTarget.Y, 0.0f).GetSafeNormal();
 		const float Dot = FVector::DotProduct(ForwardDir, Dir2D);
-		if (Dist > 125.0f && Dot < CosThreshold)
+		if (Dist2D > (125.0f + CapsuleBonus) && Dot < CosThreshold)
 		{
 			continue;
 		}

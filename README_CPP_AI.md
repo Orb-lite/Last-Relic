@@ -1,46 +1,40 @@
 # IA de combate en C++ (UE 4.27)
 
-El módulo `VC_LastRelic` agrega actores base, controladores, servicios y tareas de Behavior Tree en `Source/VC_LastRelic/Private/RelicCombatAI.*`. Los assets existentes de mapa, malla, AnimBP, Blackboard y Behavior Tree no se editan.
+El módulo `VC_LastRelic` agrega actores base, controladores, AnimInstances, servicios y tareas de Behavior Tree en `Source/VC_LastRelic/Private/RelicCombatAI.*` y `RelicChestRewards.*`.
 
 ## Clases para asignar manualmente
 
-| Blueprint existente | Base C++ | Controller C++ |
-| --- | --- | --- |
-| Gideon enemigo | `AGideonCombatantCharacter` | `AGideonCombatAIController` |
-| Greystone | `AGreystoneCombatantCharacter` | Player Controller existente |
-| Troll enemigo | `ATrollCombatantCharacter` | `ATrollCombatAIController` |
+| Blueprint existente | Base C++ | Controller C++ | AnimInstance C++ |
+| --- | --- | --- | --- |
+| Gideon enemigo | `AGideonCombatantCharacter` | `AGideonCombatAIController` | `UGideonCombatAnimInstance` |
+| Greystone | `AGreystoneCombatantCharacter` | Player Controller existente | `UGreystoneCombatAnimInstance` |
+| Troll enemigo | `ATrollCombatantCharacter` | `ATrollCombatAIController` | `UTrollCombatAnimInstance` |
 
-Al reparentar los Blueprints, conserva el Skeletal Mesh y el AnimBP asignados. Si no reparentas, añade la etiqueta `Greystone` al actor que debe ser perseguido. Los controladores buscan esa etiqueta; `TargetTag` se puede cambiar en defaults.
+Al reparentar los Blueprints, conserva el Skeletal Mesh y el AnimBP asignados. Si el constructor o `BeginPlay()` detectan un controlador o malla sin asignar, cargan los fallbacks (`AGideonCombatAIController` / `ATrollCombatAIController`, `SK_Troll_Poison`, `Troll_ABP`, `ABP_GideonCombat_CPP`). Si no reparentas, añade la etiqueta `Greystone` al jugador.
 
-El C++ de Greystone ya enlaza `LeftMouseButton` en `SetupPlayerInputComponent`, busca al enemigo más cercano etiquetado como `Gideon` o `Troll`, recorre el combo y descuenta stamina. El C++ de los enemigos toma el objetivo etiquetado como `Greystone`.
+## Solución de `Troll_ABP` y fallback automático
 
-## Movimiento / BB y BT
+- Se restauraron `URelicCombatAnimInstance`, `UGideonCombatAnimInstance`, `UGreystoneCombatAnimInstance` y `UTrollCombatAnimInstance`, evitando que cualquier `AnimBlueprint` reparentado quede corrupto por falta de clase padre.
+- Si `Troll_ABP` tiene errores de compilación en el editor o no instancia un `UAnimInstance`, `ATrollCombatantCharacter::Tick()` activa automáticamente el modo de animación directa (`SingleNode`) reproduciendo `ExoGame_Troll_Idle_New`, `ExoGame_Troll_Walk_Fwd`, las 4 secuencias de ataque y `ExoGame_Troll_React_Death` para que nunca quede en T-pose.
+- Si `Troll_ABP` está sano, C++ envía `AttackCount` acotado al rango `0..2` del `BlendListByInt` existente y reproduce los ataques vía Montage dinámico en `DefaultSlot`. Para restaurar o limpiar `Troll_ABP` manualmente en UE 4.27:
+  1. Compila primero en Visual Studio (`Development Editor | Win64`).
+  2. Abre `Troll_ABP` -> `Class Settings` -> Parent Class: `UTrollCombatAnimInstance`.
+  3. En `AnimGraph`, asegúrate de conectar un nodo `Slot 'DefaultSlot'` antes del `Output Pose` y limpia el `EventGraph` si ya usas `NativeUpdateAnimation`.
 
-Con `BehaviorTreeAsset` sin asignar, el controlador C++ busca al actor etiquetado, actualiza `TargetActor` si existe Blackboard, persigue con `MoveToActor` y ataca al entrar en rango. Se requiere un `NavMeshBoundsVolume` que cubra el camino y que el pawn tenga `Auto Possess AI` configurado.
+## Movimiento / BB, BT y ataques verificados
 
-Para ejecutar un Behavior Tree, asigna `BehaviorTreeAsset` y activa `bUseBehaviorTree`. Configura el Blackboard del BT y agrega el servicio C++ correspondiente: `UBTS_GideonCombatState` o `UBTS_TrollCombatState`. Nombres por defecto:
-
-- Gideon: `TargetActor`, `DistanceToTarget`, `bInAttackRange`, `is alive`.
-- Troll: `TargetActor`, `DistanceToTarget`, `bInAttackRange`, `bIsAlive`, `bIsDead`, `bInAggroRange`.
-
-Los servicios validan que cada clave exista antes de escribirla. Inserta tareas `UBTT_GideonAttack` y `UBTT_TrollAttack` en las ramas de ataque. `AttackIndex=-1` selecciona un ataque aleatorio; índices fijos son Gideon 0 (Gravity) / 1 (Meteor), Troll 0 (Swipe) / 1 (Slam) / 2 (Charge) / 3 (Poison). El BT debe incluir un `Move To` con la clave `TargetActor`.
-
-## Animaciones y efectos 3D
-
-El código carga assets existentes por rutas `/Game/...`:
-
-- Gideon: `Burden_Fast_Montage`, `RMB_Cast_Montage`, partículas de Burden y Meteor.
-- Greystone: `Attack_PrimaryA/B/C_Montage` y `P_Greystone_Primary_Impact`.
-- Troll: secuencias `ExoGame_Troll_Attack_HandSwipe`, `_Overhead`, `_Charge` y `_Vomit`. El código actualiza las variables del AnimBP `bIsAttacking` y `AttackCount` y baja `bIsAttacking` al acabar la secuencia. Los nombres de variables son editables.
-
-Las animaciones de movimiento siguen viniendo del AnimBP asignado al Skeletal Mesh. Para que el Montage de cada personaje se vea, su AnimGraph tiene que contener el Slot usado por ese Montage.
-
-## Control de AnimBlueprint desde C++
-
-Reparenta los AnimBlueprints existentes a `UGideonCombatAnimInstance`, `UGreystoneCombatAnimInstance` o `UTrollCombatAnimInstance`. `NativeUpdateAnimation` calcula `Speed`, `Direction`, salto/caída y estados de ataque, reacción y muerte, y sincroniza los nombres que usan los AnimBlueprints (`bIsInAir`/`IsInAir`/`isInAir`, `bIsAttacking`/`IsAttacking`/`isAttacking`, `AttackCount`/`CurrentAttack`, etc.). La lógica del EventGraph puede quitarse después de reparentar.
-
-Mantén el AnimGraph y sus estados/poses: C++ actualiza los datos y reproduce los assets, mientras el AnimGraph mezcla y envía las poses al esqueleto. Si se borra también ese grafo, no habrá locomoción mezclada que renderizar. Los ataques aplican daño solo si un `Sweep` del canal `Pawn` confirma la colisión; los impactos de área usan daño radial con oclusión.
+- **Persecución y rango 2D con cápsula**: tanto `ARelicCombatAIController` como `UBTS_RelicCombatState` miden distancia 2D + suma de radios de cápsula, ignoran objetivos muertos y usan `AddMovementInput` directo si no hay `NavMeshBoundsVolume`.
+- **Sincronización Blackboard + Watchdog**: `UBTS_RelicCombatState` escribe simultáneamente `bInAttackRange`/`bInInRange` y `bIsAlive`/`bIsIsAlive`/`is alive`. Si un Behavior Tree queda bloqueado en rango de ataque, el controlador dispara el ataque directamente tras el cooldown.
+- **Ataques del Troll (`ATrollCombatantCharacter`)**:
+  - `0` Hand Swipe: wind-up `0.32s`, daño escalado en cono frontal + `P_ky_hit2`.
+  - `1` Overhead Slam: wind-up `0.45s`, impacto radial frontal + `P_ky_hit2`.
+  - `2` Charge: impulso frontal real (`LaunchCharacter`) + impacto con knockback.
+  - `3` Poison Vomit: traza segmentada real (`PointDistToSegment`), daño inicial + 3 ticks de veneno.
+- **Ataques de Gideon (`AGideonCombatantCharacter`)**:
+  - `0` Gravity/Burden: `P_Burden_Cast`, `P_Gideon_Burden_HitCharacter`, DoT y slow sin acumulación infinita ni reducción permanente de velocidad.
+  - `1` Meteor (CD 14s): `P_Meteor_Cast`, `P_Gideon_Meteor_Portal`, impacto radial completo con `P_Gideon_MeteorBigImpact` y quemadura en área.
+- **Jugador (`RelicChestRewards.cpp`)**: espada y pergamino filtran enemigos muertos y compensan el radio de cápsula en enemigos grandes como el Troll.
 
 ## Compilar
 
-Abre `VC_LastRelic.sln` con Visual Studio 2019, selecciona `Development Editor` y `Win64`, y compila `VC_LastRelicEditor`. También se puede compilar desde el editor con Live Coding desactivado.
+Abre `VC_LastRelic.sln` con Visual Studio 2019, selecciona `Development Editor` y `Win64`, y compila `VC_LastRelicEditor` antes de abrir el proyecto en Unreal Engine 4.27.
