@@ -6,8 +6,10 @@
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
 #include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
+#include "Components/VerticalBoxSlot.h"
 #include "Components/WidgetSwitcher.h"
 
 void UValdrisInventoryWidget::NativeOnInitialized()
@@ -57,55 +59,108 @@ void UValdrisInventoryWidget::EnsureFallbackWidgetTree()
 	UCanvasPanel* Root = WidgetTree->ConstructWidget<UCanvasPanel>(UCanvasPanel::StaticClass(), TEXT("INV_RootCanvas"));
 	WidgetTree->RootWidget = Root;
 
+	auto MakeStyledText = [this](const TCHAR* Name, const FLinearColor& Color, int32 Size) -> UTextBlock*
+	{
+		UTextBlock* Txt = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
+		Txt->SetColorAndOpacity(FSlateColor(Color));
+		Txt->SetShadowOffset(FVector2D(1.5f, 1.5f));
+		Txt->SetShadowColorAndOpacity(FValdrisStylePalette::EngravedShadow());
+		FSlateFontInfo FontInfo = Txt->Font;
+		FontInfo.Size = Size;
+		Txt->SetFont(FontInfo);
+		return Txt;
+	};
+
+	// Marco exterior bronce envejecido + interior piedra carbonizada (estilo emblema Valdris)
+	UBorder* OuterBronzeFrame = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_OuterBronzeFrame"));
+	OuterBronzeFrame->SetBrushColor(FValdrisStylePalette::AntiqueBronzeTrim());
+	OuterBronzeFrame->SetPadding(FMargin(2.0f));
+
 	UBorder* Frame = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_MainFrame"));
-	Frame->SetBrushColor(FLinearColor(0.05f, 0.06f, 0.09f, 0.94f));
-	Frame->SetPadding(FMargin(20.0f));
+	Frame->SetBrushColor(FValdrisStylePalette::CharredStoneBg());
+	Frame->SetPadding(FMargin(22.0f));
+	OuterBronzeFrame->SetContent(Frame);
 
 	UVerticalBox* MainCol = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_MainCol"));
+
+	UTextBlock* HeaderTitle = MakeStyledText(TEXT("TXT_InventoryHeader"), FValdrisStylePalette::BrushedGoldText(), 16);
+	HeaderTitle->SetText(FText::FromString(TEXT("VALDRIS CHRONICLES · ARSENAL & RELICS")));
+	MainCol->AddChild(HeaderTitle);
+
 	UHorizontalBox* TabBar = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_Tabs"));
 
 	BTN_TabLoadout = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BTN_TabLoadout"));
-	UTextBlock* LoadoutLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_BtnLoadout"));
+	BTN_TabLoadout->SetBackgroundColor(FValdrisStylePalette::ForgedIronSurface());
+	UTextBlock* LoadoutLabel = MakeStyledText(TEXT("TXT_BtnLoadout"), FValdrisStylePalette::BrushedGoldText(), 12);
 	LoadoutLabel->SetText(FText::FromString(TEXT("LOADOUT & STATS")));
 	BTN_TabLoadout->SetContent(LoadoutLabel);
 
 	BTN_TabTransmog = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BTN_TabTransmog"));
-	UTextBlock* TransmogLabel = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_BtnTransmog"));
+	BTN_TabTransmog->SetBackgroundColor(FValdrisStylePalette::ForgedIronSurface());
+	UTextBlock* TransmogLabel = MakeStyledText(TEXT("TXT_BtnTransmog"), FValdrisStylePalette::ParchmentBone(), 12);
 	TransmogLabel->SetText(FText::FromString(TEXT("TRANSMOG & MASTERY")));
 	BTN_TabTransmog->SetContent(TransmogLabel);
 
-	TabBar->AddChild(BTN_TabLoadout);
-	TabBar->AddChild(BTN_TabTransmog);
+	if (UHorizontalBoxSlot* Tab1Slot = TabBar->AddChildToHorizontalBox(BTN_TabLoadout))
+	{
+		Tab1Slot->SetPadding(FMargin(0.0f, 8.0f, 8.0f, 10.0f));
+	}
+	if (UHorizontalBoxSlot* Tab2Slot = TabBar->AddChildToHorizontalBox(BTN_TabTransmog))
+	{
+		Tab2Slot->SetPadding(FMargin(0.0f, 8.0f, 0.0f, 10.0f));
+	}
 	MainCol->AddChild(TabBar);
 
 	SW_MainPanels = WidgetTree->ConstructWidget<UWidgetSwitcher>(UWidgetSwitcher::StaticClass(), TEXT("SW_MainPanels"));
 
 	// Tab 0: Logical Stats & Delta Comparator
 	UHorizontalBox* LoadoutPanel = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_LoadoutPanel"));
-	TXT_LogicalLoadoutList = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_LogicalLoadoutList"));
-	TXT_TooltipDeltaComparison = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_TooltipDeltaComparison"));
-	LoadoutPanel->AddChild(TXT_LogicalLoadoutList);
-	LoadoutPanel->AddChild(TXT_TooltipDeltaComparison);
+
+	UBorder* LeftStatsCard = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_LeftStatsCard"));
+	LeftStatsCard->SetBrushColor(FValdrisStylePalette::ForgedIronSurface());
+	LeftStatsCard->SetPadding(FMargin(16.0f));
+	TXT_LogicalLoadoutList = MakeStyledText(TEXT("TXT_LogicalLoadoutList"), FValdrisStylePalette::ParchmentBone(), 12);
+	LeftStatsCard->SetContent(TXT_LogicalLoadoutList);
+
+	UBorder* RightDeltaCard = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_RightDeltaCard"));
+	RightDeltaCard->SetBrushColor(FValdrisStylePalette::ForgedIronSurface());
+	RightDeltaCard->SetPadding(FMargin(16.0f));
+	TXT_TooltipDeltaComparison = MakeStyledText(TEXT("TXT_TooltipDeltaComparison"), FValdrisStylePalette::BrushedGoldText(), 12);
+	RightDeltaCard->SetContent(TXT_TooltipDeltaComparison);
+
+	if (UHorizontalBoxSlot* LeftSlot = LoadoutPanel->AddChildToHorizontalBox(LeftStatsCard))
+	{
+		LeftSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		LeftSlot->SetPadding(FMargin(0.0f, 0.0f, 10.0f, 0.0f));
+	}
+	if (UHorizontalBoxSlot* RightSlot = LoadoutPanel->AddChildToHorizontalBox(RightDeltaCard))
+	{
+		RightSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+		RightSlot->SetPadding(FMargin(10.0f, 0.0f, 0.0f, 0.0f));
+	}
 
 	// Tab 1: Transmog (Cosmetics only) & 3 Mastery Axes
 	UVerticalBox* TransmogPanel = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_TransmogPanel"));
-	TXT_TransmogSkinList = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_TransmogSkinList"));
-	TXT_ThreeAxesProgression = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_ThreeAxesProgression"));
-	TXT_ParityBracketNotice = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TXT_ParityBracketNotice"));
+	TXT_TransmogSkinList = MakeStyledText(TEXT("TXT_TransmogSkinList"), FValdrisStylePalette::ParchmentBone(), 12);
+	TXT_ThreeAxesProgression = MakeStyledText(TEXT("TXT_ThreeAxesProgression"), FValdrisStylePalette::BrushedGoldText(), 12);
+	TXT_ParityBracketNotice = MakeStyledText(TEXT("TXT_ParityBracketNotice"), FValdrisStylePalette::MoltenEmberAccent(), 11);
 	TransmogPanel->AddChild(TXT_TransmogSkinList);
 	TransmogPanel->AddChild(TXT_ThreeAxesProgression);
 	TransmogPanel->AddChild(TXT_ParityBracketNotice);
 
 	SW_MainPanels->AddChild(LoadoutPanel);
 	SW_MainPanels->AddChild(TransmogPanel);
-	MainCol->AddChild(SW_MainPanels);
+	if (UVerticalBoxSlot* SwitchSlot = MainCol->AddChildToVerticalBox(SW_MainPanels))
+	{
+		SwitchSlot->SetSize(FSlateChildSize(ESlateSizeRule::Fill));
+	}
 
 	Frame->SetContent(MainCol);
-	if (UCanvasPanelSlot* FrameSlot = Root->AddChildToCanvas(Frame))
+	if (UCanvasPanelSlot* FrameSlot = Root->AddChildToCanvas(OuterBronzeFrame))
 	{
 		FrameSlot->SetAnchors(FAnchors(0.5f, 0.5f));
 		FrameSlot->SetAlignment(FVector2D(0.5f, 0.5f));
-		FrameSlot->SetSize(FVector2D(980.0f, 620.0f));
+		FrameSlot->SetSize(FVector2D(1020.0f, 640.0f));
 	}
 }
 

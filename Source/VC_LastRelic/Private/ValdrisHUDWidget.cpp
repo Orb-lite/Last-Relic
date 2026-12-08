@@ -42,7 +42,7 @@ void UValdrisHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 		{
 			const TArray<FValdrisGearItemData>& Vials = BoundInventory->GetVialBelt();
 			TXT_VialBeltSummary->SetText(FText::FromString(FString::Printf(
-				TEXT("[1]%d [2]%d [3]%d [4]%d | CD %.1fs"),
+				TEXT("[1]%d  [2]%d  [3]%d  [4]%d  |  CD %.1fs"),
 				Vials.IsValidIndex(0) ? Vials[0].Charges : 0,
 				Vials.IsValidIndex(1) ? Vials[1].Charges : 0,
 				Vials.IsValidIndex(2) ? Vials[2].Charges : 0,
@@ -67,23 +67,38 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	{
 		UTextBlock* Txt = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), Name);
 		Txt->SetColorAndOpacity(FSlateColor(Color));
+		Txt->SetShadowOffset(FVector2D(1.5f, 1.5f));
+		Txt->SetShadowColorAndOpacity(FValdrisStylePalette::EngravedShadow());
 		FSlateFontInfo FontInfo = Txt->Font;
 		FontInfo.Size = Size;
 		Txt->SetFont(FontInfo);
 		return Txt;
 	};
 
-	const FLinearColor IronBg(0.043f, 0.051f, 0.071f, 0.88f);
-	const FLinearColor Parchment(0.847f, 0.800f, 0.722f, 1.0f);
-	const FLinearColor MutedGold(0.722f, 0.576f, 0.290f, 1.0f);
+	auto WrapForgedFrame = [this](const TCHAR* OuterName, const TCHAR* InnerName, UWidget* Content, const FMargin& InnerPad, const FLinearColor& TrimColor) -> UBorder*
+	{
+		UBorder* OuterRim = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), OuterName);
+		OuterRim->SetBrushColor(TrimColor);
+		OuterRim->SetPadding(FMargin(1.5f));
 
-	// Top-Left: Alerta PvP
-	UBorder* AlertBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_PvPAlert"));
-	AlertBorder->SetBrushColor(IronBg);
-	AlertBorder->SetPadding(FMargin(10.0f, 6.0f));
-	TXT_PvPAlert = MakeText(TEXT("TXT_PvPAlert"), MutedGold, 12);
-	AlertBorder->SetContent(TXT_PvPAlert);
-	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(AlertBorder))
+		UBorder* InnerStone = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), InnerName);
+		InnerStone->SetBrushColor(FValdrisStylePalette::CharredStoneBg());
+		InnerStone->SetPadding(InnerPad);
+		InnerStone->SetContent(Content);
+
+		OuterRim->SetContent(InnerStone);
+		return OuterRim;
+	};
+
+	const FLinearColor GoldText = FValdrisStylePalette::BrushedGoldText();
+	const FLinearColor BoneText = FValdrisStylePalette::ParchmentBone();
+	const FLinearColor BronzeTrim = FValdrisStylePalette::AntiqueBronzeTrim();
+	const FLinearColor EmberTrim = FValdrisStylePalette::MoltenEmberAccent();
+
+	// Top-Left: Alerta PvP (25m / 70m / 120m / Global)
+	TXT_PvPAlert = MakeText(TEXT("TXT_PvPAlert"), GoldText, 12);
+	UBorder* AlertFrame = WrapForgedFrame(TEXT("BRD_PvPAlertTrim"), TEXT("BRD_PvPAlert"), TXT_PvPAlert, FMargin(12.0f, 7.0f), BronzeTrim);
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(AlertFrame))
 	{
 		CanvasSlot->SetAnchors(FAnchors(0.0f, 0.0f));
 		CanvasSlot->SetPosition(FVector2D(24.0f, 20.0f));
@@ -92,30 +107,26 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 
 	// Top-Center: Acto, Supervivientes, Respawn y Boss
 	UVerticalBox* TopCenterBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_TopCenter"));
-	UBorder* ActBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_ActStatus"));
-	ActBorder->SetBrushColor(IronBg);
-	ActBorder->SetPadding(FMargin(14.0f, 8.0f));
+
 	UVerticalBox* ActInner = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_ActInner"));
-	TXT_ActAndTime = MakeText(TEXT("TXT_ActAndTime"), Parchment, 13);
-	TXT_SurvivorsCount = MakeText(TEXT("TXT_SurvivorsCount"), Parchment, 11);
-	TXT_RespawnStatus = MakeText(TEXT("TXT_RespawnStatus"), MutedGold, 11);
+	TXT_ActAndTime = MakeText(TEXT("TXT_ActAndTime"), GoldText, 13);
+	TXT_SurvivorsCount = MakeText(TEXT("TXT_SurvivorsCount"), BoneText, 11);
+	TXT_RespawnStatus = MakeText(TEXT("TXT_RespawnStatus"), EmberTrim, 11);
 	ActInner->AddChild(TXT_ActAndTime);
 	ActInner->AddChild(TXT_SurvivorsCount);
 	ActInner->AddChild(TXT_RespawnStatus);
-	ActBorder->SetContent(ActInner);
-	TopCenterBox->AddChild(ActBorder);
+	UBorder* ActFrame = WrapForgedFrame(TEXT("BRD_ActTrim"), TEXT("BRD_ActStatus"), ActInner, FMargin(14.0f, 8.0f), BronzeTrim);
+	TopCenterBox->AddChild(ActFrame);
 
-	BRD_BossBarContainer = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_BossBarContainer"));
-	BRD_BossBarContainer->SetBrushColor(IronBg);
-	BRD_BossBarContainer->SetPadding(FMargin(12.0f, 6.0f));
-	BRD_BossBarContainer->SetVisibility(ESlateVisibility::Collapsed);
 	UVerticalBox* BossInner = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_BossInner"));
-	TXT_BossName = MakeText(TEXT("TXT_BossName"), MutedGold, 13);
+	TXT_BossName = MakeText(TEXT("TXT_BossName"), GoldText, 13);
 	PB_BossHealth = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("PB_BossHealth"));
-	PB_BossHealth->SetFillColorAndOpacity(FLinearColor(0.65f, 0.12f, 0.16f, 1.0f));
+	PB_BossHealth->SetFillColorAndOpacity(FValdrisStylePalette::CrimsonBloodFill());
 	BossInner->AddChild(TXT_BossName);
 	BossInner->AddChild(PB_BossHealth);
-	BRD_BossBarContainer->SetContent(BossInner);
+
+	BRD_BossBarContainer = WrapForgedFrame(TEXT("BRD_BossBarContainer"), TEXT("BRD_BossInnerStone"), BossInner, FMargin(12.0f, 7.0f), EmberTrim);
+	BRD_BossBarContainer->SetVisibility(ESlateVisibility::Collapsed);
 	TopCenterBox->AddChild(BRD_BossBarContainer);
 
 	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(TopCenterBox))
@@ -123,26 +134,23 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 		CanvasSlot->SetAnchors(FAnchors(0.5f, 0.0f));
 		CanvasSlot->SetAlignment(FVector2D(0.5f, 0.0f));
 		CanvasSlot->SetPosition(FVector2D(0.0f, 20.0f));
-		CanvasSlot->SetSize(FVector2D(420.0f, 140.0f));
+		CanvasSlot->SetSize(FVector2D(440.0f, 150.0f));
 	}
 
 	// Bottom-Left: HP, Ether, Armas y Escudo
-	UBorder* VitalsBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_Vitals"));
-	VitalsBorder->SetBrushColor(IronBg);
-	VitalsBorder->SetPadding(FMargin(14.0f, 10.0f));
 	UVerticalBox* VitalsBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_Vitals"));
 
-	TXT_HealthValue = MakeText(TEXT("TXT_HealthValue"), Parchment, 12);
+	TXT_HealthValue = MakeText(TEXT("TXT_HealthValue"), GoldText, 12);
 	PB_Health = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("PB_Health"));
-	PB_Health->SetFillColorAndOpacity(FLinearColor(0.75f, 0.15f, 0.15f, 1.0f));
+	PB_Health->SetFillColorAndOpacity(FValdrisStylePalette::CrimsonBloodFill());
 
-	TXT_EtherValue = MakeText(TEXT("TXT_EtherValue"), Parchment, 12);
+	TXT_EtherValue = MakeText(TEXT("TXT_EtherValue"), BoneText, 12);
 	PB_Ether = WidgetTree->ConstructWidget<UProgressBar>(UProgressBar::StaticClass(), TEXT("PB_Ether"));
-	PB_Ether->SetFillColorAndOpacity(FLinearColor(0.22f, 0.68f, 0.92f, 1.0f));
+	PB_Ether->SetFillColorAndOpacity(FValdrisStylePalette::AstralEtherFill());
 
-	TXT_WeaponSlotPrimary = MakeText(TEXT("TXT_WeaponSlotPrimary"), MutedGold, 11);
-	TXT_WeaponSlotSecondary = MakeText(TEXT("TXT_WeaponSlotSecondary"), Parchment, 11);
-	TXT_ShieldSlot = MakeText(TEXT("TXT_ShieldSlot"), Parchment, 11);
+	TXT_WeaponSlotPrimary = MakeText(TEXT("TXT_WeaponSlotPrimary"), GoldText, 11);
+	TXT_WeaponSlotSecondary = MakeText(TEXT("TXT_WeaponSlotSecondary"), BoneText, 11);
+	TXT_ShieldSlot = MakeText(TEXT("TXT_ShieldSlot"), BoneText, 11);
 
 	VitalsBox->AddChild(TXT_HealthValue);
 	VitalsBox->AddChild(PB_Health);
@@ -151,28 +159,25 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	VitalsBox->AddChild(TXT_WeaponSlotPrimary);
 	VitalsBox->AddChild(TXT_WeaponSlotSecondary);
 	VitalsBox->AddChild(TXT_ShieldSlot);
-	VitalsBorder->SetContent(VitalsBox);
 
-	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(VitalsBorder))
+	UBorder* VitalsFrame = WrapForgedFrame(TEXT("BRD_VitalsTrim"), TEXT("BRD_Vitals"), VitalsBox, FMargin(14.0f, 10.0f), BronzeTrim);
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(VitalsFrame))
 	{
 		CanvasSlot->SetAnchors(FAnchors(0.0f, 1.0f));
 		CanvasSlot->SetAlignment(FVector2D(0.0f, 1.0f));
 		CanvasSlot->SetPosition(FVector2D(24.0f, -20.0f));
-		CanvasSlot->SetSize(FVector2D(320.0f, 175.0f));
+		CanvasSlot->SetSize(FVector2D(340.0f, 185.0f));
 	}
 
 	// Bottom-Right: Belt 1-4 y 3 Ether Seals
-	UBorder* BeltBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_Belt"));
-	BeltBorder->SetBrushColor(IronBg);
-	BeltBorder->SetPadding(FMargin(14.0f, 10.0f));
 	UVerticalBox* BeltBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_Belt"));
-	TXT_VialBeltSummary = MakeText(TEXT("TXT_VialBeltSummary"), Parchment, 12);
-	TXT_EtherSealsSummary = MakeText(TEXT("TXT_EtherSealsSummary"), MutedGold, 11);
+	TXT_VialBeltSummary = MakeText(TEXT("TXT_VialBeltSummary"), BoneText, 12);
+	TXT_EtherSealsSummary = MakeText(TEXT("TXT_EtherSealsSummary"), GoldText, 11);
 	BeltBox->AddChild(TXT_VialBeltSummary);
 	BeltBox->AddChild(TXT_EtherSealsSummary);
-	BeltBorder->SetContent(BeltBox);
 
-	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(BeltBorder))
+	UBorder* BeltFrame = WrapForgedFrame(TEXT("BRD_BeltTrim"), TEXT("BRD_Belt"), BeltBox, FMargin(14.0f, 10.0f), BronzeTrim);
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(BeltFrame))
 	{
 		CanvasSlot->SetAnchors(FAnchors(1.0f, 1.0f));
 		CanvasSlot->SetAlignment(FVector2D(1.0f, 1.0f));
@@ -256,28 +261,30 @@ void UValdrisHUDWidget::UpdateMatchStatus(const FValdrisMatchStatusData& Status)
 		if (Status.MatchMode == EValdrisMatchMode::Wanderer)
 		{
 			TXT_RespawnStatus->SetText(FText::FromString(TEXT("WANDERER MODE · NO RESPAWN")));
-			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FLinearColor(0.86f, 0.22f, 0.22f, 1.0f)));
+			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FValdrisStylePalette::MoltenEmberAccent()));
 		}
 		else if (Status.CurrentAct == EValdrisMatchAct::ActIV_BlackBell || Status.CurrentAct == EValdrisMatchAct::ActV_Judgment)
 		{
 			TXT_RespawnStatus->SetText(FText::FromString(TEXT("BLACK BELL ACTIVE · NO RESPAWN")));
-			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FLinearColor(0.86f, 0.22f, 0.22f, 1.0f)));
+			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FValdrisStylePalette::MoltenEmberAccent()));
 		}
 		else if (bCanRespawn)
 		{
 			TXT_RespawnStatus->SetText(FText::FromString(FString::Printf(TEXT("OATH RESPAWN: 60s ON (%d Allies)"), Status.LivingSquadAllies)));
-			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FLinearColor(0.72f, 0.58f, 0.29f, 1.0f)));
+			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FValdrisStylePalette::BrushedGoldText()));
 		}
 		else
 		{
 			TXT_RespawnStatus->SetText(FText::FromString(TEXT("SQUAD WIPED · NO RESPAWN")));
-			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FLinearColor(0.86f, 0.22f, 0.22f, 1.0f)));
+			TXT_RespawnStatus->SetColorAndOpacity(FSlateColor(FValdrisStylePalette::MoltenEmberAccent()));
 		}
 	}
 
 	if (TXT_PvPAlert)
 	{
 		TXT_PvPAlert->SetText(FormatPvPAlert(Status.PvPAlert));
+		const bool bUrgent = (Status.PvPAlert == EValdrisPvPAlertTier::Alert25m || Status.PvPAlert == EValdrisPvPAlertTier::Global);
+		TXT_PvPAlert->SetColorAndOpacity(FSlateColor(bUrgent ? FValdrisStylePalette::MoltenEmberAccent() : FValdrisStylePalette::BrushedGoldText()));
 	}
 
 	if (BRD_BossBarContainer)

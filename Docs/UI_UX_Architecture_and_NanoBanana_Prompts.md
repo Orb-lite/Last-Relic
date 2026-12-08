@@ -1,5 +1,23 @@
 # Valdris Chronicle: Last Relic (Episode I) — Sistema de UI/UX, Assets 2D y Arquitectura C++
 
+## 0. Dirección de Arte Oficial y Paleta (`FValdrisStylePalette`)
+
+Basado en el emblema oficial de **Valdris Chronicles: Last Relic (Episode I) — Dimpz Games**:
+- **Materialidad**: Placas de hierro volcánico forjado con biseles afilados, grietas internas incandescentes de brasa, eslabones de cadena en bronce envejecido, corona soberana con gema ámbar facetada y textura de piedra pizarra carbonizada con chispas tenues.
+- **Tipografía**: Serif grabada en oro cepillado con bisel metálico y sombra dura oscura para máxima lectura en combate TPS táctico (cero brillos neón genéricos de sci-fi).
+- **Tokens exactos en C++ (`FValdrisStylePalette` en `ValdrisUITypes.h`)**:
+  - `CharredStoneBg`: `#0A0B0E` (alpha `0.94`) — Fondo de paneles HUD, Inventario y Coronación.
+  - `ForgedIronSurface`: `#15181E` (alpha `0.96`) — Tarjetas internas, botones y filas de tabla.
+  - `AntiqueBronzeTrim`: `#8C6A32` — Ribetes exteriores y marcos de cadena/bronce (1.5 px – 2.5 px).
+  - `BrushedGoldText`: `#E5CA87` — Encabezados, rangos `#1 King` y valores clave.
+  - `ParchmentBone`: `#DDD2BE` — Lectura secundaria de stats, cargas y descripción.
+  - `MoltenEmberAccent`: `#F97316` — Alertas críticas (`25m`, `Global`, `BLACK BELL ACTIVE · NO RESPAWN`, paridad `MM_Index` y ribete de Jefe).
+  - `CrimsonBloodFill`: `#9E1B1B` — Barra de HP y barra del Boss (`Black Bell Executioner`).
+  - `AstralEtherFill`: `#339EE0` — Barra de Ether.
+  - `EngravedShadow`: `#030305` (alpha `0.92`) — Sombra grabada de texto (`1.5, 1.5`).
+
+---
+
 ## A. Wireframe Textual y Jerarquía Visual (4 Pantallas)
 
 ### 1. HUD en Combate (`UValdrisHUDWidget`)
@@ -54,7 +72,7 @@
 +------------------------------------------------+--------------------------------------------------+
 ```
 
-### 4. Pantalla de Coronación (Oath Mode)
+### 4. Pantalla de Coronación (`UValdrisCoronationWidget` — Oath Mode)
 
 ```text
 +---------------------------------------------------------------------------------------------------+
@@ -73,7 +91,7 @@
 ## B. Paquete de Prompts para Nano Banana (33 Assets + Estándar UE)
 
 ### Plantilla Base de Consistencia
-> `2D dark medieval fantasy game UI asset, orthographic flat front view, hand-painted grimdark metal and aged vellum aesthetic, forged blackened iron, muted tarnished gold, crisp high-contrast silhouette, subtle battle wear and scratches, dramatic directional top-left key rim light, solid flat #00FF00 chroma green background (or pure isolated alpha silhouette), zero cast shadow onto background, 12% safe padding margin on all 4 sides, NO text, NO letters, NO numbers, NO watermarks.`
+> `2D dark medieval fantasy game UI asset, orthographic flat front view, volcanic forged blackened iron with sharp beveled edges and hairline molten ember fissures, tarnished antique bronze chain-link accents, brushed engraved antique gold trim, dramatic directional top-left key rim light with subtle ash wear, solid flat #00FF00 chroma green background (or pure isolated alpha silhouette), zero cast shadow onto background, 12% safe padding margin on all 4 sides, NO text, NO letters, NO numbers, NO watermarks.`
 
 ### Importación en Unreal Engine
 - **Formato**: PNG 32-bit con canal alfa limpio.
@@ -86,7 +104,7 @@
 2. **Green (Tempered Steel)**: `[Master Style Prefix], square hollow UI item slot border frame, empty dark center for 9-slice scaling, brushed tempered dark steel border with sharp chamfered corners, subtle emerald-tinted verdigris patina inlays, clean blacksmith rivets, centered symmetrical.`
 3. **Blue (Astral Alchemy)**: `[Master Style Prefix], square hollow UI item slot border frame, empty dark center for 9-slice scaling, blackened iron frame inlaid with fine silver filigree and deep sapphire-cyan alchemical corner runes, restrained cold arcane sheen, centered symmetrical.`
 4. **Purple (Cursed Relic)**: `[Master Style Prefix], square hollow UI item slot border frame, empty dark center for 9-slice scaling, jagged obsidian-iron gothic frame wrapped in thorny dark bronze clasps and glowing deep amethyst-violet cracked sigils at corners, ominous relic aura.`
-5. **Gold (Royal Vestige)**: `[Master Style Prefix], square hollow UI item slot border frame, empty dark center for 9-slice scaling, regal tarnished antique gold and blackened steel sovereign frame, crown-motif corner finials, subtle warm amber-gold inner bevel, royal vestige tier.`
+5. **Gold (Royal Vestige)**: `[Master Style Prefix], square hollow UI item slot border frame, empty dark center for 9-slice scaling, volcanic blackened iron frame wrapped in tarnished antique bronze chain links, regal brushed gold sovereign crown-motif top finial with faceted amber centerpiece gem, subtle molten ember inner bevel, royal vestige tier.`
 
 ### Siluetas de Slots Vacíos (6)
 6. **Weapon**: `[Master Style Prefix], minimalist engraved flat dark slate-grey silhouette icon of a medieval broadsword angled at 45 degrees, subtle etched metallic outline, low-contrast recessed UI slot placeholder.`
@@ -121,14 +139,21 @@
 29. **Restoration**: `[Master Style Prefix], circular engraved iron-and-copper medallion icon depicting a sacred chalice overflowing with emerald-gold restorative mist.`
 
 ### Insignias de Coronación (4)
-30. **#1 King**: `[Master Style Prefix], grand dark medieval heraldic crest insignia of a sovereign spiked iron-and-gold crown resting above crossed greatswords and a crimson velvet banner ribbon, royal antique gold finish.`
+30. **#1 King**: `[Master Style Prefix], grand dark medieval heraldic crest insignia matching a volcanic forged-iron star shield wrapped in tarnished antique bronze chains, topped by a sovereign blackened iron-and-gold crown set with a glowing faceted amber centerpiece gem and faint molten ember cracks.`
 31. **#2 Captain**: `[Master Style Prefix], noble dark medieval heraldic crest insignia of an embossed steel gauntleted fist clutching a war banner spear with tarnished silver-gold laurel trim.`
 32. **#3 Colonel**: `[Master Style Prefix], seasoned dark medieval heraldic crest insignia of a winged iron helm flanked by twin halberds on a brushed steel shield.`
 33. **#4 / Last Sergeant**: `[Master Style Prefix], humble weathered iron heraldic badge insignia featuring three forged steel chevrons riveted onto an aged leather-and-iron buckler plate.`
 
 ---
 
-## C. Replicación (Server vs. Client Tooltip Preview)
+## C. Replicación (Server vs. Client Tooltip Preview) y Clases C++
+
+- **Clases UMG implementadas en `Source/VC_LastRelic/Private/`**:
+  - `ValdrisUITypes.h`: Enums, `FValdrisGearItemData`, `FValdrisTransmogSkinData` / `UValdrisTransmogSkinAsset`, `FValdrisMasterySnapshot`, `FValdrisMatchStatusData`, `FValdrisCoronationEntry`, `FValdrisStylePalette` y `UValdrisFormulaLibrary`.
+  - `ValdrisInventoryComponent.h/.cpp`: Autoridad y replicación de equipamiento lógico, cooldown compartido de viales (`1.0s`), skins Transmog desacopladas y 3 ejes de progresión + `MMIndex`.
+  - `ValdrisHUDWidget.h/.cpp`: HUD táctico en combate (`BindWidgetOptional` + árbol UMG fallback estilizado con `FValdrisStylePalette`).
+  - `ValdrisInventoryWidget.h/.cpp`: Pestañas `LOADOUT & STATS` (comparador delta) y `TRANSMOG & MASTERY` (cosméticos y 3 ejes).
+  - `ValdrisCoronationWidget.h/.cpp`: Tabla de resultados de `Oath Mode` ordenada por `Squad_Score`, asignando `#1 King (+35%)` a `#4 Sergeant (+10%)`.
 - **Autoridad del Servidor**: Replica equipamiento lógico (`EquippedWeapons`, `EquippedArmor`, `EquippedShield`, `VialBelt`, `EquippedEtherSeals`), cooldown compartido de viales (`SharedVialCooldownEndTime`), skins cosméticas (`EquippedTransmogSkins`) y `MasterySnapshot` (`GeneralLevel`, `AttackType` levels, `DefenseLevel`, `ActiveWeaponMastery`, `MMIndex`).
 - **Cliente (Solo Tooltip Preview)**: `UValdrisFormulaLibrary` (`CalculateNetDamage`, `CalculateSpellPower`, `CalculateEffectiveArmor`) corre localmente para proyectar deltas en UI sin tráfico de red.
 

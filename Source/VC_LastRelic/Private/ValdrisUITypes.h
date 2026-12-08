@@ -320,6 +320,44 @@ struct VC_LASTRELIC_API FValdrisMatchStatusData
 	float BossHealthPercent = 1.0f;
 };
 
+
+USTRUCT(BlueprintType)
+struct VC_LASTRELIC_API FValdrisCoronationEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Coronation")
+	FText PlayerName;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Coronation")
+	int32 Kills = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Coronation")
+	int32 Assists = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Coronation")
+	float TeamHealingHP = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Coronation")
+	EValdrisCoronationRank Rank = EValdrisCoronationRank::Sergeant;
+};
+
+/**
+ * Paleta oficial de Valdris Chronicles: hierro volcanico forjado, bronce de cadena, oro cepillado y brasas.
+ */
+struct FValdrisStylePalette
+{
+	FORCEINLINE static FLinearColor CharredStoneBg()     { return FLinearColor(0.039f, 0.043f, 0.055f, 0.94f); }
+	FORCEINLINE static FLinearColor ForgedIronSurface()  { return FLinearColor(0.082f, 0.094f, 0.118f, 0.96f); }
+	FORCEINLINE static FLinearColor AntiqueBronzeTrim()  { return FLinearColor(0.549f, 0.416f, 0.196f, 1.0f); }
+	FORCEINLINE static FLinearColor BrushedGoldText()    { return FLinearColor(0.898f, 0.792f, 0.529f, 1.0f); }
+	FORCEINLINE static FLinearColor ParchmentBone()      { return FLinearColor(0.867f, 0.824f, 0.745f, 1.0f); }
+	FORCEINLINE static FLinearColor MoltenEmberAccent()  { return FLinearColor(0.976f, 0.451f, 0.086f, 1.0f); }
+	FORCEINLINE static FLinearColor CrimsonBloodFill()   { return FLinearColor(0.620f, 0.106f, 0.106f, 1.0f); }
+	FORCEINLINE static FLinearColor AstralEtherFill()    { return FLinearColor(0.200f, 0.620f, 0.880f, 1.0f); }
+	FORCEINLINE static FLinearColor EngravedShadow()     { return FLinearColor(0.012f, 0.012f, 0.018f, 0.92f); }
+};
+
 UCLASS()
 class VC_LASTRELIC_API UValdrisFormulaLibrary : public UBlueprintFunctionLibrary
 {
