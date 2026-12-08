@@ -77,7 +77,7 @@ namespace RelicAI
 		{
 			if (FNumericProperty* Prop = FindFProperty<FNumericProperty>(Cls, Name))
 			{
-				void* Ptr = Prop->ContainerPtrToValuePtr<void>(Obj);
+				const void* Ptr = Prop->ContainerPtrToValuePtr<void>(Obj);
 				if (Prop->IsFloatingPoint())
 				{
 					OutVal = static_cast<float>(Prop->GetFloatingPointPropertyValue(Ptr));
