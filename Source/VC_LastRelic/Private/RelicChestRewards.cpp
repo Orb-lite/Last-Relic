@@ -1122,6 +1122,16 @@ void URelicPlayerRewardInventoryComponent::BeginPlay()
 	Super::BeginPlay();
 }
 
+void URelicPlayerRewardInventoryComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (ActiveAutoMinimapWidget.IsValid() && ActiveAutoMinimapWidget->IsInViewport())
+	{
+		ActiveAutoMinimapWidget->RemoveFromParent();
+	}
+	ActiveAutoMinimapWidget.Reset();
+	Super::EndPlay(EndPlayReason);
+}
+
 void URelicPlayerRewardInventoryComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -1202,23 +1212,16 @@ void URelicPlayerRewardInventoryComponent::EnsureMinimapOverlayAttached(APlayerC
 		{
 			continue;
 		}
-		if ((Widget->IsA<UValdrisHUDWidget>() || Widget->IsA<UValdrisMinimapWidget>()) && Widget->IsInViewport())
+		if (Widget->IsA<UValdrisHUDWidget>() && Widget->IsInViewport())
 		{
 			return;
 		}
 	}
 
-	const bool bHasMapMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Map_Mat.Map_Mat")) != nullptr;
-	const bool bHasMapRT = LoadObject<UTextureRenderTarget2D>(nullptr, TEXT("/Game/MapTarget_Render.MapTarget_Render")) != nullptr;
-	if (!bHasMapMat && !bHasMapRT)
+	if (UValdrisHUDWidget* HudWidget = CreateWidget<UValdrisHUDWidget>(PC, UValdrisHUDWidget::StaticClass()))
 	{
-		return;
-	}
-
-	if (UValdrisMinimapWidget* Minimap = CreateWidget<UValdrisMinimapWidget>(PC, UValdrisMinimapWidget::StaticClass()))
-	{
-		Minimap->AddToViewport(15);
-		ActiveAutoMinimapWidget = Minimap;
+		HudWidget->AddToViewport(10);
+		ActiveAutoMinimapWidget = HudWidget;
 	}
 }
 

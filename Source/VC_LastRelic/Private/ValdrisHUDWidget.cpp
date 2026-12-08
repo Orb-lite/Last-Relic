@@ -1,5 +1,6 @@
 #include "ValdrisHUDWidget.h"
 #include "ValdrisInventoryComponent.h"
+#include "ValdrisInventoryWidget.h"
 #include "RelicChestRewards.h"
 
 #include "Blueprint/WidgetTree.h"
@@ -16,6 +17,7 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Engine/SceneCapture2D.h"
+#include "Engine/Texture2D.h"
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -26,6 +28,12 @@
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "UnrealClient.h"
+
+namespace ValdrisMinimapInternal
+{
+	static constexpr int32 FallbackResolution = 160;
+}
 
 // ============================================================================
 // UValdrisMinimapWidget
@@ -93,8 +101,8 @@ void UValdrisMinimapWidget::EnsureFallbackWidgetTree()
 	MapColumn->AddChild(TXT_MinimapHeader);
 
 	SB_MinimapViewport = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("SB_MinimapViewport"));
-	SB_MinimapViewport->SetWidthOverride(210.0f);
-	SB_MinimapViewport->SetHeightOverride(210.0f);
+	SB_MinimapViewport->SetWidthOverride(200.0f);
+	SB_MinimapViewport->SetHeightOverride(200.0f);
 
 	UOverlay* MapOverlay = WidgetTree->ConstructWidget<UOverlay>(UOverlay::StaticClass(), TEXT("OV_MinimapLayers"));
 
@@ -113,7 +121,6 @@ void UValdrisMinimapWidget::EnsureFallbackWidgetTree()
 		MarkerCanvasSlot->SetVerticalAlignment(VAlign_Fill);
 	}
 
-	// Marcador central del jugador con punta direccional
 	BRD_PlayerMarker = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("BRD_PlayerMarker"));
 	BRD_PlayerMarker->SetBrushColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f));
 	BRD_PlayerMarker->SetPadding(FMargin(0.0f));
@@ -162,6 +169,8 @@ void UValdrisMinimapWidget::InitializeMinimapAssets()
 		return;
 	}
 
+	bUsingCustomMapMaterial = false;
+
 	if (!MinimapRenderTargetAsset.IsNull())
 	{
 		ResolvedRenderTarget = MinimapRenderTargetAsset.LoadSynchronous();
@@ -186,39 +195,86 @@ void UValdrisMinimapWidget::InitializeMinimapAssets()
 		UMaterial* BaseMat = LoadedMat->GetMaterial();
 		if (BaseMat && BaseMat->MaterialDomain == MD_UI)
 		{
-			MinimapDynamicMaterial = UMaterialInstanceDynamic::Create(LoadedMat, this);
-			if (MinimapDynamicMaterial)
+			TArray<FMaterialParameterInfo> TexParams;
+			TArray<FGuid> TexParamIds;
+			LoadedMat->GetAllTextureParameterInfo(TexParams, TexParamIds);
+
+			TArray<UTexture*> UsedTextures;
+			LoadedMat->GetUsedTextures(UsedTextures, EMaterialQualityLevel::Num, true, ERHIFeatureLevel::Num, true);
+			const bool bReferencesRenderTarget = ResolvedRenderTarget && UsedTextures.Contains(ResolvedRenderTarget);
+
+			// Solo usar Map_Mat si realmente tiene textura/parametro cableado (evita pantalla gris si Map_Mat esta vacio)
+			if (TexParams.Num() > 0 || bReferencesRenderTarget)
 			{
-				if (ResolvedRenderTarget)
+				bUsingCustomMapMaterial = true;
+				MinimapDynamicMaterial = UMaterialInstanceDynamic::Create(LoadedMat, this);
+				if (MinimapDynamicMaterial)
 				{
-					TArray<FMaterialParameterInfo> TexParams;
-					TArray<FGuid> TexParamIds;
-					MinimapDynamicMaterial->GetAllTextureParameterInfo(TexParams, TexParamIds);
-					for (const FMaterialParameterInfo& ParamInfo : TexParams)
+					if (ResolvedRenderTarget)
 					{
-						UTexture* ExistingTex = nullptr;
-						MinimapDynamicMaterial->GetTextureParameterValue(ParamInfo, ExistingTex);
-						const FString ParamLower = ParamInfo.Name.ToString().ToLower();
-						if (!ExistingTex ||
-							ParamLower.Contains(TEXT("map")) ||
-							ParamLower.Contains(TEXT("target")) ||
-							ParamLower.Contains(TEXT("render")) ||
-							ParamLower.Contains(TEXT("texture")))
+						for (const FMaterialParameterInfo& ParamInfo : TexParams)
 						{
-							MinimapDynamicMaterial->SetTextureParameterValue(ParamInfo.Name, ResolvedRenderTarget);
+							UTexture* ExistingTex = nullptr;
+							MinimapDynamicMaterial->GetTextureParameterValue(ParamInfo, ExistingTex);
+							const FString ParamLower = ParamInfo.Name.ToString().ToLower();
+							if (!ExistingTex ||
+								ParamLower.Contains(TEXT("map")) ||
+								ParamLower.Contains(TEXT("target")) ||
+								ParamLower.Contains(TEXT("render")) ||
+								ParamLower.Contains(TEXT("texture")))
+							{
+								MinimapDynamicMaterial->SetTextureParameterValue(ParamInfo.Name, ResolvedRenderTarget);
+							}
 						}
 					}
+					IMG_Minimap->SetBrushFromMaterial(MinimapDynamicMaterial);
+					return;
 				}
-				IMG_Minimap->SetBrushFromMaterial(MinimapDynamicMaterial);
+
+				IMG_Minimap->SetBrushFromMaterial(LoadedMat);
 				return;
 			}
-
-			IMG_Minimap->SetBrushFromMaterial(LoadedMat);
-			return;
 		}
 	}
 
-	if (ResolvedRenderTarget)
+	// Fallback opaco directo: captura LDR sRGB + copia con Alpha=255 a UTexture2D transitoria
+	if (!FallbackCaptureTarget)
+	{
+		FallbackCaptureTarget = NewObject<UTextureRenderTarget2D>(this, TEXT("ValdrisMinimapFallbackRT"));
+		if (FallbackCaptureTarget)
+		{
+			FallbackCaptureTarget->ClearColor = FLinearColor(0.03f, 0.035f, 0.045f, 1.0f);
+			FallbackCaptureTarget->bAutoGenerateMips = false;
+			FallbackCaptureTarget->InitCustomFormat(
+				ValdrisMinimapInternal::FallbackResolution,
+				ValdrisMinimapInternal::FallbackResolution,
+				PF_B8G8R8A8,
+				false
+			);
+			FallbackCaptureTarget->UpdateResourceImmediate(true);
+		}
+	}
+
+	if (!FallbackRadarTexture)
+	{
+		FallbackRadarTexture = UTexture2D::CreateTransient(
+			ValdrisMinimapInternal::FallbackResolution,
+			ValdrisMinimapInternal::FallbackResolution,
+			PF_B8G8R8A8
+		);
+		if (FallbackRadarTexture)
+		{
+			FallbackRadarTexture->SRGB = true;
+			FallbackRadarTexture->Filter = TF_Bilinear;
+			FallbackRadarTexture->UpdateResource();
+		}
+	}
+
+	if (FallbackRadarTexture)
+	{
+		IMG_Minimap->SetBrushFromTexture(FallbackRadarTexture, false);
+	}
+	else if (ResolvedRenderTarget)
 	{
 		IMG_Minimap->SetBrushResourceObject(ResolvedRenderTarget);
 	}
@@ -227,26 +283,56 @@ void UValdrisMinimapWidget::InitializeMinimapAssets()
 void UValdrisMinimapWidget::EnsureCaptureActor()
 {
 	UWorld* World = GetWorld();
-	if (!World || !ResolvedRenderTarget)
+	UTextureRenderTarget2D* TargetRT = bUsingCustomMapMaterial ? ResolvedRenderTarget : FallbackCaptureTarget;
+	if (!World || !TargetRT)
 	{
 		return;
 	}
 
 	if (ActiveCaptureActor.IsValid())
 	{
+		if (USceneCaptureComponent2D* ExistingComp = ActiveCaptureActor->GetCaptureComponent2D())
+		{
+			if (ExistingComp->TextureTarget != TargetRT)
+			{
+				ExistingComp->TextureTarget = TargetRT;
+			}
+		}
 		return;
 	}
 
-	// Reutilizar SceneCapture2D existente en el nivel si ya apunta a MapTarget_Render
+	// Reutilizar SceneCapture2D existente si coincide el target
 	for (TActorIterator<ASceneCapture2D> It(World); It; ++It)
 	{
 		ASceneCapture2D* ExistingCapture = *It;
 		if (IsValid(ExistingCapture) && ExistingCapture->GetCaptureComponent2D())
 		{
-			if (ExistingCapture->GetCaptureComponent2D()->TextureTarget == ResolvedRenderTarget)
+			if (ResolvedRenderTarget && ExistingCapture->GetCaptureComponent2D()->TextureTarget == ResolvedRenderTarget)
 			{
 				ActiveCaptureActor = ExistingCapture;
 				bOwnedCaptureActor = false;
+				USceneCaptureComponent2D* ExistingCapComp = ExistingCapture->GetCaptureComponent2D();
+				if (!bUsingCustomMapMaterial && FallbackCaptureTarget)
+				{
+					ExistingCapComp->TextureTarget = FallbackCaptureTarget;
+				}
+				if (!ExistingCapture->ActorHasTag(FName(TEXT("StaticMap"))))
+				{
+					ExistingCapComp->ProjectionType = ECameraProjectionMode::Orthographic;
+					ExistingCapComp->OrthoWidth = MinimapOrthoWidth;
+					ExistingCapComp->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+					ExistingCapComp->bCaptureEveryFrame = bUsingCustomMapMaterial;
+					ExistingCapComp->bCaptureOnMovement = false;
+					ExistingCapComp->bAlwaysPersistRenderingState = true;
+					ExistingCapComp->ShowFlags.SetFog(false);
+					ExistingCapComp->ShowFlags.SetAtmosphere(false);
+					ExistingCapComp->ShowFlags.SetVolumetricFog(false);
+					ExistingCapComp->ShowFlags.SetEyeAdaptation(false);
+					ExistingCapComp->ShowFlags.SetBloom(false);
+					ExistingCapComp->ShowFlags.SetMotionBlur(false);
+					ExistingCapComp->PostProcessSettings.bOverride_AutoExposureBias = true;
+					ExistingCapComp->PostProcessSettings.AutoExposureBias = 2.6f;
+				}
 				return;
 			}
 		}
@@ -261,20 +347,31 @@ void UValdrisMinimapWidget::EnsureCaptureActor()
 	SpawnParams.ObjectFlags |= RF_Transient;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	ASceneCapture2D* SpawnedCapture = World->SpawnActor<ASceneCapture2D>(ASceneCapture2D::StaticClass(), FVector(0.0f, 0.0f, MinimapCameraHeight), FRotator(-90.0f, 0.0f, 0.0f), SpawnParams);
+	ASceneCapture2D* SpawnedCapture = World->SpawnActor<ASceneCapture2D>(
+		ASceneCapture2D::StaticClass(),
+		FVector(0.0f, 0.0f, MinimapCameraHeight),
+		FRotator(-90.0f, 0.0f, 0.0f),
+		SpawnParams
+	);
 	if (SpawnedCapture)
 	{
 		if (USceneCaptureComponent2D* CapComp = SpawnedCapture->GetCaptureComponent2D())
 		{
-			CapComp->TextureTarget = ResolvedRenderTarget;
+			CapComp->TextureTarget = TargetRT;
 			CapComp->ProjectionType = ECameraProjectionMode::Orthographic;
 			CapComp->OrthoWidth = MinimapOrthoWidth;
 			CapComp->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
-			CapComp->bCaptureEveryFrame = false;
+			CapComp->bCaptureEveryFrame = bUsingCustomMapMaterial;
 			CapComp->bCaptureOnMovement = false;
+			CapComp->bAlwaysPersistRenderingState = true;
 			CapComp->ShowFlags.SetFog(false);
 			CapComp->ShowFlags.SetAtmosphere(false);
+			CapComp->ShowFlags.SetVolumetricFog(false);
+			CapComp->ShowFlags.SetEyeAdaptation(false);
+			CapComp->ShowFlags.SetBloom(false);
 			CapComp->ShowFlags.SetMotionBlur(false);
+			CapComp->PostProcessSettings.bOverride_AutoExposureBias = true;
+			CapComp->PostProcessSettings.AutoExposureBias = 2.6f;
 		}
 		ActiveCaptureActor = SpawnedCapture;
 		bOwnedCaptureActor = true;
@@ -290,7 +387,8 @@ void UValdrisMinimapWidget::UpdateCaptureTransform(APawn* PlayerPawn, bool bForc
 
 	ASceneCapture2D* CapActor = ActiveCaptureActor.Get();
 	USceneCaptureComponent2D* CapComp = CapActor->GetCaptureComponent2D();
-	if (!CapComp)
+	UWorld* World = GetWorld();
+	if (!CapComp || !World)
 	{
 		return;
 	}
@@ -302,18 +400,82 @@ void UValdrisMinimapWidget::UpdateCaptureTransform(APawn* PlayerPawn, bool bForc
 	{
 		const FVector PlayerLoc = PlayerPawn->GetActorLocation();
 		const float TargetYaw = bRotateWithPlayer ? PlayerPawn->GetActorRotation().Yaw : 0.0f;
+
+		// Evitar que un techo, arco o domo tape la vista ortografica cenital
+		float SafeHeight = MinimapCameraHeight;
+		FHitResult CeilingHit;
+		FCollisionQueryParams TraceParams;
+		TraceParams.AddIgnoredActor(PlayerPawn);
+		TraceParams.AddIgnoredActor(CapActor);
+		if (World->LineTraceSingleByChannel(
+			CeilingHit,
+			PlayerLoc + FVector(0.0f, 0.0f, 120.0f),
+			PlayerLoc + FVector(0.0f, 0.0f, MinimapCameraHeight),
+			ECC_WorldStatic,
+			TraceParams))
+		{
+			SafeHeight = FMath::Clamp(120.0f + CeilingHit.Distance - 60.0f, 240.0f, MinimapCameraHeight);
+		}
+
 		CapActor->SetActorLocationAndRotation(
-			FVector(PlayerLoc.X, PlayerLoc.Y, PlayerLoc.Z + MinimapCameraHeight),
+			FVector(PlayerLoc.X, PlayerLoc.Y, PlayerLoc.Z + SafeHeight),
 			FRotator(-90.0f, TargetYaw, 0.0f)
 		);
 		CapComp->ProjectionType = ECameraProjectionMode::Orthographic;
 		CapComp->OrthoWidth = EffectiveOrtho;
 	}
 
-	if (bForceCapture && !CapComp->bCaptureEveryFrame)
+	if (bForceCapture)
 	{
-		CapComp->CaptureScene();
+		if (!CapComp->bCaptureEveryFrame)
+		{
+			CapComp->CaptureScene();
+		}
+		if (!bUsingCustomMapMaterial)
+		{
+			UpdateFallbackTextureFromCapture();
+		}
 	}
+}
+
+void UValdrisMinimapWidget::UpdateFallbackTextureFromCapture()
+{
+	if (!FallbackCaptureTarget || !FallbackRadarTexture || !FallbackRadarTexture->PlatformData || FallbackRadarTexture->PlatformData->Mips.Num() == 0)
+	{
+		return;
+	}
+
+	FTextureRenderTargetResource* RTResource = FallbackCaptureTarget->GameThread_GetRenderTargetResource();
+	if (!RTResource)
+	{
+		return;
+	}
+
+	TArray<FColor> Pixels;
+	if (!RTResource->ReadPixels(Pixels))
+	{
+		return;
+	}
+
+	const int32 ExpectedCount = ValdrisMinimapInternal::FallbackResolution * ValdrisMinimapInternal::FallbackResolution;
+	if (Pixels.Num() != ExpectedCount)
+	{
+		return;
+	}
+
+	for (FColor& Pixel : Pixels)
+	{
+		Pixel.A = 255;
+	}
+
+	FTexture2DMipMap& Mip = FallbackRadarTexture->PlatformData->Mips[0];
+	if (void* DestData = Mip.BulkData.Lock(LOCK_READ_WRITE))
+	{
+		FMemory::Memcpy(DestData, Pixels.GetData(), Pixels.Num() * sizeof(FColor));
+		Mip.BulkData.Unlock();
+		FallbackRadarTexture->UpdateResource();
+	}
+
 }
 
 UBorder* UValdrisMinimapWidget::AcquireMarkerWidget(int32 PoolIndex)
@@ -438,8 +600,7 @@ void UValdrisMinimapWidget::UpdateEntityMarkers(APawn* PlayerPawn)
 		const float U = 0.5f + (FVector::DotProduct(Delta, CamRight2D) / FMath::Max(1.0f, OrthoSpan));
 		const float V = 0.5f - (FVector::DotProduct(Delta, CamUp2D) / FMath::Max(1.0f, OrthoSpan));
 
-		const FVector2D FromCenter(U - 0.5f, V - 0.5f);
-		if (FromCenter.Size() > 0.44f)
+		if (FMath::Abs(U - 0.5f) > 0.45f || FMath::Abs(V - 0.5f) > 0.45f)
 		{
 			continue;
 		}
@@ -506,22 +667,23 @@ void UValdrisMinimapWidget::SetMinimapRotationMode(bool bRotate)
 
 void UValdrisMinimapWidget::ApplyExpandedLayout()
 {
-	const float ViewportDim = bFullMapExpanded ? 520.0f : 210.0f;
+	const float ViewportDim = bFullMapExpanded ? 520.0f : 200.0f;
 	if (SB_MinimapViewport)
 	{
 		SB_MinimapViewport->SetWidthOverride(ViewportDim);
 		SB_MinimapViewport->SetHeightOverride(ViewportDim);
 	}
 
-	// Reubicar en pantalla si esta montado en Canvas (propio o de UValdrisHUDWidget)
-	UCanvasPanelSlot* TargetCanvasSlot = nullptr;
-	if (UCanvasPanelSlot* OwnSlot = Cast<UCanvasPanelSlot>(this->Slot))
+	UCanvasPanelSlot* OwnSlot = Cast<UCanvasPanelSlot>(this->Slot);
+	UCanvasPanelSlot* InnerContainerSlot = BRD_MinimapContainer ? Cast<UCanvasPanelSlot>(BRD_MinimapContainer->Slot) : nullptr;
+	UCanvasPanelSlot* TargetCanvasSlot = OwnSlot ? OwnSlot : InnerContainerSlot;
+
+	if (OwnSlot && InnerContainerSlot)
 	{
-		TargetCanvasSlot = OwnSlot;
-	}
-	else if (BRD_MinimapContainer)
-	{
-		TargetCanvasSlot = Cast<UCanvasPanelSlot>(BRD_MinimapContainer->Slot);
+		InnerContainerSlot->SetAnchors(FAnchors(0.0f, 0.0f));
+		InnerContainerSlot->SetAlignment(FVector2D(0.0f, 0.0f));
+		InnerContainerSlot->SetPosition(FVector2D::ZeroVector);
+		InnerContainerSlot->SetAutoSize(true);
 	}
 
 	if (TargetCanvasSlot)
@@ -530,7 +692,7 @@ void UValdrisMinimapWidget::ApplyExpandedLayout()
 		{
 			TargetCanvasSlot->SetAnchors(FAnchors(0.5f, 0.5f));
 			TargetCanvasSlot->SetAlignment(FVector2D(0.5f, 0.5f));
-			TargetCanvasSlot->SetPosition(FVector2D(0.0f, 0.0f));
+			TargetCanvasSlot->SetPosition(FVector2D::ZeroVector);
 			TargetCanvasSlot->SetAutoSize(true);
 		}
 		else
@@ -607,7 +769,7 @@ void UValdrisMinimapWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 	const bool bShouldCapture = (TimeUntilNextCapture <= 0.0f);
 	if (bShouldCapture)
 	{
-		TimeUntilNextCapture = FMath::Max(0.016f, CaptureIntervalSeconds);
+		TimeUntilNextCapture = FMath::Max(0.05f, CaptureIntervalSeconds);
 	}
 
 	UpdateCaptureTransform(PlayerPawn, bShouldCapture);
@@ -628,6 +790,22 @@ void UValdrisHUDWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 	EnsureFallbackWidgetTree();
+
+	UWorld* World = GetWorld();
+	APlayerController* PC = GetOwningPlayer();
+	if (!PC && World)
+	{
+		PC = UGameplayStatics::GetPlayerController(World, 0);
+	}
+	APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+	if (!IsValid(PlayerPawn) && World)
+	{
+		PlayerPawn = Cast<APawn>(FRelicRewardHelpers::FindPrimaryPlayerActor(World));
+	}
+	if (IsValid(PlayerPawn))
+	{
+		EnsurePlayerInventoryBound(PlayerPawn);
+	}
 
 	// Si el diseñador coloco solo IMG_Minimap en un Blueprint hijo sin MinimapWidget, vincular Map_Mat / MapTarget_Render
 	if (!MinimapWidget && IMG_Minimap)
@@ -669,6 +847,23 @@ void UValdrisHUDWidget::NativeConstruct()
 
 void UValdrisHUDWidget::NativeDestruct()
 {
+	if (ActiveInventoryOverlay && ActiveInventoryOverlay->IsInViewport())
+	{
+		ActiveInventoryOverlay->RemoveFromParent();
+	}
+	ActiveInventoryOverlay = nullptr;
+
+	if (bInventoryOverlayOpen)
+	{
+		if (APlayerController* PC = GetOwningPlayer())
+		{
+			PC->bShowMouseCursor = false;
+			FInputModeGameOnly GameOnly;
+			PC->SetInputMode(GameOnly);
+		}
+		bInventoryOverlayOpen = false;
+	}
+
 	if (BoundInventory.IsValid())
 	{
 		BoundInventory->OnInventoryChanged.RemoveDynamic(this, &UValdrisHUDWidget::RefreshFromInventory);
@@ -677,25 +872,241 @@ void UValdrisHUDWidget::NativeDestruct()
 	Super::NativeDestruct();
 }
 
+void UValdrisHUDWidget::EnsurePlayerInventoryBound(APawn* PlayerPawn)
+{
+	if (!IsValid(PlayerPawn) || BoundInventory.IsValid())
+	{
+		return;
+	}
+
+	UValdrisInventoryComponent* FoundInv = PlayerPawn->FindComponentByClass<UValdrisInventoryComponent>();
+	if (!FoundInv)
+	{
+		FoundInv = NewObject<UValdrisInventoryComponent>(
+			PlayerPawn,
+			UValdrisInventoryComponent::StaticClass(),
+			TEXT("ValdrisInventoryRuntime")
+		);
+		if (FoundInv)
+		{
+			FoundInv->RegisterComponent();
+		}
+	}
+
+	if (FoundInv)
+	{
+		if (PlayerPawn->HasAuthority() && !FoundInv->GetActiveWeapon().IsValidItem())
+		{
+			FoundInv->InitializeStarterWarriorLoadout();
+		}
+		BindInventoryComponent(FoundInv);
+	}
+}
+
+void UValdrisHUDWidget::ToggleInventoryOverlay()
+{
+	APlayerController* PC = GetOwningPlayer();
+	if (!PC && GetWorld())
+	{
+		PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	}
+	if (!PC)
+	{
+		return;
+	}
+
+	if (!ActiveInventoryOverlay)
+	{
+		ActiveInventoryOverlay = CreateWidget<UValdrisInventoryWidget>(PC, UValdrisInventoryWidget::StaticClass());
+		if (ActiveInventoryOverlay && BoundInventory.IsValid())
+		{
+			ActiveInventoryOverlay->BindInventoryComponent(BoundInventory.Get());
+		}
+	}
+
+	if (!ActiveInventoryOverlay)
+	{
+		return;
+	}
+
+	bInventoryOverlayOpen = !bInventoryOverlayOpen;
+	if (bInventoryOverlayOpen)
+	{
+		if (BoundInventory.IsValid())
+		{
+			ActiveInventoryOverlay->BindInventoryComponent(BoundInventory.Get());
+		}
+		ActiveInventoryOverlay->AddToViewport(30);
+		PC->bShowMouseCursor = true;
+		FInputModeGameAndUI Mode;
+		Mode.SetWidgetToFocus(ActiveInventoryOverlay->TakeWidget());
+		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		PC->SetInputMode(Mode);
+	}
+	else
+	{
+		ActiveInventoryOverlay->RemoveFromParent();
+		PC->bShowMouseCursor = false;
+		FInputModeGameOnly Mode;
+		PC->SetInputMode(Mode);
+	}
+}
+
+void UValdrisHUDWidget::SyncLiveCombatHUD(APawn* PlayerPawn, UWorld* World)
+{
+	if (!IsValid(PlayerPawn) || !World)
+	{
+		return;
+	}
+
+	EnsurePlayerInventoryBound(PlayerPawn);
+
+	const float LiveHP = FRelicRewardHelpers::GetTargetCurrentHealth(PlayerPawn);
+	const float LiveMaxHP = FRelicRewardHelpers::GetTargetMaxHealth(PlayerPawn);
+	if (LiveMaxHP > 0.0f)
+	{
+		CachedMaxHP = LiveMaxHP;
+	}
+
+	float LiveEther = CachedEther;
+	TArray<FName> EtherNames;
+	EtherNames.Add(FName(TEXT("Ether")));
+	EtherNames.Add(FName(TEXT("Stamina")));
+	EtherNames.Add(FName(TEXT("NativeStamina")));
+	FRelicRewardHelpers::ReadNumericProperty(PlayerPawn, EtherNames, LiveEther);
+
+	UpdateVitals(LiveHP > 0.0f || CachedMaxHP > 0.0f ? LiveHP : CachedHP, LiveEther);
+
+	if (URelicPlayerRewardInventoryComponent* RewardInv = PlayerPawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+	{
+		if (TXT_VialBeltSummary)
+		{
+			TXT_VialBeltSummary->SetText(FText::FromString(FString::Printf(
+				TEXT("[1] Pociones:%d  [2] Comida:%d  [3/F] Pergaminos:%d  |  [I] Inv"),
+				RewardInv->PotionCount,
+				RewardInv->FoodCount,
+				RewardInv->MageScrollCount
+			)));
+		}
+	}
+
+	const float Elapsed = World->GetTimeSeconds();
+	EValdrisMatchAct Act = EValdrisMatchAct::ActI_Landfall;
+	if (Elapsed >= 960.0f)
+	{
+		Act = EValdrisMatchAct::ActV_Judgment;
+	}
+	else if (Elapsed >= 840.0f)
+	{
+		Act = EValdrisMatchAct::ActIV_BlackBell;
+	}
+	else if (Elapsed >= 540.0f)
+	{
+		Act = EValdrisMatchAct::ActIII_Siege;
+	}
+	else if (Elapsed >= 240.0f)
+	{
+		Act = EValdrisMatchAct::ActII_Hunt;
+	}
+
+	float NearestEnemyDist = TNumericLimits<float>::Max();
+	AActor* NearestBoss = nullptr;
+	float NearestBossDist = 3200.0f;
+
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* Candidate = *It;
+		if (!IsValid(Candidate) || Candidate == PlayerPawn || !FRelicRewardHelpers::IsEnemyCombatActor(Candidate))
+		{
+			continue;
+		}
+		if (FRelicRewardHelpers::GetTargetCurrentHealth(Candidate) <= 0.0f)
+		{
+			continue;
+		}
+
+		const float Dist = FVector::Dist2D(PlayerPawn->GetActorLocation(), Candidate->GetActorLocation());
+		if (Dist < NearestEnemyDist)
+		{
+			NearestEnemyDist = Dist;
+		}
+
+		const FString ClassLower = Candidate->GetClass()->GetName().ToLower();
+		const bool bIsBossCandidate = ClassLower.Contains(TEXT("gideon")) || ClassLower.Contains(TEXT("troll")) || Candidate->ActorHasTag(FName(TEXT("Boss")));
+		if (bIsBossCandidate && Dist <= NearestBossDist)
+		{
+			NearestBossDist = Dist;
+			NearestBoss = Candidate;
+		}
+	}
+
+	FValdrisMatchStatusData LiveStatus;
+	LiveStatus.MatchMode = EValdrisMatchMode::Oath;
+	LiveStatus.CurrentAct = Act;
+	LiveStatus.MatchElapsedSeconds = Elapsed;
+	LiveStatus.SurvivorsAlive = 200;
+	LiveStatus.TotalLobbyPlayers = 200;
+	LiveStatus.LivingSquadAllies = 1;
+
+	if (NearestEnemyDist <= 2500.0f)
+	{
+		LiveStatus.PvPAlert = EValdrisPvPAlertTier::Alert25m;
+	}
+	else if (NearestEnemyDist <= 7000.0f)
+	{
+		LiveStatus.PvPAlert = EValdrisPvPAlertTier::Alert70m;
+	}
+	else if (NearestEnemyDist <= 12000.0f)
+	{
+		LiveStatus.PvPAlert = EValdrisPvPAlertTier::Alert120m;
+	}
+	else
+	{
+		LiveStatus.PvPAlert = EValdrisPvPAlertTier::None;
+	}
+
+	if (IsValid(NearestBoss))
+	{
+		const float BossHP = FRelicRewardHelpers::GetTargetCurrentHealth(NearestBoss);
+		const float BossMaxHP = FMath::Max(1.0f, FRelicRewardHelpers::GetTargetMaxHealth(NearestBoss));
+		const bool bIsGideon = NearestBoss->GetClass()->GetName().ToLower().Contains(TEXT("gideon"));
+		LiveStatus.bBossActive = true;
+		LiveStatus.ActiveBossName = FText::FromString(bIsGideon ? TEXT("BLACK BELL EXECUTIONER · GIDEON") : TEXT("CATACOMBS WARDEN · TROLL"));
+		LiveStatus.BossHealthPercent = FMath::Clamp(BossHP / BossMaxHP, 0.0f, 1.0f);
+	}
+
+	UpdateMatchStatus(LiveStatus);
+}
+
 void UValdrisHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
-	if (BoundInventory.IsValid() && TXT_VialBeltSummary)
+	UWorld* World = GetWorld();
+	APlayerController* PC = GetOwningPlayer();
+	if (!PC && World)
 	{
-		const float Cooldown = BoundInventory->GetSharedVialCooldownRemaining();
-		if (Cooldown > 0.0f)
+		PC = UGameplayStatics::GetPlayerController(World, 0);
+	}
+
+	if (PC)
+	{
+		const bool bInvKeyDown = PC->IsInputKeyDown(EKeys::I) || PC->IsInputKeyDown(EKeys::Tab);
+		if (bInvKeyDown && !bPrevInventoryKeyDown)
 		{
-			const TArray<FValdrisGearItemData>& Vials = BoundInventory->GetVialBelt();
-			TXT_VialBeltSummary->SetText(FText::FromString(FString::Printf(
-				TEXT("[1]%d  [2]%d  [3]%d  [4]%d  |  CD %.1fs"),
-				Vials.IsValidIndex(0) ? Vials[0].Charges : 0,
-				Vials.IsValidIndex(1) ? Vials[1].Charges : 0,
-				Vials.IsValidIndex(2) ? Vials[2].Charges : 0,
-				Vials.IsValidIndex(3) ? Vials[3].Charges : 0,
-				Cooldown
-			)));
+			ToggleInventoryOverlay();
 		}
+		bPrevInventoryKeyDown = bInvKeyDown;
+	}
+
+	APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
+	if (!IsValid(PlayerPawn) && World)
+	{
+		PlayerPawn = Cast<APawn>(FRelicRewardHelpers::FindPrimaryPlayerActor(World));
+	}
+	if (IsValid(PlayerPawn) && World)
+	{
+		SyncLiveCombatHUD(PlayerPawn, World);
 	}
 }
 
@@ -788,10 +1199,10 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 		CanvasSlot->SetAnchors(FAnchors(0.5f, 0.0f));
 		CanvasSlot->SetAlignment(FVector2D(0.5f, 0.0f));
 		CanvasSlot->SetPosition(FVector2D(0.0f, 20.0f));
-		CanvasSlot->SetSize(FVector2D(440.0f, 150.0f));
+		CanvasSlot->SetAutoSize(true);
 	}
 
-	// Top-Right: Minimapa tactico en vivo (/Game/Map_Mat + /Game/MapTarget_Render)
+	// Top-Right: Minimapa tactico en vivo
 	MinimapWidget = WidgetTree->ConstructWidget<UValdrisMinimapWidget>(UValdrisMinimapWidget::StaticClass(), TEXT("WBP_ValdrisMinimap"));
 	if (UCanvasPanelSlot* MapCanvasSlot = RootCanvas->AddChildToCanvas(MinimapWidget))
 	{
@@ -873,7 +1284,7 @@ void UValdrisHUDWidget::UpdateVitals(float CurrentHP, float CurrentEther)
 	CachedEther = FMath::Max(0.0f, CurrentEther);
 
 	const int32 Lv = BoundInventory.IsValid() ? BoundInventory->GetMasterySnapshot().GeneralLevel : 1;
-	const float MaxHP = UValdrisFormulaLibrary::CalculateMaxHP(Lv);
+	const float MaxHP = CachedMaxHP > 0.0f ? CachedMaxHP : UValdrisFormulaLibrary::CalculateMaxHP(Lv);
 	const float MaxEther = UValdrisFormulaLibrary::CalculateMaxEther(Lv);
 
 	if (PB_Health)
@@ -1003,7 +1414,7 @@ void UValdrisHUDWidget::RefreshFromInventory()
 	{
 		const TArray<FValdrisGearItemData>& Vials = BoundInventory->GetVialBelt();
 		TXT_VialBeltSummary->SetText(FText::FromString(FString::Printf(
-			TEXT("[1]%d  [2]%d  [3]%d  [4]%d"),
+			TEXT("[1]%d  [2]%d  [3]%d  [4]%d  |  [I] Inv"),
 			Vials.IsValidIndex(0) ? Vials[0].Charges : 0,
 			Vials.IsValidIndex(1) ? Vials[1].Charges : 0,
 			Vials.IsValidIndex(2) ? Vials[2].Charges : 0,

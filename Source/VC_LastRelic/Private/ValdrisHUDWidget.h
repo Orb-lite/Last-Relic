@@ -14,12 +14,14 @@ class UMaterialInterface;
 class UProgressBar;
 class USizeBox;
 class UTextBlock;
+class UTexture2D;
 class UTextureRenderTarget2D;
 class UValdrisInventoryComponent;
+class UValdrisInventoryWidget;
 
 /**
  * Minimapa tactico en tiempo real integrado con /Game/Map_Mat y /Game/MapTarget_Render.
- * Genera automaticamente una captura ortografica cenital si no hay SceneCapture2D asignado en el nivel.
+ * Genera automaticamente captura ortografica cenital y textura de respaldo opaca si Map_Mat aun no esta cableado.
  */
 UCLASS(Blueprintable)
 class VC_LASTRELIC_API UValdrisMinimapWidget : public UUserWidget
@@ -54,10 +56,10 @@ public:
 	float MinimapOrthoWidth = 3600.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap", meta = (ClampMin = "500.0", ClampMax = "15000.0"))
-	float MinimapCameraHeight = 2600.0f;
+	float MinimapCameraHeight = 1500.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap", meta = (ClampMin = "0.016", ClampMax = "0.5"))
-	float CaptureIntervalSeconds = 0.05f;
+	float CaptureIntervalSeconds = 0.12f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Valdris|Minimap")
 	bool bRotateWithPlayer = false;
@@ -100,11 +102,18 @@ private:
 	UTextureRenderTarget2D* ResolvedRenderTarget = nullptr;
 
 	UPROPERTY(Transient)
+	UTextureRenderTarget2D* FallbackCaptureTarget = nullptr;
+
+	UPROPERTY(Transient)
+	UTexture2D* FallbackRadarTexture = nullptr;
+
+	UPROPERTY(Transient)
 	TWeakObjectPtr<ASceneCapture2D> ActiveCaptureActor;
 
 	UPROPERTY(Transient)
 	TArray<UBorder*> PooledEntityMarkers;
 
+	bool bUsingCustomMapMaterial = false;
 	bool bOwnedCaptureActor = false;
 	bool bFullMapExpanded = false;
 	bool bPrevKeyMDown = false;
@@ -115,6 +124,7 @@ private:
 	void EnsureFallbackWidgetTree();
 	void EnsureCaptureActor();
 	void UpdateCaptureTransform(APawn* PlayerPawn, bool bForceCapture);
+	void UpdateFallbackTextureFromCapture();
 	void UpdateEntityMarkers(APawn* PlayerPawn);
 	void ApplyExpandedLayout();
 	UBorder* AcquireMarkerWidget(int32 PoolIndex);
@@ -140,6 +150,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD|Minimap")
 	void ToggleMinimapFullView();
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD|Inventory")
+	void ToggleInventoryOverlay();
 
 	UFUNCTION(BlueprintPure, Category = "Valdris|HUD|Minimap")
 	UValdrisMinimapWidget* GetMinimapWidget() const { return MinimapWidget; }
@@ -208,10 +221,18 @@ private:
 	UPROPERTY()
 	TWeakObjectPtr<UValdrisInventoryComponent> BoundInventory;
 
+	UPROPERTY(Transient)
+	UValdrisInventoryWidget* ActiveInventoryOverlay = nullptr;
+
 	float CachedHP = 150.0f;
+	float CachedMaxHP = 150.0f;
 	float CachedEther = 100.0f;
+	bool bPrevInventoryKeyDown = false;
+	bool bInventoryOverlayOpen = false;
 
 	void EnsureFallbackWidgetTree();
+	void EnsurePlayerInventoryBound(APawn* PlayerPawn);
+	void SyncLiveCombatHUD(APawn* PlayerPawn, UWorld* World);
 	FText FormatActName(EValdrisMatchAct Act) const;
 	FText FormatPvPAlert(EValdrisPvPAlertTier Alert) const;
 };
