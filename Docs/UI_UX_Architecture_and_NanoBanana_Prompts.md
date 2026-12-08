@@ -167,3 +167,35 @@ Basado en el emblema oficial de **Valdris Chronicles: Last Relic (Episode I) —
    - `Lv = 8` -> `185.0`
    - `Lv = 9` -> `195.0`
    - `Lv = 100` -> `1105.0`
+
+
+---
+
+## E. Botones UI Faltantes Integrados (`Content/LastRelic/UI/Buttons/`)
+
+Además de los 33 iconos/marcos de inventario anteriores, se generaron e integraron en C++ (`ValdrisUIArt.h`, `ValdrisHUDWidget`, `ValdrisInventoryWidget`, `ValdrisCoronationWidget`) las texturas RGBA 32-bit para todos los botones interactivos de la UI del juego:
+
+- **Placas 9-Slice (`Margin = 0.20–0.22`)**:
+  - `T_Btn_SovereignPrimary.png` (`512x225`) — CTA principal (`ENTER VALDRIS`, `EQUIP GEAR`, `CLAIM VICTORY EXP`).
+  - `T_Btn_ForgedSecondary.png` (`512x195`) — Pestañas y navegación (`LOADOUT & STATS`, `TRANSMOG & MASTERY`, `[I] INV`, `RETURN TO CITADEL`, selectores de modo).
+  - `T_Btn_BlackBellWarning.png` (`512x233`) — Acciones destructivas / Black Bell (`CLOSE [I]`, `RESTORE DEFAULT MESH`, `RE-ENTER BLACK BELL`).
+- **Botones del Minimapa (`UValdrisMinimapWidget`, `256x256`)**:
+  - `T_Btn_MinimapExpand.png` (`BTN_MinimapExpand` / `[M]`)
+  - `T_Btn_MinimapZoomIn.png` (`BTN_MinimapZoomIn` / `[+]`)
+  - `T_Btn_MinimapZoomOut.png` (`BTN_MinimapZoomOut` / `[-]`)
+  - `T_Btn_MinimapCompass.png` (`BTN_MinimapRotateLock`)
+- **Medallones de Combate e Inventario (`256x256`)**:
+  - `T_Btn_QuickSwapWeapon.png` (`BTN_QuickSwapWeapon` / `[Q]`)
+  - `T_Btn_EquipGear.png` (Inspector `Equip`)
+  - `T_Btn_TransmogForge.png` (`BTN_ApplyTransmog`)
+  - `T_Btn_LootInteract.png` (Prompt `[E] Loot`)
+- **Marcos de Slots Interactivos (`256x256`, 9-Slice `0.22`)**:
+  - `T_Slot_VialCrimson.png` (`BTN_VialSlot1`–`BTN_VialSlot4`)
+  - `T_Slot_EtherSeal.png` (`BTN_EtherSeal1`–`BTN_EtherSeal3`)
+  - `T_Slot_ActiveEmber.png` (Estado activo / casteo `0.8s`)
+  - `T_Slot_CooldownRusted.png` (Cooldown compartido `1.0s`)
+- **Banner Oficial**: `T_Valdris_EpisodeI_Banner.png` (`1792x592`)
+
+### Uso en Unreal Engine 4.27
+- Los widgets C++ cargan automáticamente `/Game/LastRelic/UI/Buttons/<Asset>` y, si aún no se importan como `.uasset`, decodifican el `.png` en tiempo de ejecución vía `FValdrisUIArt` (`ImageWrapper`).
+- Para convertir los PNGs a `.uasset` nativos, ejecuta `Script/Import_Valdris_UI_Buttons.py` desde *Tools → Execute Python Script* en UE 4.27.

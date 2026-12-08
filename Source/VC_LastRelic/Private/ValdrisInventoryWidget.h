@@ -43,6 +43,18 @@ protected:
 	UButton* BTN_TabTransmog = nullptr;
 
 	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_CloseInventory = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_EquipCandidate = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_ApplyTransmog = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_ClearTransmog = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
 	UWidgetSwitcher* SW_MainPanels = nullptr;
 
 	UPROPERTY(meta = (BindWidgetOptional))
@@ -64,13 +76,29 @@ private:
 	UPROPERTY()
 	TWeakObjectPtr<UValdrisInventoryComponent> BoundInventory;
 
+	FValdrisGearItemData CachedCandidateItem;
+	bool bHasCandidateItem = false;
+
 	void EnsureFallbackWidgetTree();
+	void ApplyButtonArtStyles();
 
 	UFUNCTION()
 	void HandleLoadoutTabClicked();
 
 	UFUNCTION()
 	void HandleTransmogTabClicked();
+
+	UFUNCTION()
+	void HandleCloseInventoryClicked();
+
+	UFUNCTION()
+	void HandleEquipCandidateClicked();
+
+	UFUNCTION()
+	void HandleApplyTransmogClicked();
+
+	UFUNCTION()
+	void HandleClearTransmogClicked();
 
 	UFUNCTION()
 	void HandleParityNotice(int32 NewMMIndex);

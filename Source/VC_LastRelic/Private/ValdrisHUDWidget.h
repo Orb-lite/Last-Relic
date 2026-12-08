@@ -7,6 +7,7 @@
 
 class ASceneCapture2D;
 class UBorder;
+class UButton;
 class UCanvasPanel;
 class UImage;
 class UMaterialInstanceDynamic;
@@ -94,6 +95,18 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	UTextBlock* TXT_MinimapCoords = nullptr;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_MinimapExpand = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_MinimapZoomIn = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_MinimapZoomOut = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_MinimapRotateLock = nullptr;
+
 private:
 	UPROPERTY(Transient)
 	UMaterialInstanceDynamic* MinimapDynamicMaterial = nullptr;
@@ -128,6 +141,18 @@ private:
 	void UpdateEntityMarkers(APawn* PlayerPawn);
 	void ApplyExpandedLayout();
 	UBorder* AcquireMarkerWidget(int32 PoolIndex);
+
+	UFUNCTION()
+	void HandleMinimapExpandClicked();
+
+	UFUNCTION()
+	void HandleMinimapZoomInClicked();
+
+	UFUNCTION()
+	void HandleMinimapZoomOutClicked();
+
+	UFUNCTION()
+	void HandleMinimapRotateLockClicked();
 };
 
 UCLASS()
@@ -217,6 +242,33 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	UImage* IMG_Minimap = nullptr;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_QuickSwapWeapon = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_InventoryToggle = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_VialSlot1 = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_VialSlot2 = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_VialSlot3 = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_VialSlot4 = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_EtherSeal1 = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_EtherSeal2 = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_EtherSeal3 = nullptr;
+
 private:
 	UPROPERTY()
 	TWeakObjectPtr<UValdrisInventoryComponent> BoundInventory;
@@ -235,4 +287,23 @@ private:
 	void SyncLiveCombatHUD(APawn* PlayerPawn, UWorld* World);
 	FText FormatActName(EValdrisMatchAct Act) const;
 	FText FormatPvPAlert(EValdrisPvPAlertTier Alert) const;
+	void ApplyHUDButtonArtStyles();
+
+	UFUNCTION()
+	void HandleQuickSwapClicked();
+
+	UFUNCTION()
+	void HandleInventoryToggleClicked();
+
+	UFUNCTION()
+	void HandleVialSlot1Clicked();
+
+	UFUNCTION()
+	void HandleVialSlot2Clicked();
+
+	UFUNCTION()
+	void HandleVialSlot3Clicked();
+
+	UFUNCTION()
+	void HandleVialSlot4Clicked();
 };

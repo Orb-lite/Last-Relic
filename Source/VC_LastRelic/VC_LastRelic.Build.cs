@@ -16,7 +16,8 @@ public class VC_LastRelic : ModuleRules
 			"Slate",
 			"UMG",
 			"AIModule",
-			"GameplayTasks"
+			"GameplayTasks",
+			"ImageWrapper"
 		});
 	}
 }

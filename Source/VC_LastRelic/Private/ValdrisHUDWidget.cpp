@@ -1,13 +1,17 @@
 #include "ValdrisHUDWidget.h"
 #include "ValdrisInventoryComponent.h"
 #include "ValdrisInventoryWidget.h"
+#include "ValdrisUIArt.h"
 #include "RelicChestRewards.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Camera/CameraTypes.h"
 #include "Components/Border.h"
+#include "Components/Button.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
 #include "Components/Overlay.h"
 #include "Components/OverlaySlot.h"
@@ -56,6 +60,33 @@ void UValdrisMinimapWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 	EnsureFallbackWidgetTree();
+
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_MinimapExpand, TEXT("T_Btn_MinimapExpand"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_MinimapZoomIn, TEXT("T_Btn_MinimapZoomIn"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_MinimapZoomOut, TEXT("T_Btn_MinimapZoomOut"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_MinimapRotateLock, TEXT("T_Btn_MinimapCompass"), false, 0.15f);
+
+	if (BTN_MinimapExpand)
+	{
+		BTN_MinimapExpand->OnClicked.RemoveDynamic(this, &UValdrisMinimapWidget::HandleMinimapExpandClicked);
+		BTN_MinimapExpand->OnClicked.AddDynamic(this, &UValdrisMinimapWidget::HandleMinimapExpandClicked);
+	}
+	if (BTN_MinimapZoomIn)
+	{
+		BTN_MinimapZoomIn->OnClicked.RemoveDynamic(this, &UValdrisMinimapWidget::HandleMinimapZoomInClicked);
+		BTN_MinimapZoomIn->OnClicked.AddDynamic(this, &UValdrisMinimapWidget::HandleMinimapZoomInClicked);
+	}
+	if (BTN_MinimapZoomOut)
+	{
+		BTN_MinimapZoomOut->OnClicked.RemoveDynamic(this, &UValdrisMinimapWidget::HandleMinimapZoomOutClicked);
+		BTN_MinimapZoomOut->OnClicked.AddDynamic(this, &UValdrisMinimapWidget::HandleMinimapZoomOutClicked);
+	}
+	if (BTN_MinimapRotateLock)
+	{
+		BTN_MinimapRotateLock->OnClicked.RemoveDynamic(this, &UValdrisMinimapWidget::HandleMinimapRotateLockClicked);
+		BTN_MinimapRotateLock->OnClicked.AddDynamic(this, &UValdrisMinimapWidget::HandleMinimapRotateLockClicked);
+	}
+
 	InitializeMinimapAssets();
 	EnsureCaptureActor();
 	ApplyExpandedLayout();
@@ -138,6 +169,26 @@ void UValdrisMinimapWidget::EnsureFallbackWidgetTree()
 
 	SB_MinimapViewport->SetContent(MapOverlay);
 	MapColumn->AddChild(SB_MinimapViewport);
+
+	UHorizontalBox* MinimapToolbar = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_MinimapToolbar"));
+	auto AddToolbarButton = [this, MinimapToolbar](UButton*& OutBtn, const TCHAR* BoxName, const TCHAR* BtnName, const TCHAR* Tooltip)
+	{
+		USizeBox* Box = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), BoxName);
+		Box->SetWidthOverride(28.0f);
+		Box->SetHeightOverride(28.0f);
+		OutBtn = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), BtnName);
+		OutBtn->SetToolTipText(FText::FromString(Tooltip));
+		Box->SetContent(OutBtn);
+		if (UHorizontalBoxSlot* Slot = MinimapToolbar->AddChildToHorizontalBox(Box))
+		{
+			Slot->SetPadding(FMargin(0.0f, 4.0f, 4.0f, 2.0f));
+		}
+	};
+	AddToolbarButton(BTN_MinimapExpand, TEXT("SB_MinimapExpand"), TEXT("BTN_MinimapExpand"), TEXT("Expand / Collapse Map [M]"));
+	AddToolbarButton(BTN_MinimapZoomIn, TEXT("SB_MinimapZoomIn"), TEXT("BTN_MinimapZoomIn"), TEXT("Zoom In [+]"));
+	AddToolbarButton(BTN_MinimapZoomOut, TEXT("SB_MinimapZoomOut"), TEXT("BTN_MinimapZoomOut"), TEXT("Zoom Out [-]"));
+	AddToolbarButton(BTN_MinimapRotateLock, TEXT("SB_MinimapRotateLock"), TEXT("BTN_MinimapRotateLock"), TEXT("Toggle North / Player Rotation"));
+	MapColumn->AddChild(MinimapToolbar);
 
 	TXT_MinimapCoords = MakeText(TEXT("TXT_MinimapCoords"), FValdrisStylePalette::ParchmentBone(), 9);
 	TXT_MinimapCoords->SetText(FText::FromString(TEXT("0, 0  |  [M] Mapa  [+/-] Zoom")));
@@ -776,6 +827,26 @@ void UValdrisMinimapWidget::NativeTick(const FGeometry& MyGeometry, float InDelt
 	UpdateEntityMarkers(PlayerPawn);
 }
 
+void UValdrisMinimapWidget::HandleMinimapExpandClicked()
+{
+	ToggleFullMap();
+}
+
+void UValdrisMinimapWidget::HandleMinimapZoomInClicked()
+{
+	SetMinimapZoom(MinimapOrthoWidth - 600.0f);
+}
+
+void UValdrisMinimapWidget::HandleMinimapZoomOutClicked()
+{
+	SetMinimapZoom(MinimapOrthoWidth + 600.0f);
+}
+
+void UValdrisMinimapWidget::HandleMinimapRotateLockClicked()
+{
+	SetMinimapRotationMode(!bRotateWithPlayer);
+}
+
 // ============================================================================
 // UValdrisHUDWidget
 // ============================================================================
@@ -840,6 +911,39 @@ void UValdrisHUDWidget::NativeConstruct()
 		{
 			IMG_Minimap->SetBrushResourceObject(TargetRT);
 		}
+	}
+
+	ApplyHUDButtonArtStyles();
+
+	if (BTN_QuickSwapWeapon)
+	{
+		BTN_QuickSwapWeapon->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleQuickSwapClicked);
+		BTN_QuickSwapWeapon->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleQuickSwapClicked);
+	}
+	if (BTN_InventoryToggle)
+	{
+		BTN_InventoryToggle->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleInventoryToggleClicked);
+		BTN_InventoryToggle->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleInventoryToggleClicked);
+	}
+	if (BTN_VialSlot1)
+	{
+		BTN_VialSlot1->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleVialSlot1Clicked);
+		BTN_VialSlot1->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleVialSlot1Clicked);
+	}
+	if (BTN_VialSlot2)
+	{
+		BTN_VialSlot2->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleVialSlot2Clicked);
+		BTN_VialSlot2->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleVialSlot2Clicked);
+	}
+	if (BTN_VialSlot3)
+	{
+		BTN_VialSlot3->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleVialSlot3Clicked);
+		BTN_VialSlot3->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleVialSlot3Clicked);
+	}
+	if (BTN_VialSlot4)
+	{
+		BTN_VialSlot4->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleVialSlot4Clicked);
+		BTN_VialSlot4->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleVialSlot4Clicked);
 	}
 
 	RefreshFromInventory();
@@ -1227,13 +1331,30 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	TXT_WeaponSlotSecondary = MakeText(TEXT("TXT_WeaponSlotSecondary"), BoneText, 11);
 	TXT_ShieldSlot = MakeText(TEXT("TXT_ShieldSlot"), BoneText, 11);
 
+	UHorizontalBox* WeaponSwapRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_WeaponSwapRow"));
+	USizeBox* SwapBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), TEXT("SB_QuickSwapBtn"));
+	SwapBox->SetWidthOverride(38.0f);
+	SwapBox->SetHeightOverride(38.0f);
+	BTN_QuickSwapWeapon = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BTN_QuickSwapWeapon"));
+	BTN_QuickSwapWeapon->SetToolTipText(FText::FromString(TEXT("Quick Swap Weapon [Q]")));
+	SwapBox->SetContent(BTN_QuickSwapWeapon);
+	if (UHorizontalBoxSlot* SwapIconSlot = WeaponSwapRow->AddChildToHorizontalBox(SwapBox))
+	{
+		SwapIconSlot->SetPadding(FMargin(0.0f, 4.0f, 8.0f, 0.0f));
+		SwapIconSlot->SetVerticalAlignment(VAlign_Center);
+	}
+
+	UVerticalBox* WeaponTextsCol = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_WeaponTexts"));
+	WeaponTextsCol->AddChild(TXT_WeaponSlotPrimary);
+	WeaponTextsCol->AddChild(TXT_WeaponSlotSecondary);
+	WeaponTextsCol->AddChild(TXT_ShieldSlot);
+	WeaponSwapRow->AddChildToHorizontalBox(WeaponTextsCol);
+
 	VitalsBox->AddChild(TXT_HealthValue);
 	VitalsBox->AddChild(PB_Health);
 	VitalsBox->AddChild(TXT_EtherValue);
 	VitalsBox->AddChild(PB_Ether);
-	VitalsBox->AddChild(TXT_WeaponSlotPrimary);
-	VitalsBox->AddChild(TXT_WeaponSlotSecondary);
-	VitalsBox->AddChild(TXT_ShieldSlot);
+	VitalsBox->AddChild(WeaponSwapRow);
 
 	UBorder* VitalsFrame = WrapForgedFrame(TEXT("BRD_VitalsTrim"), TEXT("BRD_Vitals"), VitalsBox, FMargin(14.0f, 10.0f), BronzeTrim);
 	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(VitalsFrame))
@@ -1241,12 +1362,63 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 		CanvasSlot->SetAnchors(FAnchors(0.0f, 1.0f));
 		CanvasSlot->SetAlignment(FVector2D(0.0f, 1.0f));
 		CanvasSlot->SetPosition(FVector2D(24.0f, -20.0f));
-		CanvasSlot->SetSize(FVector2D(340.0f, 185.0f));
+		CanvasSlot->SetSize(FVector2D(360.0f, 195.0f));
 	}
 
-	// Bottom-Right: Belt 1-4 y 3 Ether Seals
+	// Bottom-Right: Belt 1-4 (con botones graficos) y 3 Ether Seals + Boton Inventario
 	UVerticalBox* BeltBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_Belt"));
-	TXT_VialBeltSummary = MakeText(TEXT("TXT_VialBeltSummary"), BoneText, 12);
+
+	UHorizontalBox* VialButtonsRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_VialButtons"));
+	UButton** VialPtrs[4] = { &BTN_VialSlot1, &BTN_VialSlot2, &BTN_VialSlot3, &BTN_VialSlot4 };
+	for (int32 i = 0; i < 4; ++i)
+	{
+		USizeBox* VialBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), *FString::Printf(TEXT("SB_VialSlot%d"), i + 1));
+		VialBox->SetWidthOverride(42.0f);
+		VialBox->SetHeightOverride(42.0f);
+		UButton* VialBtn = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), *FString::Printf(TEXT("BTN_VialSlot%d"), i + 1));
+		UTextBlock* VialKey = MakeText(*FString::Printf(TEXT("TXT_VialKey%d"), i + 1), GoldText, 10);
+		VialKey->SetText(FText::FromString(FString::Printf(TEXT("%d"), i + 1)));
+		VialBtn->SetContent(VialKey);
+		VialBox->SetContent(VialBtn);
+		*VialPtrs[i] = VialBtn;
+		if (UHorizontalBoxSlot* VSlot = VialButtonsRow->AddChildToHorizontalBox(VialBox))
+		{
+			VSlot->SetPadding(FMargin(0.0f, 0.0f, 6.0f, 6.0f));
+		}
+	}
+
+	BTN_InventoryToggle = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BTN_InventoryToggle"));
+	UTextBlock* InvBtnTxt = MakeText(TEXT("TXT_BtnInventoryToggle"), GoldText, 10);
+	InvBtnTxt->SetText(FText::FromString(TEXT("[I] INV")));
+	BTN_InventoryToggle->SetContent(InvBtnTxt);
+	if (UHorizontalBoxSlot* InvSlot = VialButtonsRow->AddChildToHorizontalBox(BTN_InventoryToggle))
+	{
+		InvSlot->SetPadding(FMargin(4.0f, 0.0f, 0.0f, 6.0f));
+		InvSlot->SetVerticalAlignment(VAlign_Center);
+	}
+	BeltBox->AddChild(VialButtonsRow);
+
+	UHorizontalBox* SealButtonsRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_SealButtons"));
+	UButton** SealPtrs[3] = { &BTN_EtherSeal1, &BTN_EtherSeal2, &BTN_EtherSeal3 };
+	for (int32 i = 0; i < 3; ++i)
+	{
+		USizeBox* SealBox = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), *FString::Printf(TEXT("SB_EtherSeal%d"), i + 1));
+		SealBox->SetWidthOverride(38.0f);
+		SealBox->SetHeightOverride(38.0f);
+		UButton* SealBtn = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), *FString::Printf(TEXT("BTN_EtherSeal%d"), i + 1));
+		UTextBlock* SealKey = MakeText(*FString::Printf(TEXT("TXT_SealKey%d"), i + 1), FValdrisStylePalette::AstralEtherFill(), 9);
+		SealKey->SetText(FText::FromString(FString::Printf(TEXT("S%d"), i + 1)));
+		SealBtn->SetContent(SealKey);
+		SealBox->SetContent(SealBtn);
+		*SealPtrs[i] = SealBtn;
+		if (UHorizontalBoxSlot* SSlot = SealButtonsRow->AddChildToHorizontalBox(SealBox))
+		{
+			SSlot->SetPadding(FMargin(0.0f, 0.0f, 6.0f, 6.0f));
+		}
+	}
+	BeltBox->AddChild(SealButtonsRow);
+
+	TXT_VialBeltSummary = MakeText(TEXT("TXT_VialBeltSummary"), BoneText, 11);
 	TXT_EtherSealsSummary = MakeText(TEXT("TXT_EtherSealsSummary"), GoldText, 11);
 	BeltBox->AddChild(TXT_VialBeltSummary);
 	BeltBox->AddChild(TXT_EtherSealsSummary);
@@ -1382,6 +1554,7 @@ void UValdrisHUDWidget::UpdateMatchStatus(const FValdrisMatchStatusData& Status)
 void UValdrisHUDWidget::RefreshFromInventory()
 {
 	UpdateVitals(CachedHP, CachedEther);
+	ApplyHUDButtonArtStyles();
 
 	if (!BoundInventory.IsValid())
 	{
@@ -1459,5 +1632,73 @@ FText UValdrisHUDWidget::FormatPvPAlert(EValdrisPvPAlertTier Alert) const
 	case EValdrisPvPAlertTier::Alert120m:	return FText::FromString(TEXT("ALERT 120m · Distant Contact"));
 	case EValdrisPvPAlertTier::Global:		return FText::FromString(TEXT("GLOBAL · Black Bell Ringing"));
 	default:								return FText::FromString(TEXT("Perimeter Clear"));
+	}
+}
+
+
+void UValdrisHUDWidget::ApplyHUDButtonArtStyles()
+{
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_QuickSwapWeapon, TEXT("T_Btn_QuickSwapWeapon"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_InventoryToggle, TEXT("T_Btn_ForgedSecondary"), true, 0.20f);
+
+	const bool bOnCooldown = BoundInventory.IsValid() && BoundInventory->GetSharedVialCooldownRemaining() > 0.0f;
+	const FString VialTex = bOnCooldown ? TEXT("T_Slot_CooldownRusted") : TEXT("T_Slot_VialCrimson");
+
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_VialSlot1, VialTex, true, 0.22f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_VialSlot2, VialTex, true, 0.22f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_VialSlot3, VialTex, true, 0.22f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_VialSlot4, VialTex, true, 0.22f);
+
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_EtherSeal1, TEXT("T_Slot_EtherSeal"), true, 0.22f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_EtherSeal2, TEXT("T_Slot_EtherSeal"), true, 0.22f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_EtherSeal3, TEXT("T_Slot_EtherSeal"), true, 0.22f);
+}
+
+void UValdrisHUDWidget::HandleQuickSwapClicked()
+{
+	if (BoundInventory.IsValid())
+	{
+		BoundInventory->QuickSwapWeapon();
+	}
+}
+
+void UValdrisHUDWidget::HandleInventoryToggleClicked()
+{
+	ToggleInventoryOverlay();
+}
+
+void UValdrisHUDWidget::HandleVialSlot1Clicked()
+{
+	if (BoundInventory.IsValid())
+	{
+		BoundInventory->UseVialSlot(0);
+		ApplyHUDButtonArtStyles();
+	}
+}
+
+void UValdrisHUDWidget::HandleVialSlot2Clicked()
+{
+	if (BoundInventory.IsValid())
+	{
+		BoundInventory->UseVialSlot(1);
+		ApplyHUDButtonArtStyles();
+	}
+}
+
+void UValdrisHUDWidget::HandleVialSlot3Clicked()
+{
+	if (BoundInventory.IsValid())
+	{
+		BoundInventory->UseVialSlot(2);
+		ApplyHUDButtonArtStyles();
+	}
+}
+
+void UValdrisHUDWidget::HandleVialSlot4Clicked()
+{
+	if (BoundInventory.IsValid())
+	{
+		BoundInventory->UseVialSlot(3);
+		ApplyHUDButtonArtStyles();
 	}
 }
