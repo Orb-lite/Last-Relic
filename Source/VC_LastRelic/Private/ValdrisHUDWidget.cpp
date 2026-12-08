@@ -322,7 +322,7 @@ void UValdrisHUDWidget::RefreshFromInventory()
 	if (TXT_ShieldSlot)
 	{
 		const FValdrisGearItemData Shield = BoundInventory->GetEquippedShield();
-		TXT_ShieldCanvasSlot->SetText(FText::FromString(FString::Printf(
+		TXT_ShieldSlot->SetText(FText::FromString(FString::Printf(
 			TEXT("Shield: %s"),
 			Shield.IsValidItem() ? *Shield.DisplayName.ToString() : TEXT("None")
 		)));
