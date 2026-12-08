@@ -1,118 +1,230 @@
 #include "RelicCombatAI.h"
 
-#include "BehaviorTree/BehaviorTree.h"
-#include "BehaviorTree/BlackboardComponent.h"
-#include "BehaviorTree/BehaviorTreeComponent.h"
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
-#include "Animation/AnimSequence.h"
-#include "Particles/ParticleSystem.h"
-#include "UObject/ConstructorHelpers.h"
-#include "UObject/UnrealType.h"
-#include "Engine/World.h"
-#include "GameFramework/CharacterMovementComponent.h"
+#include "Animation/AnimSequenceBase.h"
+#include "BehaviorTree/BehaviorTree.h"
+#include "BehaviorTree/BlackboardComponent.h"
+#include "BehaviorTree/Blackboard/BlackboardKeyAllTypes.h"
 #include "Components/CapsuleComponent.h"
-#include "Engine/EngineTypes.h"
+#include "Components/InputComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
-#include "Navigation/PathFollowingComponent.h"
-#include "InputCoreTypes.h"
+#include "Particles/ParticleSystem.h"
+#include "Particles/ParticleSystemComponent.h"
+#include "TimerManager.h"
+#include "UObject/UnrealType.h"
 
 namespace RelicAI
 {
-	static AActor* FindTaggedTarget(UWorld* World, FName Tag, const FVector& Origin, float Radius, const AActor* IgnoredActor = nullptr)
+	static bool HasBlackboardKey(const UBlackboardComponent* BB, const FName& KeyName)
 	{
-		if (!World) return nullptr;
-		// Prefer the controlled player pawn so a nearby duplicate/preview Greystone cannot steal aggro.
-		APawn* PlayerPawn = UGameplayStatics::GetPlayerPawn(World, 0);
-		if (IsValid(PlayerPawn) && PlayerPawn != IgnoredActor && !PlayerPawn->IsActorBeingDestroyed())
-		{
-			const ARelicCombatantCharacter* PlayerCombatant = Cast<ARelicCombatantCharacter>(PlayerPawn);
-			if ((!PlayerCombatant || PlayerCombatant->IsCombatantAlive()) &&
-				FVector::DistSquared(Origin, PlayerPawn->GetActorLocation()) <= FMath::Square(Radius)) return PlayerPawn;
-		}
-		TArray<AActor*> Candidates;
-		if (!Tag.IsNone()) UGameplayStatics::GetAllActorsWithTag(World, Tag, Candidates);
-		AActor* Best = nullptr;
-		float BestDistanceSq = FMath::Square(Radius);
-		for (AActor* Candidate : Candidates)
-		{
-			if (!IsValid(Candidate) || Candidate == IgnoredActor || Candidate->IsActorBeingDestroyed()) continue;
-			const ARelicCombatantCharacter* Combatant = Cast<ARelicCombatantCharacter>(Candidate);
-			if (Combatant && !Combatant->IsCombatantAlive()) continue;
-			const float DistanceSq = FVector::DistSquared(Origin, Candidate->GetActorLocation());
-			if (DistanceSq <= BestDistanceSq)
-			{
-				BestDistanceSq = DistanceSq;
-				Best = Candidate;
-			}
-		}
-		if (Best) return Best;
-
-		// Also recognize the project's existing Greystone Blueprint by its generated class or actor name.
-		TArray<AActor*> Characters;
-		UGameplayStatics::GetAllActorsOfClass(World, ACharacter::StaticClass(), Characters);
-		for (AActor* Candidate : Characters)
-		{
-			if (!IsValid(Candidate) || Candidate == IgnoredActor || Candidate->IsActorBeingDestroyed()) continue;
-			const FString ClassName = Candidate->GetClass()->GetName();
-			const FString ActorName = Candidate->GetName();
-			if (!ClassName.Contains(TEXT("Greystone"), ESearchCase::IgnoreCase) &&
-				!ActorName.Contains(TEXT("Greystone"), ESearchCase::IgnoreCase)) continue;
-			if (const ARelicCombatantCharacter* Combatant = Cast<ARelicCombatantCharacter>(Candidate))
-				if (!Combatant->IsCombatantAlive()) continue;
-			const float DistanceSq = FVector::DistSquared(Origin, Candidate->GetActorLocation());
-			if (DistanceSq <= BestDistanceSq)
-			{
-				BestDistanceSq = DistanceSq;
-				Best = Candidate;
-			}
-		}
-		if (Best) return Best;
-
-		// The player may still use the original Greystone Blueprint without the native CombatantTag.
-		if (!IsValid(PlayerPawn) || PlayerPawn == IgnoredActor || PlayerPawn->IsActorBeingDestroyed()) return nullptr;
-		if (const ARelicCombatantCharacter* Combatant = Cast<ARelicCombatantCharacter>(PlayerPawn))
-			if (!Combatant->IsCombatantAlive()) return nullptr;
-		return FVector::DistSquared(Origin, PlayerPawn->GetActorLocation()) <= BestDistanceSq ? PlayerPawn : nullptr;
+		return BB && !KeyName.IsNone() && BB->GetKeyID(KeyName) != FBlackboard::InvalidKey;
 	}
 
- static bool HasBlackboardKey(UBlackboardComponent* Blackboard, const FName Key)
+	static AActor* FindTaggedTarget(UWorld* World, const FName& Tag, const FVector& Origin, float MaxRadius, AActor* IgnoreActor)
 	{
-		return Blackboard && !Key.IsNone() && Blackboard->GetKeyID(Key) != FBlackboard::InvalidKey;
+		if (!World)
+		{
+			return nullptr;
+		}
+
+		if (APlayerController* PC = UGameplayStatics::GetPlayerController(World, 0))
+		{
+			if (APawn* PlayerPawn = PC->GetPawn())
+			{
+				if (PlayerPawn != IgnoreActor && FVector::Dist(Origin, PlayerPawn->GetActorLocation()) <= MaxRadius)
+				{
+					return PlayerPawn;
+				}
+			}
+		}
+
+		AActor* BestActor = nullptr;
+		float BestDistSq = MaxRadius * MaxRadius;
+
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			AActor* Candidate = *It;
+			if (!IsValid(Candidate) || Candidate == IgnoreActor)
+			{
+				continue;
+			}
+
+			const bool bMatchesTag = !Tag.IsNone() && Candidate->ActorHasTag(Tag);
+			const bool bIsPlayer = FRelicRewardHelpers::IsPlayerControlledCombatActor(Candidate);
+			if (!bMatchesTag && !bIsPlayer)
+			{
+				continue;
+			}
+
+			const float DistSq = FVector::DistSquared(Origin, Candidate->GetActorLocation());
+			if (DistSq <= BestDistSq)
+			{
+				BestDistSq = DistSq;
+				BestActor = Candidate;
+			}
+		}
+
+		return BestActor;
+	}
+
+	static FVector FindGroundPoint(UWorld* World, const FVector& ReferencePos, AActor* IgnoreActor)
+	{
+		if (!World)
+		{
+			return ReferencePos;
+		}
+
+		FHitResult Hit;
+		FCollisionQueryParams Params;
+		if (IsValid(IgnoreActor))
+		{
+			Params.AddIgnoredActor(IgnoreActor);
+		}
+		if (World->LineTraceSingleByChannel(Hit, ReferencePos + FVector(0, 0, 220.0f), ReferencePos - FVector(0, 0, 900.0f), ECC_Visibility, Params))
+		{
+			return Hit.ImpactPoint;
+		}
+		return ReferencePos;
 	}
 }
 
 ARelicCombatantCharacter::ARelicCombatantCharacter()
-	: NativeMaxHealth(500.0f), NativeHealth(500.0f), DamageReduction(0.0f), CombatantTag(NAME_None),
-	  AttackCollisionRadius(65.0f), bCombatAttackActive(false), bCombatDead(false), bCombatHitReact(false), CombatAttackIndex(0)
+	: NativeMaxHealth(1000.0f),
+	  NativeHealth(1000.0f),
+	  DamageReduction(0.10f),
+	  AttackCollisionRadius(130.0f),
+	  SinkSpeed(28.0f),
+	  CorpseLifetime(3.5f),
+	  AttackAnimationEndTime(0.0f),
+	  bCombatDead(false)
 {
 	PrimaryActorTick.bCanEverTick = false;
+	SetCanBeDamaged(true);
+	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+
+	bUseControllerRotationPitch = false;
+	bUseControllerRotationYaw = false;
+	bUseControllerRotationRoll = false;
+
+	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+	{
+		Movement->bOrientRotationToMovement = false;
+		Movement->bUseControllerDesiredRotation = true;
+		Movement->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
+	}
 }
 
 void ARelicCombatantCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	NativeHealth = FMath::Clamp(NativeHealth <= 0.0f ? NativeMaxHealth : NativeHealth, 0.0f, NativeMaxHealth);
-	if (!CombatantTag.IsNone() && !Tags.Contains(CombatantTag)) Tags.Add(CombatantTag);
+	SetCanBeDamaged(true);
+	NativeHealth = FMath::Max(1.0f, NativeMaxHealth);
+	bCombatDead = false;
+	EnsurePlayerInventoryAttached();
 }
 
-float ARelicCombatantCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent,
-	AController* EventInstigator, AActor* DamageCauser)
+void ARelicCombatantCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	const float Applied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
-	if (Applied <= 0.0f || NativeHealth <= 0.0f) return 0.0f;
-	const float Mitigated = Applied * (1.0f - FMath::Clamp(DamageReduction, 0.0f, 0.9f));
+	if (UWorld* World = GetWorld())
+	{
+		for (FTimerHandle& Handle : ActiveDotTimers)
+		{
+			World->GetTimerManager().ClearTimer(Handle);
+		}
+		World->GetTimerManager().ClearTimer(DeathSinkTimer);
+	}
+	ActiveDotTimers.Empty();
+	CleanupManagedEmitters();
+	Super::EndPlay(EndPlayReason);
+}
+
+void ARelicCombatantCharacter::EnsurePlayerInventoryAttached()
+{
+	if (UWorld* World = GetWorld())
+	{
+		if (AActor* PlayerActor = FRelicRewardHelpers::FindPrimaryPlayerActor(World))
+		{
+			FRelicRewardHelpers::GetOrCreatePlayerInventory(PlayerActor);
+		}
+	}
+}
+
+void ARelicCombatantCharacter::TrackManagedEmitter(UParticleSystemComponent* Emitter)
+{
+	if (IsValid(Emitter))
+	{
+		ManagedEmitters.Add(Emitter);
+	}
+}
+
+void ARelicCombatantCharacter::CleanupManagedEmitters()
+{
+	for (const TWeakObjectPtr<UParticleSystemComponent>& WeakEmitter : ManagedEmitters)
+	{
+		if (WeakEmitter.IsValid())
+		{
+			UParticleSystemComponent* Comp = WeakEmitter.Get();
+			Comp->DeactivateSystem();
+			Comp->DestroyComponent();
+		}
+	}
+	ManagedEmitters.Empty();
+}
+
+float ARelicCombatantCharacter::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	const float BaseApplied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+	if (bCombatDead || DamageAmount <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	const float Mitigated = FMath::Max(1.0f, DamageAmount * (1.0f - FMath::Clamp(DamageReduction, 0.0f, 0.85f)));
 	NativeHealth = FMath::Max(0.0f, NativeHealth - Mitigated);
-	BeginHitReact(0.45f);
+
+	TArray<FName> HpPropNames;
+	HpPropNames.Add(FName(TEXT("Health")));
+	HpPropNames.Add(FName(TEXT("life")));
+	HpPropNames.Add(FName(TEXT("Life")));
+	FRelicRewardHelpers::WriteNumericProperty(this, HpPropNames, NativeHealth);
+
 	if (NativeHealth <= 0.0f)
 	{
-		bCombatDead = true;
-		bCombatAttackActive = false;
-		GetWorldTimerManager().ClearTimer(NativeAttackTimer);
-		GetCharacterMovement()->DisableMovement();
-		SetActorEnableCollision(false);
+		StartDeathSequence(DamageCauser ? DamageCauser : (EventInstigator ? EventInstigator->GetPawn() : nullptr));
 	}
-	return Mitigated;
+	else
+	{
+		TriggerHitReact();
+	}
+
+	return FMath::Max(BaseApplied, Mitigated);
+}
+
+bool ARelicCombatantCharacter::IsCombatantAlive() const
+{
+	return !bCombatDead && NativeHealth > 0.0f;
+}
+
+float ARelicCombatantCharacter::GetHealthPercent() const
+{
+	return NativeMaxHealth > 0.0f ? FMath::Clamp(NativeHealth / NativeMaxHealth, 0.0f, 1.0f) : 0.0f;
+}
+
+bool ARelicCombatantCharacter::IsAttackAnimationActive() const
+{
+	if (const UWorld* World = GetWorld())
+	{
+		return World->GetTimeSeconds() < AttackAnimationEndTime;
+	}
+	return false;
 }
 
 bool ARelicCombatantCharacter::PerformAttack(int32 AttackIndex, AActor* Target)
@@ -120,385 +232,693 @@ bool ARelicCombatantCharacter::PerformAttack(int32 AttackIndex, AActor* Target)
 	return false;
 }
 
-bool ARelicCombatantCharacter::DealDamage(AActor* Target, float Damage, const FVector& Origin, float Radius)
+void ARelicCombatantCharacter::StartDeathSequence(AActor* KillerActor)
 {
-	if (!IsValid(Target) || Target == this || Damage <= 0.0f || !IsCombatantAlive()) return false;
-	AController* InstigatorController = GetController();
-	if (Radius > 0.0f)
+	if (bCombatDead)
 	{
-		TArray<AActor*> IgnoreActors;
-		IgnoreActors.Add(this);
-		return UGameplayStatics::ApplyRadialDamage(this, Damage, Origin, Radius, UDamageType::StaticClass(),
-			IgnoreActors, this, InstigatorController, true);
+		return;
 	}
-	else
+	bCombatDead = true;
+
+	if (UWorld* World = GetWorld())
 	{
-		const float HalfHeight = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() * 0.55f : 70.0f;
-		const FVector Start = GetActorLocation() + FVector(0.0f, 0.0f, HalfHeight);
-		if (!AttackTraceHits(Target, Start, Target->GetActorLocation(), AttackCollisionRadius)) return false;
-		UGameplayStatics::ApplyDamage(Target, Damage, InstigatorController, this, UDamageType::StaticClass());
-		return true;
+		for (FTimerHandle& Handle : ActiveDotTimers)
+		{
+			World->GetTimerManager().ClearTimer(Handle);
+		}
 	}
-	return false;
+	ActiveDotTimers.Empty();
+	CleanupManagedEmitters();
+
+	SetAnimationBool(FName(TEXT("bIsAttacking")), false);
+	SetAnimationBool(FName(TEXT("bIsHitReact")), false);
+	SetAnimationBool(FName(TEXT("bIsDead")), true);
+
+	if (AController* Ctrl = GetController())
+	{
+		Ctrl->StopMovement();
+		if (AAIController* AICtrl = Cast<AAIController>(Ctrl))
+		{
+			AICtrl->ClearFocus(EAIFocusPriority::Gameplay);
+		}
+	}
+
+	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+	{
+		Movement->StopMovementImmediately();
+		Movement->DisableMovement();
+	}
+
+	if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+	{
+		Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+
+	if (USkeletalMeshComponent* MeshComp = GetMesh())
+	{
+		MeshComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		if (UAnimInstance* AnimInst = MeshComp->GetAnimInstance())
+		{
+			AnimInst->StopAllMontages(0.15f);
+		}
+
+		const FString ClassLower = GetClass()->GetName().ToLower();
+		if (ClassLower.Contains(TEXT("gideon")))
+		{
+			PlayMontage(TEXT("/Game/ParagonGideon/Characters/Heroes/Gideon/Animations/Death_Back_Montage.Death_Back_Montage"), 1.0f);
+		}
+		else if (ClassLower.Contains(TEXT("troll")))
+		{
+			if (!MeshComp->GetAnimInstance())
+			{
+				PlayAttackSequence(TEXT("/Game/LastRelic/AI_Troll/ExoGame_Troll_React_Death.ExoGame_Troll_React_Death"), 1.0f);
+			}
+		}
+		else
+		{
+			PlayMontage(TEXT("/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Death.Death"), 1.0f);
+		}
+	}
+
+	if (!FRelicRewardHelpers::IsPlayerControlledCombatActor(this))
+	{
+		AActor* PlayerActor = IsValid(KillerActor) && FRelicRewardHelpers::IsPlayerControlledCombatActor(KillerActor)
+			? KillerActor
+			: FRelicRewardHelpers::FindPrimaryPlayerActor(GetWorld());
+		FRelicRewardHelpers::SpawnChestForEnemyDeath(GetWorld(), GetActorLocation(), this, PlayerActor);
+	}
+
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().SetTimer(DeathSinkTimer, this, &ARelicCombatantCharacter::StepDeathSink, 0.03f, true, 1.25f);
+	}
+	SetLifeSpan(FMath::Max(2.5f, CorpseLifetime));
+}
+
+void ARelicCombatantCharacter::StepDeathSink()
+{
+	AddActorWorldOffset(FVector(0.0f, 0.0f, -SinkSpeed * 0.03f), false);
+}
+
+bool ARelicCombatantCharacter::DealDamage(AActor* Target, float RawDamage, const FVector& ImpactLocation, float RadialRadius)
+{
+	if (!IsValid(Target) || RawDamage <= 0.0f)
+	{
+		return false;
+	}
+
+	bool bHitAny = false;
+	if (RadialRadius > 0.0f)
+	{
+		if (UWorld* World = GetWorld())
+		{
+			for (TActorIterator<AActor> It(World); It; ++It)
+			{
+				AActor* Candidate = *It;
+				if (!IsValid(Candidate) || Candidate == this)
+				{
+					continue;
+				}
+				if (FRelicRewardHelpers::IsEnemyCombatActor(this) && FRelicRewardHelpers::IsEnemyCombatActor(Candidate))
+				{
+					continue;
+				}
+
+				const float Dist = FVector::Dist(ImpactLocation, Candidate->GetActorLocation());
+				if (Dist <= RadialRadius)
+				{
+					const float Falloff = FMath::Lerp(1.0f, 0.55f, FMath::Clamp(Dist / RadialRadius, 0.0f, 1.0f));
+					bool bKilled = false;
+					if (FRelicRewardHelpers::ApplyDamageToTargetActor(Candidate, RawDamage * Falloff, this, GetController(), bKilled))
+					{
+						bHitAny = true;
+					}
+				}
+			}
+		}
+		return bHitAny;
+	}
+
+	bool bKilled = false;
+	return FRelicRewardHelpers::ApplyDamageToTargetActor(Target, RawDamage, this, GetController(), bKilled);
+}
+
+void ARelicCombatantCharacter::ApplyDamageOverTime(AActor* Target, float TickDamage, int32 TotalTicks, float IntervalSeconds, UParticleSystem* TickFX)
+{
+	UWorld* World = GetWorld();
+	if (!World || !IsValid(Target) || TickDamage <= 0.0f || TotalTicks <= 0)
+	{
+		return;
+	}
+
+	for (int32 TickIdx = 1; TickIdx <= TotalTicks; ++TickIdx)
+	{
+		FTimerHandle Handle;
+		TWeakObjectPtr<AActor> WeakTarget(Target);
+		TWeakObjectPtr<ARelicCombatantCharacter> WeakSelf(this);
+
+		FTimerDelegate Delegate = FTimerDelegate::CreateLambda([WeakSelf, WeakTarget, TickDamage, TickFX]()
+		{
+			if (!WeakSelf.IsValid() || !WeakTarget.IsValid() || !WeakSelf->IsCombatantAlive())
+			{
+				return;
+			}
+
+			AActor* SafeTarget = WeakTarget.Get();
+			if (FRelicRewardHelpers::GetTargetCurrentHealth(SafeTarget) <= 0.0f)
+			{
+				return;
+			}
+
+			if (TickFX)
+			{
+				UParticleSystemComponent* SpawnedTickFX = UGameplayStatics::SpawnEmitterAtLocation(
+					WeakSelf->GetWorld(),
+					TickFX,
+					SafeTarget->GetActorLocation() + FVector(0.0f, 0.0f, 55.0f),
+					FRotator::ZeroRotator,
+					FVector(0.85f),
+					true
+				);
+				WeakSelf->TrackManagedEmitter(SpawnedTickFX);
+			}
+
+			bool bKilled = false;
+			FRelicRewardHelpers::ApplyDamageToTargetActor(SafeTarget, TickDamage, WeakSelf.Get(), WeakSelf->GetController(), bKilled);
+		});
+
+		World->GetTimerManager().SetTimer(Handle, Delegate, IntervalSeconds * static_cast<float>(TickIdx), false);
+		ActiveDotTimers.Add(Handle);
+	}
+}
+
+float ARelicCombatantCharacter::PlayMontage(const TCHAR* AssetPath, float PlayRate)
+{
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	if (!MeshComp)
+	{
+		return 0.0f;
+	}
+
+	UAnimMontage* Montage = LoadObject<UAnimMontage>(nullptr, AssetPath);
+	UAnimInstance* AnimInst = MeshComp->GetAnimInstance();
+	if (Montage && AnimInst)
+	{
+		const float Length = AnimInst->Montage_Play(Montage, PlayRate);
+		return Length > 0.0f ? (Length / FMath::Max(0.1f, PlayRate)) : 0.0f;
+	}
+
+	return 0.0f;
+}
+
+float ARelicCombatantCharacter::PlayAttackSequence(const TCHAR* AssetPath, float PlayRate)
+{
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	if (!MeshComp)
+	{
+		return 0.0f;
+	}
+
+	if (UAnimMontage* Montage = LoadObject<UAnimMontage>(nullptr, AssetPath))
+	{
+		if (UAnimInstance* AnimInst = MeshComp->GetAnimInstance())
+		{
+			const float Len = AnimInst->Montage_Play(Montage, PlayRate);
+			if (Len > 0.0f)
+			{
+				return Len / FMath::Max(0.1f, PlayRate);
+			}
+		}
+	}
+
+	if (UAnimSequenceBase* Seq = LoadObject<UAnimSequenceBase>(nullptr, AssetPath))
+	{
+		if (UAnimInstance* AnimInst = MeshComp->GetAnimInstance())
+		{
+			if (UAnimMontage* DynMontage = AnimInst->PlaySlotAnimationAsDynamicMontage(
+				Seq,
+				FName(TEXT("DefaultSlot")),
+				0.15f,
+				0.15f,
+				PlayRate,
+				1
+			))
+			{
+				return DynMontage->GetPlayLength() / FMath::Max(0.1f, PlayRate);
+			}
+		}
+	}
+
+	return 0.0f;
+}
+
+void ARelicCombatantCharacter::SetAnimationBool(const FName& VarName, bool bValue)
+{
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	if (!MeshComp || VarName.IsNone())
+	{
+		return;
+	}
+
+	if (UAnimInstance* AnimInst = MeshComp->GetAnimInstance())
+	{
+		if (FBoolProperty* Prop = FindFProperty<FBoolProperty>(AnimInst->GetClass(), VarName))
+		{
+			Prop->SetPropertyValue_InContainer(AnimInst, bValue);
+		}
+	}
+}
+
+void ARelicCombatantCharacter::SetAnimationInt(const FName& VarName, int32 Value)
+{
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	if (!MeshComp || VarName.IsNone())
+	{
+		return;
+	}
+
+	if (UAnimInstance* AnimInst = MeshComp->GetAnimInstance())
+	{
+		if (FNumericProperty* Prop = FindFProperty<FNumericProperty>(AnimInst->GetClass(), VarName))
+		{
+			void* Ptr = Prop->ContainerPtrToValuePtr<void>(AnimInst);
+			if (Prop->IsInteger())
+			{
+				Prop->SetIntPropertyValue(Ptr, static_cast<int64>(Value));
+			}
+			else if (Prop->IsFloatingPoint())
+			{
+				Prop->SetFloatingPointPropertyValue(Ptr, static_cast<double>(Value));
+			}
+		}
+	}
+}
+
+void ARelicCombatantCharacter::TriggerHitReact()
+{
+	if (bCombatDead)
+	{
+		return;
+	}
+
+	SetAnimationBool(FName(TEXT("bIsHitReact")), true);
+	if (UWorld* World = GetWorld())
+	{
+		FTimerHandle HitTimer;
+		World->GetTimerManager().SetTimer(HitTimer, this, &ARelicCombatantCharacter::FinishCombatantHitReact, 0.35f, false);
+	}
+}
+
+void ARelicCombatantCharacter::FinishCombatantHitReact()
+{
+	SetAnimationBool(FName(TEXT("bIsHitReact")), false);
 }
 
 bool ARelicCombatantCharacter::AttackTraceHits(AActor* Target, const FVector& Start, const FVector& End, float Radius) const
 {
-	if (!GetWorld() || !IsValid(Target)) return false;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(RelicAttackTrace), false, this);
-	Params.AddIgnoredActor(this);
-	TArray<FHitResult> Hits;
-	const FCollisionShape Shape = FCollisionShape::MakeSphere(FMath::Max(1.0f, Radius));
-	GetWorld()->SweepMultiByChannel(Hits, Start, End, FQuat::Identity, ECC_Pawn, Shape, Params);
-	for (const FHitResult& Hit : Hits)
-		if (Hit.GetActor() == Target) return true;
-	// Some legacy character Blueprints ignore ECC_Pawn queries; retain collision blocking while
-	// allowing the selected target to be hit when it does not respond to the pawn trace channel.
-	Params.AddIgnoredActor(Target);
-	FHitResult BlockingHit;
-	return !GetWorld()->LineTraceSingleByChannel(BlockingHit, Start, End, ECC_Visibility, Params);
-}
-
-void ARelicCombatantCharacter::PlayAttackMontage(UAnimMontage* Montage, float Rate)
-{
-	if (Montage && GetMesh() && GetMesh()->GetAnimInstance())
-		GetMesh()->GetAnimInstance()->Montage_Play(Montage, FMath::Max(0.1f, Rate));
-}
-
-void ARelicCombatantCharacter::PlayAttackSequence(UAnimSequence* Sequence, float Rate)
-{
-	if (!Sequence || !GetMesh() || !GetMesh()->GetAnimInstance()) return;
-	GetMesh()->GetAnimInstance()->PlaySlotAnimationAsDynamicMontage(Sequence, TEXT("DefaultSlot"),
-		0.12f, 0.18f, FMath::Max(0.1f, Rate), 1);
-}
-
-void ARelicCombatantCharacter::SpawnAttackEffect(int32 AttackIndex, const FVector& Location, const FRotator& Rotation)
-{
-	if (AttackEffects.IsValidIndex(AttackIndex) && AttackEffects[AttackIndex])
-		UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), AttackEffects[AttackIndex], Location, Rotation, true);
-}
-
-bool ARelicCombatantCharacter::SetAnimationBool(FName VariableName, bool Value)
-{
-	UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr;
-	if (!Anim) return false;
-	if (FBoolProperty* Property = FindFProperty<FBoolProperty>(Anim->GetClass(), VariableName))
+	if (!IsValid(Target))
 	{
-		Property->SetPropertyValue_InContainer(Anim, Value);
-		return true;
+		return false;
 	}
-	return false;
-}
-
-void ARelicCombatantCharacter::SetAnimationInt(FName VariableName, int32 Value)
-{
-	UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr;
-	if (!Anim) return;
-	if (FIntProperty* Property = FindFProperty<FIntProperty>(Anim->GetClass(), VariableName))
-		Property->SetPropertyValue_InContainer(Anim, Value);
-}
-
-void ARelicCombatantCharacter::BeginAttackAnimation(int32 AttackIndex, float Duration)
-{
-	bCombatAttackActive = true;
-	CombatAttackIndex = AttackIndex;
-	GetWorldTimerManager().ClearTimer(NativeAttackTimer);
-	GetWorldTimerManager().SetTimer(NativeAttackTimer, this, &ARelicCombatantCharacter::FinishAttackAnimation,
-		FMath::Max(0.15f, Duration), false);
-}
-
-void ARelicCombatantCharacter::BeginHitReact(float Duration)
-{
-	bCombatHitReact = true;
-	GetWorldTimerManager().ClearTimer(NativeHitReactTimer);
-	GetWorldTimerManager().SetTimer(NativeHitReactTimer, this, &ARelicCombatantCharacter::FinishHitReact,
-		FMath::Max(0.1f, Duration), false);
-}
-
-void ARelicCombatantCharacter::FinishAttackAnimation()
-{
-	bCombatAttackActive = false;
-}
-
-void ARelicCombatantCharacter::FinishHitReact()
-{
-	bCombatHitReact = false;
-}
-
-void URelicCombatAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
-{
-	Super::NativeUpdateAnimation(DeltaSeconds);
-	APawn* Pawn = TryGetPawnOwner();
-	if (!Pawn) return;
-	const FVector Velocity = Pawn->GetVelocity();
-	const float Speed = FVector(Velocity.X, Velocity.Y, 0.0f).Size();
-	const float Direction = CalculateDirection(Velocity, Pawn->GetActorRotation());
-	const ACharacter* Character = Cast<ACharacter>(Pawn);
-	const bool bInAir = Character && Character->GetCharacterMovement() && Character->GetCharacterMovement()->IsFalling();
-	const ARelicCombatantCharacter* Fighter = Cast<ARelicCombatantCharacter>(Pawn);
-	auto SetFloat = [this](FName Name, float Value)
-	{
-		if (FFloatProperty* Property = FindFProperty<FFloatProperty>(GetClass(), Name)) Property->SetPropertyValue_InContainer(this, Value);
-	};
-	auto SetBool = [this](FName Name, bool Value)
-	{
-		if (FBoolProperty* Property = FindFProperty<FBoolProperty>(GetClass(), Name)) Property->SetPropertyValue_InContainer(this, Value);
-	};
-	auto SetInt = [this](FName Name, int32 Value)
-	{
-		if (FIntProperty* Property = FindFProperty<FIntProperty>(GetClass(), Name)) Property->SetPropertyValue_InContainer(this, Value);
-	};
-	SetFloat(TEXT("Speed"), Speed);
-	SetFloat(TEXT("Direction"), Direction);
-	SetFloat(TEXT("Air"), bInAir ? 1.0f : 0.0f);
-	SetBool(TEXT("bIsInAir"), bInAir); SetBool(TEXT("IsInAir"), bInAir); SetBool(TEXT("isInAir"), bInAir);
-	SetBool(TEXT("bIsAttacking"), Fighter && Fighter->IsAttackAnimationActive());
-	SetBool(TEXT("IsAttacking"), Fighter && Fighter->IsAttackAnimationActive());
-	SetBool(TEXT("isAttacking"), Fighter && Fighter->IsAttackAnimationActive());
-	SetBool(TEXT("bIsHitReact"), Fighter && Fighter->IsHitReactActive());
-	SetBool(TEXT("bIsDead"), Fighter && Fighter->IsDeadForAnimation());
-	SetBool(TEXT("blnIsDead"), Fighter && Fighter->IsDeadForAnimation());
-	SetBool(TEXT("IsDead"), Fighter && Fighter->IsDeadForAnimation());
-	SetBool(TEXT("isDead"), Fighter && Fighter->IsDeadForAnimation());
-	SetInt(TEXT("AttackCount"), Fighter ? Fighter->GetCombatAttackIndex() : 0);
-	SetInt(TEXT("CurrentAttack"), Fighter ? Fighter->GetCombatAttackIndex() : 0);
-	SetInt(TEXT("ComboAttackSave"), Fighter ? Fighter->GetCombatAttackIndex() : 0);
-}
-
-void ARelicCombatantCharacter::ApplyDamageOverTime(AActor* Target, float DamagePerTick, int32 Ticks, float Interval)
-{
-	if (!IsValid(Target) || DamagePerTick <= 0.0f || Ticks <= 0 || Interval <= 0.0f) return;
-	const TWeakObjectPtr<AActor> Key(Target);
-	if (FTimerHandle* Existing = DamageTimers.Find(Key)) GetWorldTimerManager().ClearTimer(*Existing);
-	DotTicksRemaining.Add(Key, Ticks);
-	DotDamagePerTick.Add(Key, DamagePerTick);
-	FTimerHandle& Handle = DamageTimers.FindOrAdd(Key);
-	GetWorldTimerManager().SetTimer(Handle,
-		FTimerDelegate::CreateUObject(this, &ARelicCombatantCharacter::TickDamageOverTime, Key),
-		Interval, true, Interval);
-}
-
-void ARelicCombatantCharacter::TickDamageOverTime(TWeakObjectPtr<AActor> Target)
-{
-	int32* Remaining = DotTicksRemaining.Find(Target);
-	if (!Remaining || !Target.IsValid() || *Remaining <= 0)
-	{
-		if (FTimerHandle* Handle = DamageTimers.Find(Target)) GetWorldTimerManager().ClearTimer(*Handle);
-		DamageTimers.Remove(Target);
-		DotTicksRemaining.Remove(Target);
-		DotDamagePerTick.Remove(Target);
-		return;
-	}
-	const float* TickDamage = DotDamagePerTick.Find(Target);
-	if (TickDamage) UGameplayStatics::ApplyDamage(Target.Get(), *TickDamage, GetController(), this, UDamageType::StaticClass());
-	--(*Remaining);
-}
-
-void ARelicCombatantCharacter::ApplySlow(AActor* Target, float SpeedMultiplier, float Duration)
-{
-	ACharacter* Character = Cast<ACharacter>(Target);
-	if (!Character || !Character->GetCharacterMovement() || Duration <= 0.0f) return;
-	const TWeakObjectPtr<ACharacter> Key(Character);
-	if (!OriginalSpeeds.Contains(Key)) OriginalSpeeds.Add(Key, Character->GetCharacterMovement()->MaxWalkSpeed);
-	Character->GetCharacterMovement()->MaxWalkSpeed = OriginalSpeeds[Key] * FMath::Clamp(SpeedMultiplier, 0.1f, 1.0f);
-	FTimerHandle& Handle = SlowTimers.FindOrAdd(Key);
-	GetWorldTimerManager().ClearTimer(Handle);
-	GetWorldTimerManager().SetTimer(Handle,
-		FTimerDelegate::CreateUObject(this, &ARelicCombatantCharacter::RestoreMovementSpeed, Key), Duration, false);
-}
-
-void ARelicCombatantCharacter::RestoreMovementSpeed(TWeakObjectPtr<ACharacter> Target)
-{
-	if (Target.IsValid() && Target->GetCharacterMovement())
-	{
-		if (const float* Original = OriginalSpeeds.Find(Target)) Target->GetCharacterMovement()->MaxWalkSpeed = *Original;
-	}
-	OriginalSpeeds.Remove(Target);
-	SlowTimers.Remove(Target);
+	return FVector::Dist(Start, Target->GetActorLocation()) <= FVector::Dist(Start, End) + Radius + 90.0f;
 }
 
 AGideonCombatantCharacter::AGideonCombatantCharacter()
-	: GravityDamage(24.0f), GravityDotDamage(9.0f), GravityDotTicks(3), GravitySlowMultiplier(0.4f),
-	  GravitySlowDuration(2.0f), MeteorDirectDamage(32.0f), MeteorRadius(340.0f), MeteorRadialDamage(58.0f), MeteorBurnDamage(12.0f)
+	: GravityDamage(22.0f),
+	  GravityDotDamage(12.0f),
+	  GravityDotTicks(3),
+	  GravitySlowMultiplier(0.78f),
+	  GravitySlowDuration(1.5f),
+	  MeteorDirectDamage(45.0f),
+	  MeteorRadius(320.0f),
+	  MeteorRadialDamage(28.0f),
+	  MeteorBurnDamage(12.0f),
+	  MeteorCooldown(14.0f),
+	  MeteorImpactDelay(0.85f),
+	  PendingMeteorLocation(FVector::ZeroVector),
+	  NextAllowedMeteorTime(0.0f)
 {
-	NativeMaxHealth = 999.0f; NativeHealth = 999.0f; CombatantTag = TEXT("Gideon");
-	AIControllerClass = AGideonCombatAIController::StaticClass();
-	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
-	bUseControllerRotationYaw = false;
-	GetCharacterMovement()->bOrientRotationToMovement = false;
-	GetCharacterMovement()->bUseControllerDesiredRotation = true;
-	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
-	AttackMontages.SetNum(2);
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> GravityMontage(TEXT("AnimMontage'/Game/ParagonGideon/Characters/Heroes/Gideon/Animations/Burden_Fast_Montage.Burden_Fast_Montage'"));
-	if (GravityMontage.Succeeded()) AttackMontages[0] = GravityMontage.Object;
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> MeteorMontage(TEXT("AnimMontage'/Game/ParagonGideon/Characters/Heroes/Gideon/Animations/RMB_Cast_Montage.RMB_Cast_Montage'"));
-	if (MeteorMontage.Succeeded()) AttackMontages[1] = MeteorMontage.Object;
-	static ConstructorHelpers::FClassFinder<UAnimInstance> GideonCombatAnimBP(TEXT("/Game/Blueprints/ABP_GideonCombat_CPP"));
-	if (GideonCombatAnimBP.Succeeded() && GetMesh())
+	NativeMaxHealth = 1450.0f;
+	NativeHealth = 1450.0f;
+	DamageReduction = 0.15f;
+}
+
+void AGideonCombatantCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (GetMesh() && !GetMesh()->GetAnimClass())
 	{
-		GetMesh()->SetAnimationMode(EAnimationMode::AnimationBlueprint);
-		GetMesh()->SetAnimInstanceClass(GideonCombatAnimBP.Class);
+		if (UClass* GideonABP = LoadClass<UAnimInstance>(nullptr, TEXT("/Game/Blueprints/ABP_GideonCombat_CPP.ABP_GideonCombat_CPP_C")))
+		{
+			GetMesh()->SetAnimInstanceClass(GideonABP);
+		}
 	}
-	AttackEffects.SetNum(2);
-	static ConstructorHelpers::FObjectFinder<UParticleSystem> GravityEffect(TEXT("ParticleSystem'/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/P_Burden_Cast.P_Burden_Cast'"));
-	if (GravityEffect.Succeeded()) AttackEffects[0] = GravityEffect.Object;
-	static ConstructorHelpers::FObjectFinder<UParticleSystem> MeteorEffect(TEXT("ParticleSystem'/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/P_Meteor_Cast.P_Meteor_Cast'"));
-	if (MeteorEffect.Succeeded()) AttackEffects[1] = MeteorEffect.Object;
+
+	if (UWorld* World = GetWorld())
+	{
+		NextAllowedMeteorTime = World->GetTimeSeconds() + 5.0f;
+	}
+}
+
+void AGideonCombatantCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(MeteorImpactTimer);
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
+bool AGideonCombatantCharacter::CanCastMeteor() const
+{
+	if (!IsCombatantAlive())
+	{
+		return false;
+	}
+	if (const UWorld* World = GetWorld())
+	{
+		return World->GetTimeSeconds() >= NextAllowedMeteorTime;
+	}
+	return true;
+}
+
+float AGideonCombatantCharacter::GetMeteorCooldownRemaining() const
+{
+	if (const UWorld* World = GetWorld())
+	{
+		return FMath::Max(0.0f, NextAllowedMeteorTime - World->GetTimeSeconds());
+	}
+	return 0.0f;
 }
 
 bool AGideonCombatantCharacter::PerformAttack(int32 AttackIndex, AActor* Target)
 {
-	if (!IsCombatantAlive() || !IsValid(Target)) return false;
-	if (AttackIndex < 0) AttackIndex = FMath::RandRange(0, 1);
-	const float MontageLength = AttackMontages.IsValidIndex(AttackIndex) && AttackMontages[AttackIndex]
-		? AttackMontages[AttackIndex]->GetPlayLength() : 1.0f;
-	if (AttackMontages.IsValidIndex(AttackIndex)) PlayAttackMontage(AttackMontages[AttackIndex]);
-	BeginAttackAnimation(AttackIndex, MontageLength);
-	const FVector ImpactLocation = Target->GetActorLocation() + FVector(0.0f, 0.0f, 70.0f);
-	const FRotator TargetDirection = (Target->GetActorLocation() - GetActorLocation()).Rotation();
-	SpawnAttackEffect(AttackIndex, ImpactLocation, TargetDirection);
-	if (AttackIndex == 0)
+	if (!IsCombatantAlive() || !IsValid(Target))
 	{
-		if (DealDamage(Target, GravityDamage, Target->GetActorLocation()))
+		return false;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+
+	int32 ResolvedAttack = AttackIndex;
+	if (ResolvedAttack == 1 && !CanCastMeteor())
+	{
+		ResolvedAttack = 0;
+	}
+
+	const FRotator Facing = (Target->GetActorLocation() - GetActorLocation()).Rotation();
+	SetActorRotation(FRotator(0.0f, Facing.Yaw, 0.0f));
+	if (AController* Ctrl = GetController())
+	{
+		Ctrl->SetControlRotation(FRotator(0.0f, Facing.Yaw, 0.0f));
+	}
+
+	if (ResolvedAttack == 0)
+	{
+		const float Len = PlayMontage(TEXT("/Game/ParagonGideon/Characters/Heroes/Gideon/Animations/Burden_Fast_Montage.Burden_Fast_Montage"), 1.05f);
+		AttackAnimationEndTime = World->GetTimeSeconds() + FMath::Max(0.65f, Len * 0.7f);
+
+		if (UParticleSystem* HitFX = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/P_Gideon_Burden_HitCharacter.P_Gideon_Burden_HitCharacter")))
 		{
-			ApplyDamageOverTime(Target, GravityDotDamage, GravityDotTicks, 1.0f);
-			ApplySlow(Target, GravitySlowMultiplier, GravitySlowDuration);
+			TrackManagedEmitter(UGameplayStatics::SpawnEmitterAtLocation(World, HitFX, Target->GetActorLocation() + FVector(0, 0, 50.0f), FRotator::ZeroRotator, FVector(1.0f), true));
+		}
+
+		const float ScaledDirect = FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.09f, 5.0f, 110.0f);
+		const float ScaledTick = FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.025f, 2.0f, 35.0f);
+
+		DealDamage(Target, ScaledDirect, Target->GetActorLocation());
+
+		UParticleSystem* DotFX = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/P_Gideon_Burden_DoT.P_Gideon_Burden_DoT"));
+		ApplyDamageOverTime(Target, ScaledTick, FMath::Max(1, GravityDotTicks), 0.85f, DotFX);
+
+		if (ACharacter* TargetChar = Cast<ACharacter>(Target))
+		{
+			if (UCharacterMovementComponent* TargetMove = TargetChar->GetCharacterMovement())
+			{
+				const float OriginalSpeed = TargetMove->MaxWalkSpeed;
+				TargetMove->MaxWalkSpeed = FMath::Max(220.0f, OriginalSpeed * GravitySlowMultiplier);
+
+				TWeakObjectPtr<UCharacterMovementComponent> WeakMove(TargetMove);
+				FTimerHandle SlowTimer;
+				World->GetTimerManager().SetTimer(
+					SlowTimer,
+					FTimerDelegate::CreateLambda([WeakMove, OriginalSpeed]()
+					{
+						if (WeakMove.IsValid())
+						{
+							WeakMove->MaxWalkSpeed = OriginalSpeed;
+						}
+					}),
+					GravitySlowDuration,
+					false
+				);
+			}
 		}
 		return true;
 	}
-	if (AttackIndex == 1)
+
+	if (ResolvedAttack == 1)
 	{
-		const FVector Impact = Target->GetActorLocation();
-		const bool bDirectHit = DealDamage(Target, MeteorDirectDamage, Impact);
-		const bool bAreaHit = DealDamage(Target, MeteorRadialDamage, Impact, MeteorRadius);
-		if (bDirectHit || bAreaHit) ApplyDamageOverTime(Target, MeteorBurnDamage / 3.0f, 3, 1.0f);
+		NextAllowedMeteorTime = World->GetTimeSeconds() + FMath::Max(8.0f, MeteorCooldown);
+
+		const float Len = PlayMontage(TEXT("/Game/ParagonGideon/Characters/Heroes/Gideon/Animations/RMB_Cast_Montage.RMB_Cast_Montage"), 1.0f);
+		AttackAnimationEndTime = World->GetTimeSeconds() + FMath::Max(0.95f, Len * 0.7f);
+
+		if (UParticleSystem* CastFX = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/P_Meteor_Cast.P_Meteor_Cast")))
+		{
+			TrackManagedEmitter(UGameplayStatics::SpawnEmitterAtLocation(World, CastFX, GetActorLocation() + FVector(0, 0, 90.0f), Facing, FVector(1.0f), true));
+		}
+
+		PendingMeteorTarget = Target;
+		PendingMeteorLocation = RelicAI::FindGroundPoint(World, Target->GetActorLocation(), this);
+
+		if (UParticleSystem* PortalFX = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/P_Gideon_Meteor_Portal.P_Gideon_Meteor_Portal")))
+		{
+			TrackManagedEmitter(UGameplayStatics::SpawnEmitterAtLocation(World, PortalFX, PendingMeteorLocation + FVector(0, 0, 440.0f), FRotator::ZeroRotator, FVector(1.0f), true));
+		}
+
+		if (UClass* MeteorBPClass = LoadClass<AActor>(nullptr, TEXT("/Game/BP_GideonMeteor.BP_GideonMeteor_C")))
+		{
+			FActorSpawnParameters SpawnParams;
+			SpawnParams.Owner = this;
+			SpawnParams.Instigator = this;
+			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+			const FVector MeteorStart = PendingMeteorLocation + FVector(0.0f, 0.0f, 440.0f);
+			const FRotator DropRot = (PendingMeteorLocation - MeteorStart).Rotation();
+			if (AActor* SpawnedMeteor = World->SpawnActor<AActor>(MeteorBPClass, MeteorStart, DropRot, SpawnParams))
+			{
+				TArray<FName> MeteorBpDmgNames;
+				MeteorBpDmgNames.Add(FName(TEXT("BaseDamage")));
+				MeteorBpDmgNames.Add(FName(TEXT("AreaDamage")));
+				MeteorBpDmgNames.Add(FName(TEXT("DirectDamage")));
+				MeteorBpDmgNames.Add(FName(TEXT("BurnDamage")));
+				FRelicRewardHelpers::WriteNumericProperty(SpawnedMeteor, MeteorBpDmgNames, 0.0f);
+				SpawnedMeteor->SetLifeSpan(3.0f);
+			}
+		}
+
+		World->GetTimerManager().ClearTimer(MeteorImpactTimer);
+		World->GetTimerManager().SetTimer(
+			MeteorImpactTimer,
+			this,
+			&AGideonCombatantCharacter::ExecuteMeteorImpact,
+			FMath::Max(0.45f, MeteorImpactDelay),
+			false
+		);
 		return true;
 	}
+
 	return false;
 }
 
-AGreystoneCombatantCharacter::AGreystoneCombatantCharacter()
-	: NativeSwordDamage(36.2f), NativeStamina(100.0f), NativeAttackStaminaCost(15.0f), NativeSwordReach(220.0f), ComboIndex(0), LastAttackTime(-100.0f)
+void AGideonCombatantCharacter::ExecuteMeteorImpact()
 {
-	NativeMaxHealth = 455.0f; NativeHealth = 455.0f; DamageReduction = 0.484f; CombatantTag = TEXT("Greystone");
-	AttackMontages.SetNum(3);
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> SwordA(TEXT("AnimMontage'/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Attack_PrimaryA_Montage.Attack_PrimaryA_Montage'"));
-	if (SwordA.Succeeded()) AttackMontages[0] = SwordA.Object;
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> SwordB(TEXT("AnimMontage'/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Attack_PrimaryB_Montage.Attack_PrimaryB_Montage'"));
-	if (SwordB.Succeeded()) AttackMontages[1] = SwordB.Object;
-	static ConstructorHelpers::FObjectFinder<UAnimMontage> SwordC(TEXT("AnimMontage'/Game/ParagonGreystone/Characters/Heroes/Greystone/Animations/Attack_PrimaryC_Montage.Attack_PrimaryC_Montage'"));
-	if (SwordC.Succeeded()) AttackMontages[2] = SwordC.Object;
-	AttackEffects.SetNum(1);
-	static ConstructorHelpers::FObjectFinder<UParticleSystem> SwordImpact(TEXT("ParticleSystem'/Game/ParagonGreystone/FX/Particles/Greystone/Abilities/Primary/FX/P_Greystone_Primary_Impact.P_Greystone_Primary_Impact'"));
-	if (SwordImpact.Succeeded()) AttackEffects[0] = SwordImpact.Object;
+	UWorld* World = GetWorld();
+	if (!World || !IsCombatantAlive())
+	{
+		return;
+	}
+
+	if (UParticleSystem* ImpactFX = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Meteor/FX/P_Gideon_MeteorBigImpact.P_Gideon_MeteorBigImpact")))
+	{
+		TrackManagedEmitter(UGameplayStatics::SpawnEmitterAtLocation(World, ImpactFX, PendingMeteorLocation, FRotator::ZeroRotator, FVector(1.0f), true));
+	}
+
+	AActor* Target = PendingMeteorTarget.Get();
+	if (!IsValid(Target))
+	{
+		Target = FRelicRewardHelpers::FindPrimaryPlayerActor(World);
+	}
+
+	if (IsValid(Target))
+	{
+		const float DistFromImpact = FVector::Dist2D(PendingMeteorLocation, Target->GetActorLocation());
+		if (DistFromImpact <= MeteorRadius)
+		{
+			const float ScaledImpact = FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.22f, 12.0f, 240.0f);
+			const float ScaledBurnTick = FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.035f, 3.0f, 45.0f);
+
+			DealDamage(Target, ScaledImpact, PendingMeteorLocation, MeteorRadius);
+
+			if (DistFromImpact <= MeteorRadius * 0.78f)
+			{
+				UParticleSystem* BurnFX = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/ParagonGideon/FX/Particles/Gideon/Abilities/Burden/FX/P_Gideon_Burden_DoT.P_Gideon_Burden_DoT"));
+				ApplyDamageOverTime(Target, ScaledBurnTick, 2, 1.0f, BurnFX);
+			}
+		}
+	}
 }
 
-bool AGreystoneCombatantCharacter::PerformAttack(int32 AttackIndex, AActor* Target)
+AGreystoneCombatantCharacter::AGreystoneCombatantCharacter()
+	: NativeSwordDamage(95.0f),
+	  NativeStamina(100.0f),
+	  NativeAttackStaminaCost(10.0f),
+	  NativeSwordReach(260.0f),
+	  ComboIndex(0),
+	  LastAttackTime(-10.0f)
 {
-	if (!IsCombatantAlive() || !IsValid(Target) || NativeStamina < NativeAttackStaminaCost) return false;
-	const float Now = GetWorld()->GetTimeSeconds();
-	if (Now - LastAttackTime > 1.25f) ComboIndex = 0;
-	const float Distance = FVector::Dist(GetActorLocation(), Target->GetActorLocation());
-	const FVector ToTarget = (Target->GetActorLocation() - GetActorLocation()).GetSafeNormal();
-	if (Distance > NativeSwordReach || FVector::DotProduct(GetActorForwardVector(), ToTarget) < -0.15f) return false;
-	NativeStamina = FMath::Max(0.0f, NativeStamina - NativeAttackStaminaCost);
-	const int32 Current = AttackIndex >= 0 ? AttackIndex % 3 : ComboIndex;
-	if (AttackMontages.IsValidIndex(Current)) PlayAttackMontage(AttackMontages[Current]);
-	const float MontageLength = AttackMontages.IsValidIndex(Current) && AttackMontages[Current]
-		? AttackMontages[Current]->GetPlayLength() : 0.8f;
-	BeginAttackAnimation(Current, MontageLength);
-	SpawnAttackEffect(0, Target->GetActorLocation(), Target->GetActorRotation());
-	DealDamage(Target, NativeSwordDamage * (Current == 2 ? 1.25f : 1.0f), Target->GetActorLocation());
-	ComboIndex = (Current + 1) % 3;
-	LastAttackTime = Now;
-	return true;
+	NativeMaxHealth = 150.0f;
+	NativeHealth = 150.0f;
+	DamageReduction = 0.08f;
+	AutoPossessAI = EAutoPossessAI::Disabled;
 }
 
 void AGreystoneCombatantCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 	if (PlayerInputComponent)
-		PlayerInputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AGreystoneCombatantCharacter::InputAttack);
+	{
+		PlayerInputComponent->BindAction(TEXT("Attack"), IE_Pressed, this, &AGreystoneCombatantCharacter::InputAttack);
+	}
 }
 
 void AGreystoneCombatantCharacter::InputAttack()
 {
-	if (!GetWorld() || !IsCombatantAlive()) return;
-	AActor* BestTarget = nullptr;
-	float BestDistance = NativeSwordReach;
-	const FName EnemyTags[] = { TEXT("Gideon"), TEXT("Troll") };
-	for (const FName Tag : EnemyTags)
+	if (URelicPlayerRewardInventoryComponent* Inv = FRelicRewardHelpers::GetOrCreatePlayerInventory(this))
 	{
-		TArray<AActor*> Candidates;
-		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Tag, Candidates);
-		for (AActor* Candidate : Candidates)
-		{
-			if (!IsValid(Candidate) || Candidate == this) continue;
-			const float Distance = FVector::Dist(GetActorLocation(), Candidate->GetActorLocation());
-			if (Distance < BestDistance) { BestDistance = Distance; BestTarget = Candidate; }
-		}
+		Inv->PerformPlayerSwordAttack();
 	}
-	if (BestTarget) PerformAttack(INDEX_NONE, BestTarget);
+}
+
+bool AGreystoneCombatantCharacter::PerformAttack(int32 AttackIndex, AActor* Target)
+{
+	if (!IsCombatantAlive())
+	{
+		return false;
+	}
+
+	if (URelicPlayerRewardInventoryComponent* Inv = FRelicRewardHelpers::GetOrCreatePlayerInventory(this))
+	{
+		return Inv->PerformPlayerSwordAttack();
+	}
+
+	if (IsValid(Target) && FVector::Dist(GetActorLocation(), Target->GetActorLocation()) <= NativeSwordReach)
+	{
+		return DealDamage(Target, FRelicRewardHelpers::ComputePlayerSwordDamage(this), Target->GetActorLocation());
+	}
+	return false;
 }
 
 ATrollCombatantCharacter::ATrollCombatantCharacter()
-	: NativeHandSwipeDamage(26.0f), NativeOverheadDamage(42.0f), NativeChargeDamage(34.0f), NativePoisonDamage(18.0f),
-	  MeleeReach(240.0f), OverheadRadius(260.0f), ChargeImpulse(650.0f),
-	  AttackAnimationBool(TEXT("bIsAttacking")), AttackIndexAnimationVariable(TEXT("AttackCount"))
+	: NativeHandSwipeDamage(22.0f),
+	  NativeOverheadDamage(32.0f),
+	  NativeChargeDamage(26.0f),
+	  NativePoisonDamage(18.0f),
+	  MeleeReach(250.0f),
+	  OverheadRadius(220.0f),
+	  ChargeImpulse(620.0f),
+	  AttackAnimationBool(TEXT("bIsAttacking")),
+	  AttackIndexAnimationVariable(TEXT("AttackCount"))
 {
-	NativeMaxHealth = 873.0f; NativeHealth = 873.0f; DamageReduction = 0.47f; CombatantTag = TEXT("Troll");
-	AIControllerClass = ATrollCombatAIController::StaticClass();
-	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
-	bUseControllerRotationYaw = false;
-	GetCharacterMovement()->bOrientRotationToMovement = false;
-	GetCharacterMovement()->bUseControllerDesiredRotation = true;
-	GetCharacterMovement()->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
-	AttackSequences.SetNum(4);
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> Swipe(TEXT("AnimSequence'/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_HandSwipe.ExoGame_Troll_Attack_HandSwipe'"));
-	if (Swipe.Succeeded()) AttackSequences[0] = Swipe.Object;
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> Overhead(TEXT("AnimSequence'/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_Overhead.ExoGame_Troll_Attack_Overhead'"));
-	if (Overhead.Succeeded()) AttackSequences[1] = Overhead.Object;
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> Charge(TEXT("AnimSequence'/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_Charge.ExoGame_Troll_Attack_Charge'"));
-	if (Charge.Succeeded()) AttackSequences[2] = Charge.Object;
-	static ConstructorHelpers::FObjectFinder<UAnimSequence> Poison(TEXT("AnimSequence'/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_Vomit.ExoGame_Troll_Attack_Vomit'"));
-	if (Poison.Succeeded()) AttackSequences[3] = Poison.Object;
+	NativeMaxHealth = 950.0f;
+	NativeHealth = 950.0f;
+	DamageReduction = 0.12f;
+}
+
+void ATrollCombatantCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (GetMesh())
+	{
+		UClass* CurrentAnimClass = GetMesh()->GetAnimClass();
+		if (!CurrentAnimClass || CurrentAnimClass->GetName().Contains(TEXT("ABP_TrollCombat_CPP")))
+		{
+			if (UClass* TrollABP = LoadClass<UAnimInstance>(nullptr, TEXT("/Game/LastRelic/AI_Troll/Troll_ABP.Troll_ABP_C")))
+			{
+				GetMesh()->SetAnimInstanceClass(TrollABP);
+			}
+		}
+	}
 }
 
 bool ATrollCombatantCharacter::PerformAttack(int32 AttackIndex, AActor* Target)
 {
-	if (!IsCombatantAlive() || !IsValid(Target)) return false;
-	const float Distance = FVector::Dist(GetActorLocation(), Target->GetActorLocation());
-	const int32 Index = AttackIndex >= 0 ? AttackIndex % 4 : FMath::RandRange(0, 3);
-	if ((Index == 0 && Distance > MeleeReach) || (Index == 1 && Distance > OverheadRadius) ||
-		(Index == 2 && Distance > MeleeReach * 2.5f) || (Index == 3 && Distance > 900.0f)) return false;
-	SetAnimationBool(AttackAnimationBool, true);
+	if (!IsCombatantAlive() || !IsValid(Target))
+	{
+		return false;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+
+	const int32 Index = FMath::Clamp(AttackIndex, 0, 3);
+	const FRotator Facing = (Target->GetActorLocation() - GetActorLocation()).Rotation();
+	SetActorRotation(FRotator(0.0f, Facing.Yaw, 0.0f));
+
 	SetAnimationInt(AttackIndexAnimationVariable, Index);
-	if (AttackSequences.IsValidIndex(Index) && AttackSequences[Index]) PlayAttackSequence(AttackSequences[Index]);
-	if (AttackMontages.IsValidIndex(Index) && AttackMontages[Index]) PlayAttackMontage(AttackMontages[Index]);
-	const float AnimationLength = AttackSequences.IsValidIndex(Index) && AttackSequences[Index]
-		? AttackSequences[Index]->GetPlayLength() : (AttackMontages.IsValidIndex(Index) && AttackMontages[Index]
-			? AttackMontages[Index]->GetPlayLength() : 1.0f);
-	BeginAttackAnimation(Index, AnimationLength);
-	GetWorldTimerManager().ClearTimer(AttackStateTimer);
-	GetWorldTimerManager().SetTimer(AttackStateTimer,
-		FTimerDelegate::CreateUObject(this, &ATrollCombatantCharacter::FinishTrollAttackAnimation),
-		FMath::Max(0.2f, AnimationLength), false);
+	SetAnimationBool(AttackAnimationBool, true);
+
+	const TCHAR* AnimPath = TEXT("/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_HandSwipe.ExoGame_Troll_Attack_HandSwipe");
+	if (Index == 1)
+	{
+		AnimPath = TEXT("/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_Overhead.ExoGame_Troll_Attack_Overhead");
+	}
+	else if (Index == 2)
+	{
+		AnimPath = TEXT("/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_Charge.ExoGame_Troll_Attack_Charge");
+	}
+	else if (Index == 3)
+	{
+		AnimPath = TEXT("/Game/LastRelic/AI_Troll/ExoGame_Troll_Attack_Vomit.ExoGame_Troll_Attack_Vomit");
+	}
+
+	const float AnimationLength = FMath::Max(0.95f, PlayAttackSequence(AnimPath, 1.0f));
+	AttackAnimationEndTime = World->GetTimeSeconds() + AnimationLength * 0.72f;
+	World->GetTimerManager().SetTimer(AttackStateTimer, this, &ATrollCombatantCharacter::FinishTrollAttackAnimation, AnimationLength, false);
+
 	const FVector Impact = Target->GetActorLocation();
 	switch (Index)
 	{
-	case 0: // Club hand swipe
-		DealDamage(Target, NativeHandSwipeDamage, Impact);
+	case 0:
+		DealDamage(Target, FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.08f, 4.0f, 95.0f), Impact);
 		return true;
-	case 1: // Overhead slam
-		DealDamage(Target, NativeOverheadDamage, Impact, OverheadRadius);
+	case 1:
+		DealDamage(Target, FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.13f, 6.0f, 140.0f), Impact, OverheadRadius);
 		return true;
-	case 2: // Short, telegraphed charge
-		if (DealDamage(Target, NativeChargeDamage, Impact)) if (ACharacter* HitCharacter = Cast<ACharacter>(Target))
-			HitCharacter->LaunchCharacter(GetActorForwardVector() * ChargeImpulse + FVector(0,0,120.0f), true, true);
+	case 2:
+		if (DealDamage(Target, FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.11f, 5.0f, 120.0f), Impact))
+		{
+			if (ACharacter* HitCharacter = Cast<ACharacter>(Target))
+			{
+				HitCharacter->LaunchCharacter(GetActorForwardVector() * ChargeImpulse + FVector(0.0f, 0.0f, 110.0f), true, true);
+			}
+		}
 		return true;
-	case 3: // Poison spit
-		if (AttackTraceHits(Target, GetActorLocation() + FVector(0,0,80.0f), Impact, AttackCollisionRadius))
-			ApplyDamageOverTime(Target, NativePoisonDamage / 3.0f, 3, 1.0f);
+	case 3:
+		if (AttackTraceHits(Target, GetActorLocation() + FVector(0.0f, 0.0f, 80.0f), Impact, AttackCollisionRadius))
+		{
+			ApplyDamageOverTime(Target, FRelicRewardHelpers::ComputeScaledEnemyDamage(Target, 0.035f, 2.0f, 40.0f), 3, 1.0f);
+		}
 		return true;
 	default:
 		return false;
@@ -511,9 +931,17 @@ void ATrollCombatantCharacter::FinishTrollAttackAnimation()
 }
 
 ARelicCombatAIController::ARelicCombatAIController()
-	: TargetActorKey(TEXT("TargetActor")), TargetTag(TEXT("Greystone")), AcquireTargetRadius(3000.0f),
-	  AttackRange(240.0f), AttackCooldown(1.8f), BehaviorTreeAsset(nullptr), bUseBehaviorTree(true),
-	  TimeUntilAttack(0.0f), bBehaviorTreeRunning(false), TimeUntilTargetRefresh(0.0f)
+	: TargetActorKey(TEXT("TargetActor")),
+	  TargetTag(TEXT("Greystone")),
+	  AcquireTargetRadius(3000.0f),
+	  AttackRange(240.0f),
+	  AttackCooldown(2.0f),
+	  BehaviorTreeAsset(nullptr),
+	  bUseBehaviorTree(true),
+	  TimeUntilAttack(0.0f),
+	  bBehaviorTreeRunning(false),
+	  TimeUntilTargetRefresh(0.0f),
+	  TimeUntilMoveUpdate(0.0f)
 {
 	PrimaryActorTick.bCanEverTick = true;
 }
@@ -521,6 +949,7 @@ ARelicCombatAIController::ARelicCombatAIController()
 void ARelicCombatAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
+
 	if (ACharacter* PossessedCharacter = Cast<ACharacter>(InPawn))
 	{
 		PossessedCharacter->bUseControllerRotationYaw = false;
@@ -531,62 +960,110 @@ void ARelicCombatAIController::OnPossess(APawn* InPawn)
 			Movement->RotationRate = FRotator(0.0f, 540.0f, 0.0f);
 		}
 	}
+
 	bBehaviorTreeRunning = bUseBehaviorTree && BehaviorTreeAsset && RunBehaviorTree(BehaviorTreeAsset);
 	if (UBlackboardComponent* BB = GetBlackboardComponent())
 	{
-		if (RelicAI::HasBlackboardKey(BB, TargetActorKey)) BB->SetValueAsObject(TargetActorKey, nullptr);
+		if (RelicAI::HasBlackboardKey(BB, TargetActorKey))
+		{
+			BB->SetValueAsObject(TargetActorKey, nullptr);
+		}
 	}
 	TimeUntilTargetRefresh = 0.0f;
+	TimeUntilMoveUpdate = 0.0f;
 }
 
 void ARelicCombatAIController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+
 	TimeUntilAttack -= DeltaSeconds;
 	TimeUntilTargetRefresh -= DeltaSeconds;
-	if (TimeUntilTargetRefresh > 0.0f) return;
-	TimeUntilTargetRefresh = 0.2f;
+	TimeUntilMoveUpdate -= DeltaSeconds;
+
 	APawn* Controlled = GetPawn();
 	ARelicCombatantCharacter* Fighter = Cast<ARelicCombatantCharacter>(Controlled);
-	if (!Fighter || !Fighter->IsCombatantAlive()) { StopMovement(); return; }
+	if (!Fighter || !Fighter->IsCombatantAlive())
+	{
+		StopMovement();
+		return;
+	}
+
+	if (TimeUntilTargetRefresh > 0.0f)
+	{
+		return;
+	}
+	TimeUntilTargetRefresh = 0.2f;
+
 	AActor* Target = FindTarget();
 	if (UBlackboardComponent* BB = GetBlackboardComponent())
-		if (RelicAI::HasBlackboardKey(BB, TargetActorKey)) BB->SetValueAsObject(TargetActorKey, Target);
-	if (!Target) { StopMovement(); return; }
+	{
+		if (RelicAI::HasBlackboardKey(BB, TargetActorKey))
+		{
+			BB->SetValueAsObject(TargetActorKey, Target);
+		}
+	}
+
+	if (!Target)
+	{
+		StopMovement();
+		return;
+	}
+
 	const float Distance = FVector::Dist(Controlled->GetActorLocation(), Target->GetActorLocation());
 	SetFocus(Target);
 	const FRotator AimRotation = (Target->GetActorLocation() - Controlled->GetActorLocation()).Rotation();
 	SetControlRotation(FRotator(0.0f, AimRotation.Yaw, 0.0f));
-	Controlled->SetActorRotation(FRotator(0.0f, AimRotation.Yaw, 0.0f));
+
+	if (Fighter->IsAttackAnimationActive())
+	{
+		StopMovement();
+		return;
+	}
+
 	if (bBehaviorTreeRunning)
 	{
-		// Let a running tree keep control when it already has a path. If the tree has no MoveTo task,
-		// the native controller still pursues the target instead of standing idle.
 		if (Distance > AttackRange)
 		{
-			if (GetMoveStatus() != EPathFollowingStatus::Moving)
-				MoveToActor(Target, FMath::Max(80.0f, AttackRange * 0.75f), true, true, true, nullptr, true);
+			if (TimeUntilMoveUpdate <= 0.0f || GetMoveStatus() != EPathFollowingStatus::Moving)
+			{
+				MoveToActor(Target, FMath::Max(80.0f, AttackRange * 0.78f), true, true, true, nullptr, true);
+				TimeUntilMoveUpdate = 0.45f;
+			}
 		}
 		else
 		{
 			StopMovement();
-			SetFocus(Target);
 		}
-		return; // The Behavior Tree still owns attacks when enabled.
-	}
-	if (Distance > AttackRange)
-	{
-		MoveToActor(Target, FMath::Max(80.0f, AttackRange * 0.75f), true, true, true, nullptr, true);
 		return;
 	}
+
+	if (Distance > AttackRange)
+	{
+		if (TimeUntilMoveUpdate <= 0.0f || GetMoveStatus() != EPathFollowingStatus::Moving)
+		{
+			MoveToActor(Target, FMath::Max(80.0f, AttackRange * 0.78f), true, true, true, nullptr, true);
+			TimeUntilMoveUpdate = 0.45f;
+		}
+		return;
+	}
+
 	StopMovement();
-	if (TimeUntilAttack <= 0.0f && Fighter->PerformAttack(ChooseAttack(), Target)) TimeUntilAttack = AttackCooldown;
+	if (TimeUntilAttack <= 0.0f && Fighter->PerformAttack(ChooseAttack(), Target))
+	{
+		TimeUntilAttack = AttackCooldown;
+	}
 }
 
 AActor* ARelicCombatAIController::FindTarget() const
 {
-	return RelicAI::FindTaggedTarget(GetWorld(), TargetTag, GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector,
-		AcquireTargetRadius, GetPawn());
+	return RelicAI::FindTaggedTarget(
+		GetWorld(),
+		TargetTag,
+		GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector,
+		AcquireTargetRadius,
+		GetPawn()
+	);
 }
 
 int32 ARelicCombatAIController::ChooseAttack() const
@@ -602,13 +1079,20 @@ AGideonCombatAIController::AGideonCombatAIController()
 
 int32 AGideonCombatAIController::ChooseAttack() const
 {
-	return FMath::RandRange(0, 1);
+	if (const AGideonCombatantCharacter* Gideon = Cast<AGideonCombatantCharacter>(GetPawn()))
+	{
+		if (Gideon->CanCastMeteor())
+		{
+			return 1;
+		}
+	}
+	return 0;
 }
 
 ATrollCombatAIController::ATrollCombatAIController()
 {
-	AttackRange = 260.0f;
-	AttackCooldown = 2.2f;
+	AttackRange = 250.0f;
+	AttackCooldown = 2.1f;
 }
 
 int32 ATrollCombatAIController::ChooseAttack() const
@@ -617,9 +1101,14 @@ int32 ATrollCombatAIController::ChooseAttack() const
 }
 
 UBTS_RelicCombatState::UBTS_RelicCombatState()
-	: TargetKey(TEXT("TargetActor")), DistanceKey(TEXT("DistanceToTarget")), AttackRangeKey(TEXT("bInAttackRange")),
-	  AliveKey(TEXT("bIsAlive")), DeadKey(TEXT("bIsDead")), AggroKey(TEXT("bInAggroRange")),
-	  AttackRange(240.0f), AggroRange(1400.0f)
+	: TargetKey(TEXT("TargetActor")),
+	  DistanceKey(TEXT("DistanceToTarget")),
+	  AttackRangeKey(TEXT("bInAttackRange")),
+	  AliveKey(TEXT("bIsAlive")),
+	  DeadKey(TEXT("bIsDead")),
+	  AggroKey(TEXT("bInAggroRange")),
+	  AttackRange(240.0f),
+	  AggroRange(1400.0f)
 {
 	NodeName = TEXT("Relic Combat State (Target/Distance/Alive)");
 	Interval = 0.2f;
@@ -629,39 +1118,69 @@ UBTS_RelicCombatState::UBTS_RelicCombatState()
 void UBTS_RelicCombatState::TickNode(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory, float DeltaSeconds)
 {
 	Super::TickNode(OwnerComp, NodeMemory, DeltaSeconds);
+
 	UBlackboardComponent* BB = OwnerComp.GetBlackboardComponent();
 	AAIController* AI = OwnerComp.GetAIOwner();
 	APawn* Pawn = AI ? AI->GetPawn() : nullptr;
-	if (!BB || !Pawn) return;
+	if (!BB || !Pawn)
+	{
+		return;
+	}
+
 	AActor* Target = Cast<AActor>(BB->GetValueAsObject(TargetKey));
-	if (!IsValid(Target)) Target = RelicAI::FindTaggedTarget(Pawn->GetWorld(), TEXT("Greystone"), Pawn->GetActorLocation(), AggroRange, Pawn);
-	if (RelicAI::HasBlackboardKey(BB, TargetKey)) BB->SetValueAsObject(TargetKey, Target);
+	if (!IsValid(Target))
+	{
+		Target = RelicAI::FindTaggedTarget(Pawn->GetWorld(), TEXT("Greystone"), Pawn->GetActorLocation(), AggroRange, Pawn);
+	}
+	if (RelicAI::HasBlackboardKey(BB, TargetKey))
+	{
+		BB->SetValueAsObject(TargetKey, Target);
+	}
+
 	const float Distance = Target ? FVector::Dist(Pawn->GetActorLocation(), Target->GetActorLocation()) : TNumericLimits<float>::Max();
 	const ARelicCombatantCharacter* Fighter = Cast<ARelicCombatantCharacter>(Pawn);
 	const bool bAlive = !Fighter || Fighter->IsCombatantAlive();
-	if (RelicAI::HasBlackboardKey(BB, DistanceKey)) BB->SetValueAsFloat(DistanceKey, Distance);
-	if (RelicAI::HasBlackboardKey(BB, AttackRangeKey)) BB->SetValueAsBool(AttackRangeKey, Target && Distance <= AttackRange);
-	if (RelicAI::HasBlackboardKey(BB, AliveKey)) BB->SetValueAsBool(AliveKey, bAlive);
-	if (RelicAI::HasBlackboardKey(BB, DeadKey)) BB->SetValueAsBool(DeadKey, !bAlive);
-	if (RelicAI::HasBlackboardKey(BB, AggroKey)) BB->SetValueAsBool(AggroKey, Target && Distance <= AggroRange);
+
+	if (RelicAI::HasBlackboardKey(BB, DistanceKey))
+	{
+		BB->SetValueAsFloat(DistanceKey, Distance);
+	}
+	if (RelicAI::HasBlackboardKey(BB, AttackRangeKey))
+	{
+		BB->SetValueAsBool(AttackRangeKey, Target && Distance <= AttackRange);
+	}
+	if (RelicAI::HasBlackboardKey(BB, AliveKey))
+	{
+		BB->SetValueAsBool(AliveKey, bAlive);
+	}
+	if (RelicAI::HasBlackboardKey(BB, DeadKey))
+	{
+		BB->SetValueAsBool(DeadKey, !bAlive);
+	}
+	if (RelicAI::HasBlackboardKey(BB, AggroKey))
+	{
+		BB->SetValueAsBool(AggroKey, Target && Distance <= AggroRange);
+	}
 }
 
 UBTS_GideonCombatState::UBTS_GideonCombatState()
 {
 	AliveKey = TEXT("is alive");
-	AttackRange = 260.0f;
+	AttackRange = 900.0f;
 	AggroRange = 1800.0f;
 }
 
 UBTS_TrollCombatState::UBTS_TrollCombatState()
 {
 	AliveKey = TEXT("bIsAlive");
-	AttackRange = 240.0f;
+	AttackRange = 250.0f;
 	AggroRange = 1400.0f;
 }
 
 UBTT_RelicAttack::UBTT_RelicAttack()
-	: AttackIndex(INDEX_NONE), RecoveryTime(1.0f), ActiveOwner(nullptr)
+	: AttackIndex(INDEX_NONE),
+	  RecoveryTime(1.0f),
+	  ActiveOwner(nullptr)
 {
 	bCreateNodeInstance = true;
 	NodeName = TEXT("Perform Relic Attack");
@@ -672,25 +1191,57 @@ EBTNodeResult::Type UBTT_RelicAttack::ExecuteTask(UBehaviorTreeComponent& OwnerC
 {
 	AAIController* AI = OwnerComp.GetAIOwner();
 	ARelicCombatantCharacter* Fighter = AI ? Cast<ARelicCombatantCharacter>(AI->GetPawn()) : nullptr;
-	AActor* Target = Cast<AActor>(OwnerComp.GetBlackboardComponent()->GetValueAsObject(TargetKey.SelectedKeyName));
-	if (!Fighter || !Fighter->IsCombatantAlive() || !IsValid(Target) || !Fighter->PerformAttack(AttackIndex, Target))
+	UBlackboardComponent* BB = OwnerComp.GetBlackboardComponent();
+	AActor* Target = BB ? Cast<AActor>(BB->GetValueAsObject(TargetKey.SelectedKeyName)) : nullptr;
+
+	int32 ChosenIndex = AttackIndex;
+	if (ChosenIndex == INDEX_NONE)
+	{
+		if (const AGideonCombatantCharacter* Gideon = Cast<AGideonCombatantCharacter>(Fighter))
+		{
+			ChosenIndex = Gideon->CanCastMeteor() ? 1 : 0;
+		}
+		else
+		{
+			ChosenIndex = FMath::RandRange(0, 3);
+		}
+	}
+
+	if (!Fighter || !Fighter->IsCombatantAlive() || !IsValid(Target) || !Fighter->PerformAttack(ChosenIndex, Target))
+	{
 		return EBTNodeResult::Failed;
+	}
+
 	ActiveOwner = &OwnerComp;
-	if (RecoveryTime <= 0.0f) return EBTNodeResult::Succeeded;
-	OwnerComp.GetWorld()->GetTimerManager().SetTimer(CompletionTimer,
-		FTimerDelegate::CreateUObject(this, &UBTT_RelicAttack::FinishAttackTask), RecoveryTime, false);
+	if (RecoveryTime <= 0.0f)
+	{
+		return EBTNodeResult::Succeeded;
+	}
+
+	OwnerComp.GetWorld()->GetTimerManager().SetTimer(
+		CompletionTimer,
+		FTimerDelegate::CreateUObject(this, &UBTT_RelicAttack::FinishAttackTask),
+		RecoveryTime,
+		false
+	);
 	return EBTNodeResult::InProgress;
 }
 
 void UBTT_RelicAttack::FinishAttackTask()
 {
-	if (ActiveOwner.IsValid()) FinishLatentTask(*ActiveOwner.Get(), EBTNodeResult::Succeeded);
+	if (ActiveOwner.IsValid())
+	{
+		FinishLatentTask(*ActiveOwner.Get(), EBTNodeResult::Succeeded);
+	}
 	ActiveOwner.Reset();
 }
 
 EBTNodeResult::Type UBTT_RelicAttack::AbortTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	if (UWorld* World = OwnerComp.GetWorld()) World->GetTimerManager().ClearTimer(CompletionTimer);
+	if (UWorld* World = OwnerComp.GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(CompletionTimer);
+	}
 	ActiveOwner.Reset();
 	return EBTNodeResult::Aborted;
 }
@@ -698,11 +1249,11 @@ EBTNodeResult::Type UBTT_RelicAttack::AbortTask(UBehaviorTreeComponent& OwnerCom
 UBTT_GideonAttack::UBTT_GideonAttack()
 {
 	NodeName = TEXT("Gideon Spell Attack (0 Gravity / 1 Meteor)");
-	RecoveryTime = 1.8f;
+	RecoveryTime = 2.0f;
 }
 
 UBTT_TrollAttack::UBTT_TrollAttack()
 {
 	NodeName = TEXT("Troll Club Attack (0 Swipe / 1 Slam / 2 Charge / 3 Poison)");
-	RecoveryTime = 2.2f;
+	RecoveryTime = 2.1f;
 }
