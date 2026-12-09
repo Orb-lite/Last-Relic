@@ -102,14 +102,25 @@
     connectBtn.textContent = state === 'connected' || state === 'connecting' ? 'DESCONECTAR' : 'CONECTAR';
   }
 
+  let liveDetectedPlatform = null; // null | 'pc' | 'touch'
+
+  function isMobileDevice() {
+    const ua = navigator.userAgent || '';
+    const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
+    const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    const isCoarseOnly =
+      window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(any-pointer: fine)').matches &&
+      !window.matchMedia('(hover: hover)').matches;
+    return isMobileUA || isIPadOS || isCoarseOnly;
+  }
+
   function isTouchEnvironment() {
     if (controlMode === 'touch') return true;
     if (controlMode === 'pc') return false;
-    return (
-      navigator.maxTouchPoints > 0 ||
-      'ontouchstart' in window ||
-      window.matchMedia('(pointer: coarse)').matches
-    );
+    if (liveDetectedPlatform === 'pc') return false;
+    if (liveDetectedPlatform === 'touch') return true;
+    return isMobileDevice();
   }
 
   function applyControlModeUI() {
@@ -120,7 +131,13 @@
     pcLockHint.classList.toggle('hidden', !(!useTouch && isConnected && document.pointerLockElement !== stageEl));
     modeButtons.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.setMode === controlMode);
+      if (btn.dataset.setMode === 'auto') {
+        btn.textContent = useTouch ? 'AUTO · MÓVIL' : 'AUTO · PC';
+      }
     });
+    if (dc && dc.readyState === 'open') {
+      sendUIInteraction({ valdrisPlatform: useTouch ? 'mobile' : 'pc' });
+    }
   }
 
   function setControlMode(mode) {
@@ -132,8 +149,32 @@
   }
 
   modeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => setControlMode(btn.dataset.setMode || 'auto'));
+    btn.addEventListener('click', () => {
+      liveDetectedPlatform = null;
+      setControlMode(btn.dataset.setMode || 'auto');
+    });
   });
+
+  window.addEventListener('pointerdown', (e) => {
+    if (controlMode !== 'auto') return;
+    if (e.pointerType === 'mouse' && liveDetectedPlatform !== 'pc') {
+      liveDetectedPlatform = 'pc';
+      applyControlModeUI();
+    } else if (e.pointerType === 'touch' && isMobileDevice() && liveDetectedPlatform !== 'touch') {
+      liveDetectedPlatform = 'touch';
+      applyControlModeUI();
+    }
+  }, { passive: true });
+
+  window.addEventListener('mousemove', (e) => {
+    if (controlMode !== 'auto') return;
+    if (Math.abs(e.movementX) > 2 || Math.abs(e.movementY) > 2) {
+      if (liveDetectedPlatform !== 'pc' && !isMobileDevice()) {
+        liveDetectedPlatform = 'pc';
+        applyControlModeUI();
+      }
+    }
+  }, { passive: true });
 
   function sendDC(buffer) {
     if (dc && dc.readyState === 'open') {
@@ -344,6 +385,7 @@
     dc.onopen = () => {
       sendDC(new Uint8Array([ToStreamer.RequestQualityControl]).buffer);
       sendDC(new Uint8Array([ToStreamer.IFrameRequest]).buffer);
+      sendUIInteraction({ valdrisPlatform: isTouchEnvironment() ? 'mobile' : 'pc' });
     };
     dc.onmessage = (evt) => handleFromStreamerMessage(evt.data);
   }

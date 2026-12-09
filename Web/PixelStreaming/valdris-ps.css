@@ -633,3 +633,12 @@ body {
     height: 44px;
   }
 }
+
+#valdris-ps-root[data-mode="pc"] #touch-overlay {
+  display: none !important;
+}
+
+#valdris-ps-root[data-mode="touch"] #pc-lock-hint,
+#valdris-ps-root[data-mode="touch"] #btn-pointer-lock {
+  display: none !important;
+}

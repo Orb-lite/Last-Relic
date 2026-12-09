@@ -972,6 +972,7 @@ void UValdrisHUDWidget::NativeConstruct()
 		BTN_TouchLoot->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleTouchLootClicked);
 	}
 
+	bTouchControlsVisible = !IsRunningOnDesktopPlatform();
 	SetTouchControlsVisible(bTouchControlsVisible);
 	RefreshFromInventory();
 }
@@ -1243,15 +1244,31 @@ void UValdrisHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 		}
 		bPrevTouchToggleKeyDown = bTouchKeyDown;
 
-		if (!bTouchControlsVisible)
+		float TouchX = 0.0f;
+		float TouchY = 0.0f;
+		bool bTouchPressed = false;
+		PC->GetInputTouchState(ETouchIndex::Touch1, TouchX, TouchY, bTouchPressed);
+
+		if (bTouchPressed && !bTouchControlsVisible)
 		{
-			float TouchX = 0.0f;
-			float TouchY = 0.0f;
-			bool bTouchPressed = false;
-			PC->GetInputTouchState(ETouchIndex::Touch1, TouchX, TouchY, bTouchPressed);
-			if (bTouchPressed)
+			SetTouchControlsVisible(true);
+		}
+		else if (!bTouchPressed && bTouchControlsVisible && !bManualTouchOverride && IsRunningOnDesktopPlatform())
+		{
+			float MouseDX = 0.0f;
+			float MouseDY = 0.0f;
+			PC->GetInputMouseDelta(MouseDX, MouseDY);
+			const bool bHasPCInput =
+				FMath::Abs(MouseDX) > 0.25f ||
+				FMath::Abs(MouseDY) > 0.25f ||
+				PC->IsInputKeyDown(EKeys::W) ||
+				PC->IsInputKeyDown(EKeys::A) ||
+				PC->IsInputKeyDown(EKeys::S) ||
+				PC->IsInputKeyDown(EKeys::D) ||
+				PC->IsInputKeyDown(EKeys::LeftMouseButton);
+			if (bHasPCInput)
 			{
-				SetTouchControlsVisible(true);
+				SetTouchControlsVisible(false);
 			}
 		}
 	}
@@ -1736,6 +1753,14 @@ FText UValdrisHUDWidget::FormatPvPAlert(EValdrisPvPAlertTier Alert) const
 }
 
 
+bool UValdrisHUDWidget::IsRunningOnDesktopPlatform() const
+{
+	const FString PlatformName = UGameplayStatics::GetPlatformName();
+	return PlatformName.Equals(TEXT("Windows"), ESearchCase::IgnoreCase) ||
+		PlatformName.Equals(TEXT("Mac"), ESearchCase::IgnoreCase) ||
+		PlatformName.Equals(TEXT("Linux"), ESearchCase::IgnoreCase);
+}
+
 void UValdrisHUDWidget::SetTouchControlsVisible(bool bVisible)
 {
 	bTouchControlsVisible = bVisible;
@@ -1743,10 +1768,15 @@ void UValdrisHUDWidget::SetTouchControlsVisible(bool bVisible)
 	{
 		BRD_TouchActionCluster->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	}
+	if (BTN_ToggleTouchControls)
+	{
+		BTN_ToggleTouchControls->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	}
 }
 
 void UValdrisHUDWidget::ToggleTouchControls()
 {
+	bManualTouchOverride = !bTouchControlsVisible;
 	SetTouchControlsVisible(!bTouchControlsVisible);
 }
 
