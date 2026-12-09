@@ -25,6 +25,7 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/Character.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
@@ -179,9 +180,9 @@ void UValdrisMinimapWidget::EnsureFallbackWidgetTree()
 		OutBtn = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), BtnName);
 		OutBtn->SetToolTipText(FText::FromString(Tooltip));
 		Box->SetContent(OutBtn);
-		if (UHorizontalBoxSlot* Slot = MinimapToolbar->AddChildToHorizontalBox(Box))
+		if (UHorizontalBoxSlot* ToolbarSlot = MinimapToolbar->AddChildToHorizontalBox(Box))
 		{
-			Slot->SetPadding(FMargin(0.0f, 4.0f, 4.0f, 2.0f));
+			ToolbarSlot->SetPadding(FMargin(0.0f, 4.0f, 4.0f, 2.0f));
 		}
 	};
 	AddToolbarButton(BTN_MinimapExpand, TEXT("SB_MinimapExpand"), TEXT("BTN_MinimapExpand"), TEXT("Expand / Collapse Map [M]"));
@@ -945,7 +946,33 @@ void UValdrisHUDWidget::NativeConstruct()
 		BTN_VialSlot4->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleVialSlot4Clicked);
 		BTN_VialSlot4->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleVialSlot4Clicked);
 	}
+	if (BTN_ToggleTouchControls)
+	{
+		BTN_ToggleTouchControls->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleToggleTouchControlsClicked);
+		BTN_ToggleTouchControls->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleToggleTouchControlsClicked);
+	}
+	if (BTN_TouchAttack)
+	{
+		BTN_TouchAttack->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleTouchAttackClicked);
+		BTN_TouchAttack->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleTouchAttackClicked);
+	}
+	if (BTN_TouchScroll)
+	{
+		BTN_TouchScroll->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleTouchScrollClicked);
+		BTN_TouchScroll->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleTouchScrollClicked);
+	}
+	if (BTN_TouchJump)
+	{
+		BTN_TouchJump->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleTouchJumpClicked);
+		BTN_TouchJump->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleTouchJumpClicked);
+	}
+	if (BTN_TouchLoot)
+	{
+		BTN_TouchLoot->OnClicked.RemoveDynamic(this, &UValdrisHUDWidget::HandleTouchLootClicked);
+		BTN_TouchLoot->OnClicked.AddDynamic(this, &UValdrisHUDWidget::HandleTouchLootClicked);
+	}
 
+	SetTouchControlsVisible(bTouchControlsVisible);
 	RefreshFromInventory();
 }
 
@@ -1201,6 +1228,32 @@ void UValdrisHUDWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTim
 			ToggleInventoryOverlay();
 		}
 		bPrevInventoryKeyDown = bInvKeyDown;
+
+		const bool bQuickSwapDown = PC->IsInputKeyDown(EKeys::Q);
+		if (bQuickSwapDown && !bPrevQuickSwapKeyDown && BoundInventory.IsValid())
+		{
+			BoundInventory->QuickSwapWeapon();
+		}
+		bPrevQuickSwapKeyDown = bQuickSwapDown;
+
+		const bool bTouchKeyDown = PC->IsInputKeyDown(EKeys::T);
+		if (bTouchKeyDown && !bPrevTouchToggleKeyDown)
+		{
+			ToggleTouchControls();
+		}
+		bPrevTouchToggleKeyDown = bTouchKeyDown;
+
+		if (!bTouchControlsVisible)
+		{
+			float TouchX = 0.0f;
+			float TouchY = 0.0f;
+			bool bTouchPressed = false;
+			PC->GetInputTouchState(ETouchIndex::Touch1, TouchX, TouchY, bTouchPressed);
+			if (bTouchPressed)
+			{
+				SetTouchControlsVisible(true);
+			}
+		}
 	}
 
 	APawn* PlayerPawn = PC ? PC->GetPawn() : nullptr;
@@ -1264,10 +1317,24 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 	const FLinearColor BronzeTrim = FValdrisStylePalette::AntiqueBronzeTrim();
 	const FLinearColor EmberTrim = FValdrisStylePalette::MoltenEmberAccent();
 
-	// Top-Left: Alerta PvP (25m / 70m / 120m / Global)
+	// Top-Left: Alerta PvP (25m / 70m / 120m / Global) + Boton Touch [T]
+	UVerticalBox* TopLeftBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("VB_TopLeft"));
 	TXT_PvPAlert = MakeText(TEXT("TXT_PvPAlert"), GoldText, 12);
 	UBorder* AlertFrame = WrapForgedFrame(TEXT("BRD_PvPAlertTrim"), TEXT("BRD_PvPAlert"), TXT_PvPAlert, FMargin(12.0f, 7.0f), BronzeTrim);
-	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(AlertFrame))
+	TopLeftBox->AddChild(AlertFrame);
+
+	BTN_ToggleTouchControls = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), TEXT("BTN_ToggleTouchControls"));
+	BTN_ToggleTouchControls->SetToolTipText(FText::FromString(TEXT("Mostrar / Ocultar controles tactiles en pantalla [T]")));
+	UTextBlock* TouchToggleLabel = MakeText(TEXT("TXT_BtnToggleTouch"), BoneText, 10);
+	TouchToggleLabel->SetText(FText::FromString(TEXT("[T] TOUCH PAD")));
+	BTN_ToggleTouchControls->SetContent(TouchToggleLabel);
+	if (UVerticalBoxSlot* TouchToggleSlot = TopLeftBox->AddChildToVerticalBox(BTN_ToggleTouchControls))
+	{
+		TouchToggleSlot->SetPadding(FMargin(0.0f, 6.0f, 0.0f, 0.0f));
+		TouchToggleSlot->SetHorizontalAlignment(HAlign_Left);
+	}
+
+	if (UCanvasPanelSlot* CanvasSlot = RootCanvas->AddChildToCanvas(TopLeftBox))
 	{
 		CanvasSlot->SetAnchors(FAnchors(0.0f, 0.0f));
 		CanvasSlot->SetPosition(FVector2D(24.0f, 20.0f));
@@ -1430,6 +1497,39 @@ void UValdrisHUDWidget::EnsureFallbackWidgetTree()
 		CanvasSlot->SetAlignment(FVector2D(1.0f, 1.0f));
 		CanvasSlot->SetPosition(FVector2D(-24.0f, -20.0f));
 		CanvasSlot->SetAutoSize(true);
+	}
+
+	// Cluster tactil de combate opcional ([T] / Touch Pixel Streaming)
+	UHorizontalBox* TouchRow = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass(), TEXT("HB_TouchCombat"));
+	auto AddTouchBtn = [this, TouchRow, &MakeText, BoneText](UButton*& OutBtn, const TCHAR* BoxName, const TCHAR* BtnName, const TCHAR* LabelName, const TCHAR* Caption, const TCHAR* Tip)
+	{
+		USizeBox* Box = WidgetTree->ConstructWidget<USizeBox>(USizeBox::StaticClass(), BoxName);
+		Box->SetWidthOverride(64.0f);
+		Box->SetHeightOverride(64.0f);
+		OutBtn = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), BtnName);
+		OutBtn->SetToolTipText(FText::FromString(Tip));
+		UTextBlock* Txt = MakeText(LabelName, BoneText, 9);
+		Txt->SetText(FText::FromString(Caption));
+		OutBtn->SetContent(Txt);
+		Box->SetContent(OutBtn);
+		if (UHorizontalBoxSlot* TSlot = TouchRow->AddChildToHorizontalBox(Box))
+		{
+			TSlot->SetPadding(FMargin(4.0f, 0.0f, 4.0f, 0.0f));
+		}
+	};
+	AddTouchBtn(BTN_TouchAttack, TEXT("SB_TouchAttack"), TEXT("BTN_TouchAttack"), TEXT("TXT_TouchAtk"), TEXT("ATK"), TEXT("Sword Attack [LMB]"));
+	AddTouchBtn(BTN_TouchScroll, TEXT("SB_TouchScroll"), TEXT("BTN_TouchScroll"), TEXT("TXT_TouchScr"), TEXT("SPELL"), TEXT("Arcane Scroll [F / RMB]"));
+	AddTouchBtn(BTN_TouchJump, TEXT("SB_TouchJump"), TEXT("BTN_TouchJump"), TEXT("TXT_TouchJmp"), TEXT("JUMP"), TEXT("Jump [Space]"));
+	AddTouchBtn(BTN_TouchLoot, TEXT("SB_TouchLoot"), TEXT("BTN_TouchLoot"), TEXT("TXT_TouchLoot"), TEXT("LOOT"), TEXT("Interact / Chest [E]"));
+
+	BRD_TouchActionCluster = WrapForgedFrame(TEXT("BRD_TouchActionCluster"), TEXT("BRD_TouchActionInner"), TouchRow, FMargin(8.0f, 6.0f), BronzeTrim);
+	BRD_TouchActionCluster->SetVisibility(ESlateVisibility::Collapsed);
+	if (UCanvasPanelSlot* TouchSlot = RootCanvas->AddChildToCanvas(BRD_TouchActionCluster))
+	{
+		TouchSlot->SetAnchors(FAnchors(1.0f, 1.0f));
+		TouchSlot->SetAlignment(FVector2D(1.0f, 1.0f));
+		TouchSlot->SetPosition(FVector2D(-24.0f, -152.0f));
+		TouchSlot->SetAutoSize(true);
 	}
 }
 
@@ -1636,10 +1736,25 @@ FText UValdrisHUDWidget::FormatPvPAlert(EValdrisPvPAlertTier Alert) const
 }
 
 
+void UValdrisHUDWidget::SetTouchControlsVisible(bool bVisible)
+{
+	bTouchControlsVisible = bVisible;
+	if (BRD_TouchActionCluster)
+	{
+		BRD_TouchActionCluster->SetVisibility(bVisible ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	}
+}
+
+void UValdrisHUDWidget::ToggleTouchControls()
+{
+	SetTouchControlsVisible(!bTouchControlsVisible);
+}
+
 void UValdrisHUDWidget::ApplyHUDButtonArtStyles()
 {
 	FValdrisUIArt::ApplyButtonTextureStyle(BTN_QuickSwapWeapon, TEXT("T_Btn_QuickSwapWeapon"), false, 0.15f);
 	FValdrisUIArt::ApplyButtonTextureStyle(BTN_InventoryToggle, TEXT("T_Btn_ForgedSecondary"), true, 0.20f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_ToggleTouchControls, TEXT("T_Btn_ForgedSecondary"), true, 0.20f);
 
 	const bool bOnCooldown = BoundInventory.IsValid() && BoundInventory->GetSharedVialCooldownRemaining() > 0.0f;
 	const FString VialTex = bOnCooldown ? TEXT("T_Slot_CooldownRusted") : TEXT("T_Slot_VialCrimson");
@@ -1652,6 +1767,11 @@ void UValdrisHUDWidget::ApplyHUDButtonArtStyles()
 	FValdrisUIArt::ApplyButtonTextureStyle(BTN_EtherSeal1, TEXT("T_Slot_EtherSeal"), true, 0.22f);
 	FValdrisUIArt::ApplyButtonTextureStyle(BTN_EtherSeal2, TEXT("T_Slot_EtherSeal"), true, 0.22f);
 	FValdrisUIArt::ApplyButtonTextureStyle(BTN_EtherSeal3, TEXT("T_Slot_EtherSeal"), true, 0.22f);
+
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_TouchAttack, TEXT("T_Btn_QuickSwapWeapon"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_TouchScroll, TEXT("T_Btn_TransmogForge"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_TouchJump, TEXT("T_Btn_EquipGear"), false, 0.15f);
+	FValdrisUIArt::ApplyButtonTextureStyle(BTN_TouchLoot, TEXT("T_Btn_LootInteract"), false, 0.15f);
 }
 
 void UValdrisHUDWidget::HandleQuickSwapClicked()
@@ -1669,6 +1789,13 @@ void UValdrisHUDWidget::HandleInventoryToggleClicked()
 
 void UValdrisHUDWidget::HandleVialSlot1Clicked()
 {
+	if (APawn* Pawn = GetOwningPlayerPawn())
+	{
+		if (URelicPlayerRewardInventoryComponent* RewardInv = Pawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+		{
+			RewardInv->UsePotion();
+		}
+	}
 	if (BoundInventory.IsValid())
 	{
 		BoundInventory->UseVialSlot(0);
@@ -1678,6 +1805,13 @@ void UValdrisHUDWidget::HandleVialSlot1Clicked()
 
 void UValdrisHUDWidget::HandleVialSlot2Clicked()
 {
+	if (APawn* Pawn = GetOwningPlayerPawn())
+	{
+		if (URelicPlayerRewardInventoryComponent* RewardInv = Pawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+		{
+			RewardInv->UseFood();
+		}
+	}
 	if (BoundInventory.IsValid())
 	{
 		BoundInventory->UseVialSlot(1);
@@ -1687,6 +1821,13 @@ void UValdrisHUDWidget::HandleVialSlot2Clicked()
 
 void UValdrisHUDWidget::HandleVialSlot3Clicked()
 {
+	if (APawn* Pawn = GetOwningPlayerPawn())
+	{
+		if (URelicPlayerRewardInventoryComponent* RewardInv = Pawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+		{
+			RewardInv->UseMageScroll();
+		}
+	}
 	if (BoundInventory.IsValid())
 	{
 		BoundInventory->UseVialSlot(2);
@@ -1700,5 +1841,51 @@ void UValdrisHUDWidget::HandleVialSlot4Clicked()
 	{
 		BoundInventory->UseVialSlot(3);
 		ApplyHUDButtonArtStyles();
+	}
+}
+
+void UValdrisHUDWidget::HandleToggleTouchControlsClicked()
+{
+	ToggleTouchControls();
+}
+
+void UValdrisHUDWidget::HandleTouchAttackClicked()
+{
+	if (APawn* Pawn = GetOwningPlayerPawn())
+	{
+		if (URelicPlayerRewardInventoryComponent* RewardInv = Pawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+		{
+			RewardInv->PerformPlayerSwordAttack();
+		}
+	}
+}
+
+void UValdrisHUDWidget::HandleTouchScrollClicked()
+{
+	if (APawn* Pawn = GetOwningPlayerPawn())
+	{
+		if (URelicPlayerRewardInventoryComponent* RewardInv = Pawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+		{
+			RewardInv->UseMageScroll();
+		}
+	}
+}
+
+void UValdrisHUDWidget::HandleTouchJumpClicked()
+{
+	if (ACharacter* PlayerChar = Cast<ACharacter>(GetOwningPlayerPawn()))
+	{
+		PlayerChar->Jump();
+	}
+}
+
+void UValdrisHUDWidget::HandleTouchLootClicked()
+{
+	if (APawn* Pawn = GetOwningPlayerPawn())
+	{
+		if (URelicPlayerRewardInventoryComponent* RewardInv = Pawn->FindComponentByClass<URelicPlayerRewardInventoryComponent>())
+		{
+			RewardInv->TryCollectNearestChest();
+		}
 	}
 }

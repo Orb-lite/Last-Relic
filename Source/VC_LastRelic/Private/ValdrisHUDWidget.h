@@ -179,6 +179,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD|Inventory")
 	void ToggleInventoryOverlay();
 
+	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD|Touch")
+	void SetTouchControlsVisible(bool bVisible);
+
+	UFUNCTION(BlueprintCallable, Category = "Valdris|HUD|Touch")
+	void ToggleTouchControls();
+
 	UFUNCTION(BlueprintPure, Category = "Valdris|HUD|Minimap")
 	UValdrisMinimapWidget* GetMinimapWidget() const { return MinimapWidget; }
 
@@ -269,6 +275,24 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	UButton* BTN_EtherSeal3 = nullptr;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_ToggleTouchControls = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UBorder* BRD_TouchActionCluster = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_TouchAttack = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_TouchScroll = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_TouchJump = nullptr;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	UButton* BTN_TouchLoot = nullptr;
+
 private:
 	UPROPERTY()
 	TWeakObjectPtr<UValdrisInventoryComponent> BoundInventory;
@@ -280,7 +304,10 @@ private:
 	float CachedMaxHP = 150.0f;
 	float CachedEther = 100.0f;
 	bool bPrevInventoryKeyDown = false;
+	bool bPrevQuickSwapKeyDown = false;
+	bool bPrevTouchToggleKeyDown = false;
 	bool bInventoryOverlayOpen = false;
+	bool bTouchControlsVisible = false;
 
 	void EnsureFallbackWidgetTree();
 	void EnsurePlayerInventoryBound(APawn* PlayerPawn);
@@ -306,4 +333,19 @@ private:
 
 	UFUNCTION()
 	void HandleVialSlot4Clicked();
+
+	UFUNCTION()
+	void HandleToggleTouchControlsClicked();
+
+	UFUNCTION()
+	void HandleTouchAttackClicked();
+
+	UFUNCTION()
+	void HandleTouchScrollClicked();
+
+	UFUNCTION()
+	void HandleTouchJumpClicked();
+
+	UFUNCTION()
+	void HandleTouchLootClicked();
 };

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Valdris Chronicles: Last Relic · Pixel Streaming</title>
+  <link rel="stylesheet" href="./valdris-ps.css" />
+</head>
+<body>
+  <div id="valdris-ps-root" data-mode="auto">
+    <header id="ps-topbar" class="ps-topbar">
+      <div class="ps-brand">
+        <span class="ps-brand-crest">VC</span>
+        <div class="ps-brand-text">
+          <strong>VALDRIS CHRONICLES</strong>
+          <small>Episode I · Pixel Streaming</small>
+        </div>
+      </div>
+
+      <div class="ps-conn-group">
+        <label for="ps-ws-url" class="sr-only">Signalling WebSocket URL</label>
+        <input id="ps-ws-url" type="text" spellcheck="false" placeholder="ws://127.0.0.1:80" />
+        <button id="btn-connect" class="valdris-btn valdris-btn-primary" type="button">CONECTAR</button>
+        <span id="ps-status-badge" class="ps-status-badge" data-state="disconnected">DESCONECTADO</span>
+      </div>
+
+      <div class="ps-toolbar-actions">
+        <div class="ps-segmented" role="group" aria-label="Modo de controles">
+          <button type="button" class="seg-btn active" data-set-mode="auto">AUTO</button>
+          <button type="button" class="seg-btn" data-set-mode="pc">PC</button>
+          <button type="button" class="seg-btn" data-set-mode="touch">TOUCH</button>
+        </div>
+        <button id="btn-pointer-lock" class="valdris-btn valdris-btn-sec pc-only-inline" type="button" title="Capturar ratón para cámara TPS">RATÓN TPS</button>
+        <button id="btn-audio" class="valdris-btn valdris-btn-sec" type="button" title="Activar / Silenciar audio">AUDIO OFF</button>
+        <button id="btn-help" class="valdris-btn valdris-btn-sec" type="button" title="Controles PC / Touch [H]">?</button>
+        <button id="btn-fullscreen" class="valdris-btn valdris-btn-sec" type="button" title="Pantalla completa">[ ]</button>
+        <button id="btn-hide-bar" class="valdris-btn valdris-btn-sec" type="button" title="Ocultar / Mostrar barra [F8]">▲</button>
+      </div>
+    </header>
+
+    <button id="btn-show-bar" class="ps-restore-bar hidden" type="button" title="Mostrar barra Pixel Streaming [F8]">⚙ PS</button>
+
+    <main id="stream-stage" class="stream-stage" tabindex="0">
+      <video id="stream-video" playsinline autoplay muted></video>
+      <img id="freeze-frame" class="freeze-frame hidden" alt="" />
+
+      <section id="lobby-overlay" class="lobby-overlay">
+        <div class="lobby-card">
+          <img class="lobby-banner" src="./assets/T_Valdris_EpisodeI_Banner.png" alt="Valdris Chronicles: Last Relic" />
+          <p class="lobby-desc">
+            Conecta con tu instancia de <strong>Unreal Engine 4.27 Pixel Streaming</strong>.
+            Incluye captura de ratón TPS para <strong>PC</strong> y joystick virtual multitáctil + botones de combate para <strong>Touch</strong>.
+          </p>
+          <div class="lobby-actions">
+            <button id="btn-lobby-connect" class="valdris-btn valdris-btn-primary valdris-btn-lg" type="button">ENTRAR A VALDRIS</button>
+          </div>
+          <div class="lobby-hints">
+            <span><strong>PC:</strong> Clic en juego = Cámara TPS · WASD · LMB Ataque · F/RMB Magia · 1-4 Viales · I Inventario · M Mapa</span>
+            <span><strong>TOUCH:</strong> Joystick Izq. · Cámara Der. · Botones táctiles de combate e inventario</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="pc-lock-hint" class="pc-lock-hint hidden">
+        <span>Clic en la arena para activar cámara TPS · <strong>ESC</strong> libera cursor · <strong>[I]</strong> Inventario</span>
+      </div>
+
+      <div id="stats-pill" class="stats-pill hidden">
+        <span id="stat-res">--</span>
+        <span id="stat-fps">-- FPS</span>
+        <span id="stat-rtt">-- ms</span>
+      </div>
+
+      <div id="touch-overlay" class="touch-overlay hidden" aria-label="Controles táctiles">
+        <div class="touch-top-utility">
+          <button id="touch-btn-tapmode" class="touch-util-pill" type="button">CÁMARA: ACTIVA</button>
+          <label class="touch-sens-wrap">
+            <span>SENS</span>
+            <input id="touch-sens-slider" type="range" min="0.5" max="2.5" step="0.1" value="1.2" />
+          </label>
+        </div>
+
+        <div id="touch-joystick-zone" class="touch-joystick-zone">
+          <div id="touch-joystick-base" class="touch-joystick-base">
+            <span class="joy-dir joy-n">W</span>
+            <span class="joy-dir joy-s">S</span>
+            <span class="joy-dir joy-w">A</span>
+            <span class="joy-dir joy-e">D</span>
+            <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+          </div>
+        </div>
+
+        <div id="touch-look-zone" class="touch-look-zone"></div>
+
+        <div class="touch-bottom-bar">
+          <button class="art-slot-btn" data-key="49" title="Poción [1]">
+            <img src="./assets/T_Slot_VialCrimson.png" alt="Poción 1" />
+            <span class="slot-kbd">1</span>
+            <span class="slot-sub">POC</span>
+          </button>
+          <button class="art-slot-btn" data-key="50" title="Comida [2]">
+            <img src="./assets/T_Slot_ActiveEmber.png" alt="Comida 2" />
+            <span class="slot-kbd">2</span>
+            <span class="slot-sub">COM</span>
+          </button>
+          <button class="art-slot-btn" data-key="51" title="Pergamino [3]">
+            <img src="./assets/T_Slot_EtherSeal.png" alt="Pergamino 3" />
+            <span class="slot-kbd">3</span>
+            <span class="slot-sub">ARC</span>
+          </button>
+          <button class="art-slot-btn" data-key="52" title="Vial [4]">
+            <img src="./assets/T_Slot_CooldownRusted.png" alt="Vial 4" />
+            <span class="slot-kbd">4</span>
+            <span class="slot-sub">VIAL</span>
+          </button>
+          <button id="touch-btn-inv" class="art-slot-btn" data-key="73" title="Inventario [I]">
+            <img src="./assets/T_Btn_EquipGear.png" alt="Inventario" />
+            <span class="slot-kbd">I</span>
+            <span class="slot-sub">INV</span>
+          </button>
+          <button id="touch-btn-map" class="art-slot-btn" data-key="77" title="Mapa [M]">
+            <img src="./assets/T_Btn_MinimapExpand.png" alt="Mapa" />
+            <span class="slot-kbd">M</span>
+            <span class="slot-sub">MAP</span>
+          </button>
+        </div>
+
+        <div class="touch-combat-cluster">
+          <button id="touch-btn-attack" class="art-action-btn art-action-primary" data-mouse="0" title="Ataque Espada">
+            <img src="./assets/T_Btn_QuickSwapWeapon.png" alt="Atacar" />
+            <span>ATK</span>
+          </button>
+          <button id="touch-btn-spell" class="art-action-btn" data-key="70" title="Pergamino Arcano [F]">
+            <img src="./assets/T_Btn_TransmogForge.png" alt="Hechizo" />
+            <span>MAGIA</span>
+          </button>
+          <button id="touch-btn-jump" class="art-action-btn" data-key="32" title="Saltar [Espacio]">
+            <img src="./assets/T_Btn_EquipGear.png" alt="Saltar" />
+            <span>SALTAR</span>
+          </button>
+          <button id="touch-btn-swap" class="art-action-btn" data-key="81" title="Cambiar Arma [Q]">
+            <img src="./assets/T_Btn_QuickSwapWeapon.png" alt="Swap" />
+            <span>ARMA</span>
+          </button>
+          <button id="touch-btn-loot" class="art-action-btn" data-key="69" title="Abrir Cofre / Loot [E]">
+            <img src="./assets/T_Btn_LootInteract.png" alt="Loot" />
+            <span>COFRE</span>
+          </button>
+        </div>
+      </div>
+
+      <aside id="help-modal" class="help-modal hidden" role="dialog" aria-label="Guía de controles">
+        <div class="help-card">
+          <div class="help-head">
+            <h3>CONTROLES VALDRIS · PIXEL STREAMING</h3>
+            <button id="btn-close-help" class="valdris-btn valdris-btn-sec" type="button">CERRAR</button>
+          </div>
+          <div class="help-grid">
+            <div>
+              <h4>PC (Teclado + Ratón TPS)</h4>
+              <ul>
+                <li><span>WASD / Flechas</span> Movimiento</li>
+                <li><span>Ratón (Clic en stream)</span> Cámara TPS 360°</li>
+                <li><span>Clic Izquierdo</span> Ataque Espada (Combo)</li>
+                <li><span>Clic Derecho / F / 3</span> Pergamino Arcano</li>
+                <li><span>Espacio</span> Saltar</li>
+                <li><span>1 / 2 / 3 / 4</span> Poción / Comida / Arcano / Vial</li>
+                <li><span>Q</span> Cambiar Arma Rápida</li>
+                <li><span>E</span> Recoger Cofre cercano</li>
+                <li><span>I / Tab</span> Inventario &amp; Transmog</li>
+                <li><span>M / + / -</span> Mapa Táctico y Zoom</li>
+                <li><span>ESC</span> Liberar puntero del ratón</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Touch (Móvil / Tablet)</h4>
+              <ul>
+                <li><span>Joystick Izq.</span> Movimiento WASD (borde = Sprint)</li>
+                <li><span>Área Derecha</span> Deslizar para rotar cámara</li>
+                <li><span>ATK / MAGIA</span> Combate cuerpo a cuerpo y arcano</li>
+                <li><span>SALTAR / ARMA / COFRE</span> Acciones rápidas</li>
+                <li><span>Barra 1-4 / INV / MAP</span> Viales, inventario y radar</li>
+                <li><span>CÁMARA / TOCAR UI</span> Cambia entre giro o toque directo al HUD</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./valdris-ps-client.js"></script>
+</body>
+</html>

@@ -142,6 +142,9 @@ public:
 	bool PerformPlayerSwordAttack();
 
 	UFUNCTION(BlueprintCallable, Category = "Rewards|Inventory")
+	bool TryCollectNearestChest();
+
+	UFUNCTION(BlueprintCallable, Category = "Rewards|Inventory")
 	FString GetHudSummary() const;
 
 private:
@@ -154,6 +157,7 @@ private:
 	bool bPrevKeyThreeDown;
 	bool bPrevKeyFDown;
 	bool bPrevRightMouseDown;
+	bool bPrevKeyEDown;
 	bool bCheckedAutoMinimap;
 
 	UPROPERTY(Transient)

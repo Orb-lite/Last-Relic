@@ -1112,6 +1112,7 @@ URelicPlayerRewardInventoryComponent::URelicPlayerRewardInventoryComponent()
 	  bPrevKeyThreeDown(false),
 	  bPrevKeyFDown(false),
 	  bPrevRightMouseDown(false),
+	  bPrevKeyEDown(false),
 	  bCheckedAutoMinimap(false)
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -1165,12 +1166,19 @@ void URelicPlayerRewardInventoryComponent::TickComponent(float DeltaTime, ELevel
 		EnsureMinimapOverlayAttached(PC, World);
 	}
 
-	const bool bLeftDown = PC->IsInputKeyDown(EKeys::LeftMouseButton);
+	const bool bLeftDown = !PC->bShowMouseCursor && PC->IsInputKeyDown(EKeys::LeftMouseButton);
 	if (bLeftDown && !bPrevLeftMouseDown)
 	{
 		PerformPlayerSwordAttack();
 	}
 	bPrevLeftMouseDown = bLeftDown;
+
+	const bool bEDown = PC->IsInputKeyDown(EKeys::E);
+	if (bEDown && !bPrevKeyEDown)
+	{
+		TryCollectNearestChest();
+	}
+	bPrevKeyEDown = bEDown;
 
 	const bool bOneDown = PC->IsInputKeyDown(EKeys::One);
 	if (bOneDown && !bPrevKeyOneDown)
@@ -1188,7 +1196,7 @@ void URelicPlayerRewardInventoryComponent::TickComponent(float DeltaTime, ELevel
 
 	const bool bThreeDown = PC->IsInputKeyDown(EKeys::Three);
 	const bool bFDown = PC->IsInputKeyDown(EKeys::F);
-	const bool bRightDown = PC->IsInputKeyDown(EKeys::RightMouseButton);
+	const bool bRightDown = !PC->bShowMouseCursor && PC->IsInputKeyDown(EKeys::RightMouseButton);
 	if ((bThreeDown && !bPrevKeyThreeDown) || (bFDown && !bPrevKeyFDown) || (bRightDown && !bPrevRightMouseDown))
 	{
 		UseMageScroll();
@@ -1223,6 +1231,35 @@ void URelicPlayerRewardInventoryComponent::EnsureMinimapOverlayAttached(APlayerC
 		HudWidget->AddToViewport(10);
 		ActiveAutoMinimapWidget = HudWidget;
 	}
+}
+
+bool URelicPlayerRewardInventoryComponent::TryCollectNearestChest()
+{
+	AActor* OwnerActor = GetOwner();
+	UWorld* World = GetWorld();
+	if (!IsValid(OwnerActor) || !World)
+	{
+		return false;
+	}
+
+	ARelicRewardChest* BestChest = nullptr;
+	float BestDist = 360.0f;
+	for (TActorIterator<ARelicRewardChest> It(World); It; ++It)
+	{
+		ARelicRewardChest* Chest = *It;
+		if (!IsValid(Chest) || !Chest->RewardComponent || Chest->RewardComponent->bCollected)
+		{
+			continue;
+		}
+		const float Dist = FVector::Dist(OwnerActor->GetActorLocation(), Chest->GetActorLocation());
+		if (Dist < BestDist)
+		{
+			BestDist = Dist;
+			BestChest = Chest;
+		}
+	}
+
+	return BestChest && BestChest->RewardComponent ? BestChest->RewardComponent->TryCollectByActor(OwnerActor) : false;
 }
 
 void URelicPlayerRewardInventoryComponent::AddRewards(int32 InPotions, int32 InFood, int32 InMageScrolls, const FString& SourceLabel)
