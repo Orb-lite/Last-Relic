@@ -4,10 +4,10 @@
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
+#include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
@@ -1689,9 +1689,9 @@ ARelicRewardChest::ARelicRewardChest()
 	ChestMesh->SetupAttachment(ChestRoot);
 	ChestMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 
-	PickupTrigger = CreateDefaultSubobject<USphereComponent>(TEXT("PickupTrigger"));
+	PickupTrigger = CreateDefaultSubobject<UBoxComponent>(TEXT("PickupTrigger"));
 	PickupTrigger->SetupAttachment(ChestRoot);
-	PickupTrigger->InitSphereRadius(180.0f);
+	PickupTrigger->InitBoxExtent(FVector(180.0f, 180.0f, 180.0f));
 	PickupTrigger->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	PickupTrigger->SetCollisionResponseToAllChannels(ECR_Ignore);
 	PickupTrigger->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);

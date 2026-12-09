@@ -5,7 +5,7 @@
 #include "Components/ActorComponent.h"
 #include "RelicChestRewards.generated.h"
 
-class USphereComponent;
+class UBoxComponent;
 class UStaticMeshComponent;
 class UParticleSystem;
 class UParticleSystemComponent;
@@ -234,7 +234,7 @@ public:
 	UStaticMeshComponent* ChestMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Chest|Components")
-	USphereComponent* PickupTrigger;
+	UBoxComponent* PickupTrigger;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Chest|Components")
 	UParticleSystemComponent* IdleAuraComponent;
