@@ -134,7 +134,6 @@ private:
 	bool bPrevZoomOutDown = false;
 	float TimeUntilNextCapture = 0.0f;
 
-	bool IsRunningOnDesktopPlatform() const;
 	void EnsureFallbackWidgetTree();
 	void EnsureCaptureActor();
 	void UpdateCaptureTransform(APawn* PlayerPawn, bool bForceCapture);
@@ -311,6 +310,7 @@ private:
 	bool bTouchControlsVisible = false;
 	bool bManualTouchOverride = false;
 
+	bool IsRunningOnDesktopPlatform() const;
 	void EnsureFallbackWidgetTree();
 	void EnsurePlayerInventoryBound(APawn* PlayerPawn);
 	void SyncLiveCombatHUD(APawn* PlayerPawn, UWorld* World);
