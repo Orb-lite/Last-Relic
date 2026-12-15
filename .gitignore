@@ -791,3 +791,8 @@ Binaries/
 .aider.chat.history.md
 .aider.input.history
 .aider.tags.cache.v3/
+.aider*
+Tools/agent_logs/
+Tools/agent_state/
+Tools/agent_logs/
+Tools/agent_state/

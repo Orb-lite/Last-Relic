@@ -1,0 +1,979 @@
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                     01 · Overview, Registry & Game Modes
+
+
+
+
+    DIMPZ GAMES · ORIGINAL IP EDITION · WORLD OF VALDRIS
+
+
+    The Last Relic
+    Tactical TPS Battle Royale / Dark Medieval Action / PvPvE for 200 Players in
+    Unreal Engine 5. Two hundred souls descend upon Valdris beneath The Abyssal
+    Ash to claim The Iron Crown.
+
+
+
+
+    Figure 1: Key Art & Official Dimpz Games / Title Emblems
+
+
+
+  Match Scale                                5-Act Match Loop                       Gold Cap (Mastery)                           Engine & Replication
+
+  200 Players                                15–18 Minutes                          35% -> 50% @ Lv.100                          UE5 · 50–80m
+
+REGISTRY & TECHNICAL SPECIFICATION
+
+Work Identification Sheet
+
+   Work Title                       Valdris Chronicle: Last Relic (Episode I) The Last Relic
+   Studio & Contact                 Dimpz Games · isaacgestrada94@gmail.com · +52 33 1835 9421
+   Classification                   Literary Work / Master Video Game Design Document
+   Genre                            Tactical TPS Battle Royale / Dark Medieval Action / PvPvE
+   Scale & Modes                    200 Players (Oath Mode: Duos, Trios & Quads united with shared victory | Wanderer Mode: Solo 1 vs 199, single
+                                    survivor)
+
+   Target Engine                    Unreal Engine 5 (Replication Graph, Direct3D 12)
+   Filing Edition                   Original IP Edition · 2026-11-16
+
+
+01 · UNIVERSE, IDENTITY & GAME MODES
+
+The Cursed Continent of Valdris Oath & Wanderer Modes
+Across the cursed continent of Valdris, every blood moon unleashes The Abyssal Ash—an arcane storm born from the kingdom's ancient broken
+oath. No fixed classes or rigid bloodlines bind you: every player begins identically as a Warrior and forges their discipline through weapons and
+Ether Seals.
+
+
+
+
+   Oath Mode                                                                           Wanderer Mode
+   Duos, Trios & Quads Shared Squad Victory                                            Solo 1 vs 199 Sole Survivor
+   Duos, Trios, and Quads never split, have zero friendly fire, and claim              Extreme individual survival with zero alliances from the very first
+   victory togethercrowning team ranks by Kills, Assists, and Team                     second.
+   Healing Magic.
+                                                                                         Every combatant fights solely for themselves against 199 rival Warriors
+     During Acts I through III, a fallen squadmate respawns in 60 seconds as             and Valdris PvE wildlife.
+     long as at least 1 ally remains alive.
+                                                                                         Zero resurrection mechanics; heuristic telemetry flags and penalizes illicit
+     If all remaining teammates fall before the 60s timer completes, the entire          teaming.
+     squad is eliminated instantly.
+                                                                                         The only game mode where strictly 1 sole victor claims the Iron Crown in
+     Starting in Act IV (Black Bell), all respawns are permanently disabled for          the Throne Hall.
+     the rest of the match.
+
+     Post-match Coronation & Time Alive EXP: Kills, Assists, Team Healing
+     Magic, and Time Alive award EXP; top squadmate is crowned King, 2nd
+     Captain, 3rd Colonel, and last Sergeant.
+
+
+   Respawn: 60s in Acts IIII · No respawn from Act IV                                  Respawn: No respawn from match start
+   Win: Joint squad victory with Throne Hall Hierarchy (King, Captain,                 Win: 1 sole survivor in the Throne Hall
+   Colonel, Sergeant)
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                           Page 1
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                       02 · 5-Act Match Loop & Coronation Hierarchy
+
+02 · TACTICAL MATCH LIFECYCLE
+
+The 5-Act Match Loop & Black Bell Sudden Death
+
+   Act I — The Landfall                                                                                       0:00 4:00 | Survivors: 200 -> 130 | 60s Respawn Active
+   Insertion along the outer coasts and forests of Valdris. Rapid scavenging of basic stashes, Tier I monster hunts, and opening skirmishes.
+    - Everyone starts identically as a Warrior: traveler rags, iron knife, and 2 minor vials.
+    - Duos, Trios, and Quads stay united with a 60s respawn timer while 1+ ally survives.
+
+
+
+
+   Act II — The Hunt                                                                                           4:00 9:00 | Survivors: 130 -> 60 | 60s Respawn Active
+   First constriction of The Abyssal Ash. Sealed Altar-Chests (Epic) emerge guarded by spectral sentinels and Tier IIIII PvE beasts.
+    - PvPvE clashes around runic light beacons visible up to 70m when breaking Altar seals.
+    - Squad rotation from the Miasma Marshes and Forest of Spires toward the walled periphery.
+
+
+
+
+   Act III — The Siege                                                                                 9:00 14:00 | Survivors: 60 -> 16 | Final Act with 60s Respawn
+   Convergence inside The Citadel of Valdris. Vertical warfare across battlements, drawbridges, inner courtyards, and subterranean catacombs.
+    - Company clashes over the Citadel drawbridge using Bastion and Cataclysm Ether Seals.
+    - Raids into the Catacombs of the Nameless King for Ossuary Keys and Cursed Relics.
+
+
+
+
+   Act IV — The Black Bell                                                                          14:00 16:00 | Survivors: Last 16 Companies / 4 | NO RESPAWN
+   Toll of the Black Bell: all squadmate respawns are permanently disabled, the Catacombs seal shut, and the Ash Herald (Tier IV) spawns.
+    - Permanent death: every elimination is final in both Oath Mode and Wanderer Mode.
+    - Desperate ascent up the 3 sole escape stairways before subterranean sealing.
+
+
+
+
+   Act V — The Judgment                                                              16:00 Finale | Survivors: Throne Hall Finale | NO RESPAWN · Sudden Death
+   Decisive no-respawn showdown in the Throne Hall beneath The Abyssal Ash. The winning company enters the Coronation: top kills & impact claims
+   King, followed by Captain, Colonel, and Sergeant (or 1 sole King in Wanderer Mode).
+
+    - High-stakes Parry and Riposte duels (1.60x damage ignoring 35% armor) with endgame loadouts.
+    - Winning Squad Coronation: ranked by Kills, Assists, and Team Healing Magic (#1 King, #2 Captain, #3 Colonel, Last Sergeant).
+
+
+THRONE HALL VICTORY HONORS & PROGRESSION PAYOUT
+
+Winning Squad Coronation (King, Captain, Colonel, Sergeant) & Survival EXP
+When a squad wins in Oath Mode, team members are ranked by Squad_Score = (Kills * 100) + (Assists * 45) + floor(Team_Healing_HP / 25). Every
+minute alive awards +20 EXP, alongside Kills (+140), Assists (+65), and Squad Healing Magic (+1 EXP per 15 HP healed).
+
+
+
+   1ST IN SQUAD (TOP KILLS & SCORE)                                                             2ND IN SQUAD
+
+   King                                                     +35% Victory EXP                    Captain                                               +22% Victory EXP
+   Player on the winning team with the highest Eliminations (plus Assists &                     Second-highest contributor across Kills, Assists, and Squad Healing Magic.
+   Team Healing Magic weight).
+
+
+
+
+   3RD IN SQUAD                                                                                 4TH / LAST IN SQUAD
+
+   Colonel                                                  +15% Victory EXP                    Sergeant                                              +10% Victory EXP
+   Third-highest contributor across Kills, Assists, and Squad Healing Magic.                    Final member of the winning squadstill honored for Survival Time, Assists,
+                                                                                                and Support.
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                   Page 2
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                             03 · Decoupled Slots, Specializations & Loot Data
+
+03 · DECOUPLED PROGRESSION & COMBAT MASTERY
+
+Base Warrior, Unrelated Stat Data Slots vs. Cosmetic Slots
+
+  Base Designation & Separate Mastery Axes                          Logical Gear Data Slots (Stats & Synergies                       Cosmetic Slots & Dual Weapon Mastery
+                                                                    Only)                                                            Unlock
+  Every Warrior trains 3 isolated progression tracks:               2 Quick-Swap Weapons, 4 Armor Data Slots (Helm,                  All 90 Episode I skins live in independent Transmog
+  (1) Attack Type Level (Sword, Club, Axe, Distance,                Cuirass, Greaves, Boots), Shield/Off-hand, and 4                 Slots unrelated to gear stats. Buying a skin
+  Magic), (2) Defense Level, and (3) Standalone                     Vial Belt Slots strictly modify numerical Attack,                auto-masterizes its weapon to Max Weapon Attack
+  Weapon Mastery (0%100%), kept completely                          Defense, Block %, Affixes, and Build                             inside the separate Weapon Mastery track (without
+  separate from Attack Type and Defense levels.                     Synergiesnever altering your visible 3D mesh by                  altering Attack Type or Defense Level); earning that
+                                                                    default.                                                         Weapon Mastery organically unlocks the weapon
+                                                                                                                                     skin for free.
+
+
+
+
+  Sword Warrior                                                     Club Warrior                                                     Axe Warrior
+  Edge & Riposte Specialist                                         Crushing Shock Juggernaut                                        Brutal Cleave Vanguard
+  Warrior specialized in technical Parry duels, Riposte             Heavy blunt specialist built to shatter enemy guards,            Raw-impact brawler prioritizing the highest base
+  (1.60x), and rapid slashing combos.                               stagger squads, and crush heavy plating.                         per-hit weapon attack and relentless melee pressure.
+
+
+
+
+  Archer                                                            Wizard                                                           Druid
+  Dual Hand-Crossbow Marksman                                       Offensive Arcane Caster                                          Preservation & Ward Caster
+  Ranged Warrior wielding one rapid hand crossbow in                Warrior who channeled their mastery into destructive             Warrior who directed Magic Level toward
+  each hand (1 per hand) for twin volleys, high agility,            sorcery: high Magic Level and offensive Ether Seals.             preservation, squad healing, Miasma cleansing, and
+  and elevation control.                                                                                                             defensive barriers.
+
+
+
+
+5 QUALITY TIERS & LOOT ECONOMY
+
+Grey Common -> Royal Gold (35% Base · 50% Omni-Mastery Lv.100)
+
+  Rusted Forge                         Tempered Steel                          Astral Alchemy                         Cursed Relic                          Royal Vestige
+  Grey · Common                        Green · Upgrade                         Blue · Elemental                       Purple · Passives                     Gold · Unique
+  Baseline stats with no passive       +15% base stats and faster              Imbues weapons and armor with          Grants combat-altering passives       Unique legendary combat data
+  effects. Act I starting point.       stamina recovery rate.                  elemental affixes: Embers,             (lifesteal on executions, ethereal    per match granting maximum
+                                                                               Frost, Miasma, or Voltaic.             phase on dodge).                      stats, affixes, and ultimate
+
+
+
+
+  Container / Source                                                Grey        Green        Blue        Purple        Gold          Affix Rule
+
+
+  Common Chest / Rustic Stash                                       70%         25%          5%          0%            0%            No affixes or 1 minor secondary affix (+5%
+
+
+  Sealed Altar-Chest (Tier II)                                      10%         35%          40%         12%           3%            12 elemental affixes (Embers, Frost, Miasma,
+
+
+  Catacomb Vault (Tier III)                                         0%          10%          35%         41%           14%           23 major affixes + 1 rule-altering combat passive.
+
+
+  Ash Herald Spoils (Tier IV)                                       0%          0%           0%          65%           35%           3 maximum affixes + legendary passive or Royal
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                              Page 3
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                        03B · 45 Melee Logical Sets & Launch Skins
+
+03B · LOGICAL GEAR SETS (STATS) + 90 EPISODE I LAUNCH SKINS (VISUAL ONLY UNRELATED)
+
+Sword, Club & Axe Pure Stat Data Unlinked From Visual Skins
+
+  Sword Warrior (15 Progressive Sets · Sword Level)
+
+ #    Set Name                            Tier          Focus      Req (Lv/Mst/Def)   Atk / Arm+Shd (Blk)             Set Bonus / Perk
+
+ 01   Rustic Landfall Set                 Grey          Hybrid     Lv.1 / 1 / 1       18 Atk | 31 Def (28%)           +5% stamina regeneration while spr
+
+ 02   Shorewatch Sentinel Set             Grey          Defense    Lv.5 / 5 / 7       19 Atk | 48 Def (34%)           +8% shield stability when absorbin
+
+ 03   Wandering Duelist Set               Grey          Attack     Lv.10 / 10 / 8     26 Atk | 43 Def (31%)           +10% combo chain speed on slashing
+
+ 04   Tempered Watchman Set               Green         Defense    Lv.15 / 15 / 15    26 Atk | 64 Def (39%)           +15% stamina recovery and +120ms d
+
+ 05   Vanguard Blademaster Set            Green         Attack     Lv.22 / 22 / 18    33 Atk | 59 Def (35%)           +14% slashing damage in 3-hit comb
+
+ 06   Valdris Rampart Set                 Green         Defense    Lv.30 / 28 / 27    32 Atk | 81 Def (44%)           -12% incoming frontal physical dam
+
+ 07   Astral Voltaic Blade Set            Blue          Attack     Lv.38 / 36 / 30    39 Atk | 75 Def (40%)           Imbues every slash with Voltaic li
+
+ 08   Bridgeward Frost Set                Blue          Defense    Lv.46 / 44 / 41    38 Atk | 96 Def (48%)           Blocking attacks chills attackers
+
+ 09   Ember Captain Set                   Blue          Hybrid     Lv.55 / 52 / 45    44 Atk | 95 Def (46%)           +16% Riposte damage with Embers bu
+
+ 10   Cursed Silent Executioner Se        Purple        Attack     Lv.64 / 60 / 52    49 Atk | 99 Def (47%)           +22% damage against targets <40% H
+
+ 11   Obsidian Bastion Set                Purple        Defense    Lv.72 / 68 / 63    48 Atk | 120 Def (55%)          Successful blocks reflect 18% dama
+
+ 12   Fallen King Spectral Set            Purple        Hybrid     Lv.80 / 76 / 68    53 Atk | 119 Def (53%)          Turns ethereal for 0.4s on dodge;
+
+ 13   Vestige of the Iron Crown Se        Gold          Attack     Lv.88 / 82 / 74    58 Atk | 123 Def (54%)          1.60x Riposte ignores 45% armor an
+
+ 14   Vestige of the Eternal Senti        Gold          Defense    Lv.95 / 88 / 83    58 Atk | 144 Def (62%)          +18% crit mitigation and every Par
+
+ 15   Supreme Broken Oath Set             Gold          Hybrid     Lv.100 / 95 / 86   63 Atk | 143 Def (60%)          +20% slashing speed and grants an
+
+
+
+  Club Warrior (15 Progressive Sets · Club Level)
+
+ #    Set Name                            Tier          Focus      Req (Lv/Mst/Def)   Atk / Arm+Shd (Blk)             Set Bonus / Perk
+
+ 01   Militia Cudgel Set                  Grey          Attack     Lv.1 / 1 / 1       21 Atk | 34 Def (30%)           +8% heavy impact damage against le
+
+ 02   Rustic Reeve Set                    Grey          Defense    Lv.5 / 5 / 7       20 Atk | 55 Def (38%)           +15% knockback resistance while ke
+
+ 03   Initiate Bonebreaker Set            Grey          Hybrid     Lv.10 / 10 / 8     25 Atk | 54 Def (37%)           Each mace hit drains +12% extra st
+
+ 04   Watchman Hammer Set                 Green         Defense    Lv.15 / 15 / 15    27 Atk | 71 Def (43%)           +12% damage mitigation when blocki
+
+ 05   Skullcrusher Set                    Green         Attack     Lv.22 / 22 / 18    34 Atk | 66 Def (39%)           Heavy blows extend enemy stagger d
+
+ 06   Courtyard Warden Set                Green         Hybrid     Lv.30 / 28 / 24    35 Atk | 79 Def (44%)           Striking right after a successful
+
+ 07   Rampart Thunder Set                 Blue          Attack     Lv.38 / 36 / 30    40 Atk | 82 Def (44%)           Special attacks release a 3.5m Vol
+
+ 08   Glacial Bastion Set                 Blue          Defense    Lv.46 / 44 / 41    39 Atk | 103 Def (52%)          +22% Embers/Frost resistance and -
+
+ 09   Miasma Templar Set                  Blue          Hybrid     Lv.55 / 52 / 45    45 Atk | 102 Def (50%)          +30% resistance to Mire toxic wate
+
+ 10   Ossuary Nameless King Set           Purple        Attack     Lv.64 / 60 / 52    50 Atk | 106 Def (51%)          Shatters -25% enemy armor for 4s a
+
+ 11   Catacomb Colossus Set               Purple        Defense    Lv.72 / 68 / 63    49 Atk | 127 Def (59%)          Immune to light interrupts during
+
+ 12   Cursed Bellbearer Set               Purple        Hybrid     Lv.80 / 76 / 68    54 Atk | 126 Def (57%)          2.5m shockwave stun every 8s; shie
+
+ 13   Vestige of the Iron Titan Se        Gold          Defense    Lv.88 / 82 / 77    55 Atk | 143 Def (64%)          Reduces damage taken from behind b
+
+ 14   Vestige of the Realmcrusher         Gold          Attack     Lv.95 / 88 / 80    63 Atk | 138 Def (60%)          Every heavy impact ignores 40% arm
+
+ 15   Sovereign Fortress Set              Gold          Hybrid     Lv.100 / 95 / 86   64 Atk | 150 Def (64%)          +18% blunt damage vs shielded foes
+
+
+
+  Axe Warrior (15 Progressive Sets · Axe Level)
+
+ #    Set Name                            Tier          Focus      Req (Lv/Mst/Def)   Atk / Arm+Shd (Blk)             Set Bonus / Perk
+
+ 01   Coastal Chopper Set                 Grey          Attack     Lv.1 / 1 / 1       23 Atk | 25 Def (24%)           +10% raw cleave damage on the open
+
+ 02   Spires Feller Set                   Grey          Hybrid     Lv.5 / 5 / 4       24 Atk | 37 Def (28%)           +12% damage vs wooden barricades a
+
+ 03   Tribal Warden Set                   Grey          Defense    Lv.10 / 10 / 11    25 Atk | 54 Def (35%)           -20% incoming bleed duration and +
+
+ 04   Siege Woodsman Set                  Green         Attack     Lv.15 / 15 / 12    33 Atk | 49 Def (31%)           +18% bonus damage against enemy sh
+
+ 05   Trench Butcher Set                  Green         Attack     Lv.22 / 22 / 18    36 Atk | 57 Def (33%)           Heavy sweeping arcs apply stacking
+
+ 06   Iron Squire Set                     Green         Defense    Lv.30 / 28 / 27    35 Atk | 79 Def (42%)           +10% instant counter-chop trigger
+
+ 07   Forge-Ember Ravager Set             Blue          Attack     Lv.38 / 36 / 30    42 Atk | 73 Def (38%)           Every cleave leaves an Embers trai
+
+ 08   Frost Berserker Set                 Blue          Hybrid     Lv.46 / 44 / 38    43 Atk | 85 Def (42%)           Gain +3% axe damage per 10% missin
+
+ 09   Voltaic Defender Set                Blue          Defense    Lv.55 / 52 / 48    45 Atk | 102 Def (48%)          Reduces incoming heavy melee damag
+
+ 10   Abyssal Executioner Set             Purple        Attack     Lv.64 / 60 / 52    52 Atk | 97 Def (45%)           Special cleave hits for 1.45x dama
+
+ 11   Crimson Rampart Set                 Purple        Defense    Lv.72 / 68 / 63    51 Atk | 118 Def (53%)          Blocking drains 25 HP and reduces
+
+ 12   Oathbrothers Siege Set              Purple        Hybrid     Lv.80 / 76 / 68    56 Atk | 117 Def (51%)          +15% axe cleave near allies and -1
+
+ 13   Vestige of the Ash Herald Se        Gold          Attack     Lv.88 / 82 / 74    61 Atk | 121 Def (52%)          Impacts release a golden ash blast
+
+ 14   Vestige of the Warlord Set          Gold          Defense    Lv.95 / 88 / 83    61 Atk | 142 Def (60%)          Reduces all incoming critical dama
+
+ 15   Supreme Last Cleaver Set            Gold          Hybrid     Lv.100 / 95 / 86   66 Atk | 141 Def (58%)          +24% raw axe damage and restores 1
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                     Page 4
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                        03B · 45 Ranged & Arcane Logical Sets & Launch Skins
+
+03B · LOGICAL GEAR SETS (STATS) + 90 EPISODE I LAUNCH SKINS (VISUAL ONLY UNRELATED)
+
+Dual-Crossbow Archer (1/Hand), Wizard & Druid (Data vs. Visuals)
+
+  Archer (15 Progressive Sets · Distance Level)
+
+ #    Set Name                            Tier          Focus      Req (Lv/Mst/Def)   Atk / Arm+Shd (Blk)        Set Bonus / Perk
+
+ 01   Woodland Patrol Set                 Grey          Hybrid     Lv.1 / 1 / 1       19 Atk | 24 Def (20%)      Zero movement penalty while aiming
+
+ 02   Silent Hunter Set                   Grey          Attack     Lv.5 / 5 / 4       24 Atk | 28 Def (20%)      +10% bolt velocity when alternatin
+
+ 03   Palisade Lookout Set                Grey          Defense    Lv.10 / 10 / 11    23 Atk | 49 Def (29%)      -12% incoming projectile damage an
+
+ 04   Spires Tracker Set                  Green         Attack     Lv.15 / 15 / 12    31 Atk | 44 Def (25%)      +16% dual-crossbow reload speed an
+
+ 05   Agile Skirmisher Set                Green         Defense    Lv.22 / 22 / 21    30 Atk | 65 Def (33%)      Dodging costs 20% less stamina and
+
+ 06   Canopy Sentinel Set                 Green         Hybrid     Lv.30 / 28 / 24    35 Atk | 65 Def (32%)      +14% crossfire damage when firing
+
+ 07   Spires Voltaic Set                  Blue          Attack     Lv.38 / 36 / 30    40 Atk | 68 Def (32%)      Both hands fire electrified bolts
+
+ 08   Mire Miasma Set                     Blue          Defense    Lv.46 / 44 / 41    39 Atk | 89 Def (40%)      Partial Miasma pool immunity (-45%
+
+ 09   Frost Falcon Set                    Blue          Hybrid     Lv.55 / 52 / 45    45 Atk | 88 Def (38%)      Every third alternating volley chi
+
+ 10   Cursed Lethal Shadow Set            Purple        Attack     Lv.64 / 60 / 52    50 Atk | 92 Def (39%)      Synchronized charged shots pierce
+
+ 11   Ethereal Stalker Set                Purple        Defense    Lv.72 / 68 / 63    49 Atk | 113 Def (47%)     Phase ethereal on dodge (0.5s i-fr
+
+ 12   Siege Crossbowman Set               Purple        Hybrid     Lv.80 / 76 / 68    54 Atk | 112 Def (45%)     Twin volleys shred enemy tower shi
+
+ 13   Vestige of the Abyssal Wind         Gold          Attack     Lv.88 / 82 / 74    59 Atk | 116 Def (46%)     1.75x dual-bolt crits; every kill
+
+ 14   Vestige of the High Tower Wa        Gold          Defense    Lv.95 / 88 / 83    59 Atk | 137 Def (54%)     Golden bracer deflects 35% incomin
+
+ 15   Supreme Eye of the Crown Set        Gold          Hybrid     Lv.100 / 95 / 86   64 Atk | 136 Def (52%)     Marks hit targets (+15% squad dama
+
+
+
+  Wizard (15 Progressive Sets · Magic Level)
+
+ #    Set Name                            Tier          Focus      Req (Lv/Mst/Def)   Atk / Arm+Shd (Blk)        Set Bonus / Perk
+
+ 01   Wandering Acolyte Set               Grey          Attack     Lv.1 / 1 / 1       20 Atk | 21 Def (22%)      +8% starter spell damage and -5% E
+
+ 02   Ruin Scribe Set                     Grey          Defense    Lv.5 / 5 / 7       19 Atk | 42 Def (30%)      +12% out-of-combat Ether regenerat
+
+ 03   Ash Apprentice Set                  Grey          Hybrid     Lv.10 / 10 / 8     24 Atk | 41 Def (29%)      -10% channeling time on starter of
+
+ 04   Tempest Sorcerer Set                Green         Attack     Lv.15 / 15 / 12    30 Atk | 45 Def (29%)      +15% Seal of Storm damage and +1 a
+
+ 05   Ward Conjurer Set                   Green         Defense    Lv.22 / 22 / 21    29 Atk | 66 Def (37%)      Seal of Bastion gains +25% wall du
+
+ 06   Battle Scholar Set                  Green         Hybrid     Lv.30 / 28 / 24    34 Atk | 66 Def (36%)      Cast Ether Seals at full walk spee
+
+ 07   Astral Alchemy Set                  Blue          Attack     Lv.38 / 36 / 30    39 Atk | 69 Def (36%)      Infuses spells with Voltaic/Embers
+
+ 08   Arcane Gravity Set                  Blue          Defense    Lv.46 / 44 / 41    38 Atk | 90 Def (44%)      +20% Seal of Gravity radius and +1
+
+ 09   Fiery Cataclysm Set                 Blue          Attack     Lv.55 / 52 / 45    46 Atk | 85 Def (40%)      Seal of Cataclysm deals +22% damag
+
+ 10   Cursed Shadowlance Set              Purple        Attack     Lv.64 / 60 / 52    49 Atk | 93 Def (43%)      Seal of Execution ignores 35% armo
+
+ 11   Ethereal Archconjurer Set           Purple        Defense    Lv.72 / 68 / 63    48 Atk | 114 Def (51%)     Converts 20% incoming damage to Et
+
+ 12   Cursed Tempest Set                  Purple        Hybrid     Lv.80 / 76 / 68    53 Atk | 113 Def (49%)     -15% cooldown across all 3 equippe
+
+ 13   Vestige of the Archmagister         Gold          Attack     Lv.88 / 82 / 74    58 Atk | 117 Def (50%)     +28% damage on all offensive spell
+
+ 14   Vestige of the Astral Citade        Gold          Defense    Lv.95 / 88 / 83    58 Atk | 138 Def (58%)     Seal of Aegis absorbs +40% more da
+
+ 15   Supreme Lord of Ether Set           Gold          Hybrid     Lv.100 / 95 / 86   63 Atk | 137 Def (56%)     Every cast refunds 15% Ether after
+
+
+
+  Druid (15 Progressive Sets · Magic Level)
+
+ #    Set Name                            Tier          Focus      Req (Lv/Mst/Def)   Atk / Arm+Shd (Blk)        Set Bonus / Perk
+
+ 01   Coastal Herbalist Set               Grey          Defense    Lv.1 / 1 / 4       14 Atk | 39 Def (32%)      +12% healing potency on Vitality V
+
+ 02   Forest Wayfarer Set                 Grey          Hybrid     Lv.5 / 5 / 4       19 Atk | 38 Def (30%)      +15% poison resistance and +5% sta
+
+ 03   Rustic Thornweaver Set              Grey          Attack     Lv.10 / 10 / 8     24 Atk | 42 Def (31%)      +9% nature magic damage against un
+
+ 04   Spires Ranger-Druid Set             Green         Defense    Lv.15 / 15 / 15    24 Atk | 63 Def (39%)      Applied heals grant targets +10% t
+
+ 05   Mire Purifier Set                   Green         Defense    Lv.22 / 22 / 21    27 Atk | 71 Def (41%)      Cuts Miasma poison damage by 35% a
+
+ 06   Rootbound Shaman Set                Green         Attack     Lv.30 / 28 / 24    34 Atk | 67 Def (38%)      Seal of Gravity deals continuous n
+
+ 07   Astral Sap Set                      Blue          Defense    Lv.38 / 36 / 33    33 Atk | 87 Def (46%)      +22% Seal of Restoration output an
+
+ 08   White-Ash Sentinel Set              Blue          Hybrid     Lv.46 / 44 / 38    38 Atk | 86 Def (44%)      Seal of Bastion heals nearby allie
+
+ 09   Blighted Miasma Set                 Blue          Attack     Lv.55 / 52 / 45    44 Atk | 90 Def (44%)      Spells inflict corrosive Miasma (-
+
+ 10   Cursed Stolen-Life Set              Purple        Hybrid     Lv.64 / 60 / 52    45 Atk | 102 Def (49%)     18% of all magic damage dealt heal
+
+ 11   Undying Grove Guardian Set          Purple        Defense    Lv.72 / 68 / 63    46 Atk | 119 Def (55%)     +28% Seal of Aegis duration and -2
+
+ 12   Elderwood Wrath Set                 Purple        Attack     Lv.80 / 76 / 68    53 Atk | 114 Def (51%)     +20% control spell damage and shat
+
+ 13   Vestige of the White Tree Se        Gold          Defense    Lv.88 / 82 / 77    52 Atk | 135 Def (60%)     Seal of Restoration heals +35% in
+
+ 14   Vestige of the Verdant Tempe        Gold          Attack     Lv.95 / 88 / 80    60 Atk | 130 Def (56%)     +26% chain spell damage; Gravity f
+
+ 15   Supreme Custodian of Valdris        Gold          Hybrid     Lv.100 / 95 / 86   61 Atk | 142 Def (60%)     Projects a constant +12% armor squ
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                Page 5
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                        04 · 8 Ether Seals & 05 · PvE Difficulty Tiers
+
+04 · ARCANE MAGIC SYSTEM (3 EQUIPPABLE SLOTS)
+
+The 8 Ether Seals Direct Magic Level Scaling
+
+  Seal of Bastion (Ether Wall)                                                              Seal of Gravity (Abyssal Anchor)
+  Control & Terrain | 8s duration | 35 Ether                                                Control & Terrain | 6s duration | 40 Ether
+  Raises a solid arcane crystal wall for 8 seconds to seal fortress gates, block bolts,     Projects a ground gravity well slowing enemies by 60%+ and locking out
+  isolate targets, or create open-field cover. Durability scales with Magic Level.          movement skills. Radius and residual damage scale with Magic Level.
+
+
+
+
+  Seal of Execution (Shadow Lance)                                                          Seal of Cataclysm (Emberfall)
+  Offensive | 18s CD | 40 Ether                                                             Offensive | 24s CD | 45 Ether
+  Fires a concentrated dark-energy projectile scaled by Magic Level that pierces            Calls down an area firestorm detonation scaled by Magic Level to break stacked
+  armor; ideal for finishing weakened targets in 1v1 duels.                                 squad formations and destroy wooden barricades.
+
+
+
+
+  Seal of Storm (Voltaic Chain)                                                             Seal of Translation (Spectral Step)
+  Offensive | 20s CD | 35 Ether                                                             Mobility & Survival | 14s CD | 25 Ether
+  Unleashes a lightning arc scaled by Magic Level that chains between up to 3               Teleports the caster 8+ meters forward (bonus range from Magic Level) to blink
+  nearby enemies, punishing tightly grouped squads.                                         across low battlements, grates, or behind a rival.
+
+
+
+
+  Seal of Aegis (Ether Shroud)                                                              Seal of Restoration (Vital Pulse)
+  Mobility & Survival | 6s duration | 30 Ether                                              Mobility & Survival | 28s CD | 55 Ether
+  Wraps the user in an arcane barrier for 6 seconds whose absorption pool scales            Converts a large Ether charge into an emergency burst heal scaled directly by
+  with Magic Level, absorbing incoming hits by consuming Ether.                             Magic Level and General Level.
+
+
+
+
+05 · PVPVE MONSTER ECOSYSTEM (LV_AVG + 100 SCALING)
+
+4 PvE Difficulty Tiers & Drop Distributions
+
+   Difficulty I Low (Early Looting) (Acts III)                                                                           Drops: G 62% | Gr 30% | B 8% | P 0% | Gold 0%
+   Enemies: Valdris Marauders (Withered Mercenary 0.45x HP, Mire Leech 0.52x HP)
+   Mechanic: Camp Stash & Patrol Pack (fast 1.5s unsealed looting). | Wanderer: 1x HP (12 foes) · Oath: 1.4x HP (3-foe patrol)
+
+
+   PvP Alert: 25m (low audio footprint, no map ping) | Guaranteed: 12 starter gear pieces + 1 guaranteed Belt Vial.
+
+
+
+   Difficulty II Medium (Sealed Altar-Chest) (Acts IIIII)                                                               Drops: G 8% | Gr 30% | B 44% | P 15% | Gold 3%
+   Enemies: Spectral Guardians (Altar Sentinel 0.90x HP, Spires Watcher 0.75x HP)
+   Mechanic: Chest remains invulnerable until both guardians fall; 3.0s unseal channel. | Wanderer: 1x HP (2 guardians) · Oath: 1.75x HP (+1 Watcher)
+
+
+   PvP Alert: 70m (runic pillar of light visible on unseal) | Guaranteed: Altar-Chest guaranteed Astral Alchemy drop + 1 Ether Seal.
+
+
+
+   Difficulty III High (Catacomb Bosses) (Acts IIIV)                                                                    Drops: G 0% | Gr 5% | B 32% | P 49% | Gold 14%
+   Enemies: Horrors of the Nameless King (Ossuary Knight 1.80x HP, Catacomb Wyrm 2.20x HP)
+   Mechanic: Boss drops the Ossuary Key to unlock the 3-chest vault (4.5s channel). | Wanderer: 1x HP · Oath: 2.2x HP (enraged phase)
+
+
+   PvP Alert: 120m + Stairway Echo Ping | Guaranteed: Minimum 1 Cursed Relic (Purple) + 14% base Gold Tier (35% cap -> 50% if all Attack, Magic & Defense >= Lv.100).
+
+
+
+   Difficulty IV Extreme (Black Bell) (Acts IVV)                                                                         Drops: G 0% | Gr 0% | B 0% | P 78% | Gold 22%
+   Enemies: Herald of The Abyssal Ash (Black Bell Executioner 3.00x HP)
+   Mechanic: Instant direct drop on killing blow; Gold Tier scales up to 35% base cap, rising to 50% at All Masteries Lv.100+. | Wanderer: 1x HP · Oath: Duo 1.35x / Trio
+   1.75x / Quad 2.2x HP
+
+   PvP Alert: Global (permanent Citadel compass marker) | Guaranteed: Guaranteed Cursed Relic + 22% base Gold Tier (35% cap -> 50% w/ All Attack, Magic & Defense Lv.100+) + Vi
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                      Page 6
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                                     06 · Strategic Biomes & 07 · Server Math Formulas
+
+06 · WORLD DESIGN MULTI-LEVEL BATTLEFIELD
+
+The 4 Strategic Biomes of Valdris
+
+
+
+
+  The Citadel of Valdris                                                    Catacombs of the Nameless King                                    Miasma Marshes & Forest of Spires
+
+
+
+  The Citadel of Valdris                                                                                    The Miasma Marshes
+  Continent Center · Acts III, IV & V · Mass PvP Clashes & Tier IV                                          Western Flank · Acts III · Tier I Monsters & Toxic Pools
+  Three-tier fortress featuring battlements, drawbridges, inner courtyards, and linked                      Sunken hamlets linked by wooden catwalks above toxic waters; requires Purifying
+  basements; decisive stage of The Siege and The Judgment in the Throne Hall.                               Elixirs or Astral Alchemy boots to cross safely without poison DoT. Ideal for quiet
+  Ether Wall seals portcullises and bridges; the toll of the Black Bell locks the final ring                early looting (25m PvP noise radius) and choke-point ambushes on narrow
+
+
+
+
+  Catacombs of the Nameless King                                                                            The Forest of Spires
+  Underneath Valdris · Acts IIIV (Sealed in Act IV) · Tier III Bosses & 120m Echo                           Eastern Flank · Acts IIII · Tier II Guardians & Verticality
+  Torch-lit subterranean labyrinth housing Cursed Relics; forces squads to fight over                       Colossal ancient trees laced with lookout platforms and suspension bridgesbuilt for
+  the sole 3 escape stairways before the Abyssal Ash seals the depths. Slaying the                          vertical ambushes with Dual Hand Crossbows (1 per hand) and Seal of Translation.
+  Ossuary Knight or Wyrm awards the Ossuary Key for the 3-chest Vault (4.5s).                               Seal of Translation (8m+) chains leaps across tree canopies while Watchers guard
+
+
+
+
+07 · DETERMINISTIC SERVER SPECIFICATIONS
+
+Combat, Armor Mitigation, Coronation & Time Alive Math Formulas
+  Retroactive Damage Ledger EXP
+  EXP_Awarded = Base_EXP * (%_Damage_Share) * Delta Level_Factor
+  Delta Level Much Higher (+50 lv+): 1.50x2.50x · Higher (+21 to +49): 1.20x1.49x · Similar (-20 to +20): 1.00x · Lower (-21 or less): 0.15x0.60x.
+
+  Universal Vitality (Warrior HP Curve)
+  HP(Lv <= 8) = 150 + (Lv - 1) * 5                  |    HP(Lv >= 9) = 185 + (Lv - 8) * 10
+  Lv. 1 = 150 HP · Lv. 8 = 185 HP · Lv. 100 = 1,105 HP · Lv. 200 = 2,105 HP · Lv. 300 = 3,105 HP.
+
+  Ether Resource Pool
+  Max_Ether = 100 + 15 * (Lv - 1)
+  Scales linearly with effective level to sustain 3-Seal tactical spell rotations.
+
+  Weapon Damage by Attack Type, Separate Weapon Mastery & General Level
+  Net_Dmg = [(Weapon_Atk * (1 + Weapon_Mastery * 0.12)) * (1 + Attack_Type_Lv * 0.015) + General_Lv * 0.35] * Factor * 0.60 * (100 / (100 + Armor))
+  Attack_Type_Lv (Sword/Club/Axe/Distance) and Defense_Level are earned strictly in combat. Separate Weapon_Mastery (0.001.00) auto-maxes to 1.00 (Max Weapon Attack) on Skin purchase or
+
+  Spell Output & Healing Power (Magic Level)
+  Spell_Power = [Spell_Base * (1 + Magic_Level * 0.018) + General_Lv * 0.45] * (100 / (100 + Armor))
+  All spells (Ether Seals, Runes, and Astral Scepters) scale directly with Magic Level and General Level.
+
+  Armor, Shield & Defense Level Mitigation
+  Effective_Armor = (Armor_Def + Shield_Def) * (1 + Defense_Level * 0.014)                               |    Mitigation = Armor / (100 + Armor)
+  Every shield block or absorbed hit grants Defense EXP. Shields add active block reduction (25%68%) boosted by Defense Level.
+
+  Vial Belt Recovery
+  Total_Recovery = Vial_Base + (Lv * Vial_Multiplier)
+  1.0s shared cooldown across Belt Vials with a 0.8s consumption channel.
+
+  Winning Squad Coronation Score (King / Captain / Colonel / Sergeant)
+  Squad_Score = (Kills * 100) + (Assists * 45) + floor(Team_Healing_HP / 25)
+  Orders the winning squad: #1 is crowned King, #2 Captain, #3 Colonel, and Last/4th Sergeant. Assists & Team Healing Magic count alongside Kills.
+
+  Match EXP & Omni-Mastery Gold Loot Cap (35% -> 50%)
+  Match_EXP = [(Kills * 140) + (Assists * 65) + (Healing / 15) + (Min * 20)] * (1 + Rank)                                     |     Gold_Cap = 50% if All_Atk & Mag & Def >= 100 else 35%
+  Reaching Lv.100+ organically in ALL Attack Types (Sword, Club, Axe, Distance), Magic, and Defense elevates the Gold Tier drop cap from 35% to 50%. Every minute alive awards +20 EXP.
+
+  Fair-Match Power Matchmaking (Zero Store Advantage)
+  MM_Index = 0.55*GenLv + 0.45*TopAtk + 0.35*DefLv + 0.25*WeaponMastery% + (Omni100 ? 35 : 0)                               |    Oath Anchor = Max_Squad_MM
+  Matchmaking includes Weapon Mastery % & Omni-Lv.100 status. Buying a skin (100% Weapon Mastery) or reaching 50% Gold Cap places you vs. equally maxed opponents (±15 band, anti-smurf
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                                      Page 7
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                         07B · Balance Tables & 08 · UE5 Architecture
+
+07B · VERIFIED BALANCE TELEMETRY TABLES
+
+Ether Runes, Signature Weapons & Belt Potions
+WEAPONS BALANCE TABLE (BY MASTERY SKILL)
+
+  Weapon Name                                  Skill                        Tier     Atk     Light Attack    Special Attack
+
+  Abyssal Executioner Axe                      Axe Level                    Tier S   50      1.04x / 1.02s   1.45x / 5.2s (Cleave -20% Armor)
+
+  Executioner Greatsword                       Sword Level                  Tier S   48      1.00x / 0.95s   1.35x / 4.5s (Riposte 1.60x -35% Armor)
+
+  Ossuary War Mace                             Club Level                   Tier S   46      0.96x / 0.90s   1.40x / 5.0s (Guard Break -25% Armor)
+
+  Dual Voltaic Crossbows (1/hand)              Distance Level               Tier S   42      0.88x / 0.75s   1.50x / 6s (Twin Burst -15% Spd)
+
+  Double Siege Axe                             Axe Level                    Tier A   41      0.90x / 0.85s   1.32x / 5.5s (Sweeping Arc)
+
+  Astral Ash Scepter                           Magic Level                  Tier A   40      0.78x / 0.80s   1.20x / 8s (4m Arcane Knockback)
+
+  Siege Warhammer                              Club Level                   Tier A   39      0.85x / 0.85s   1.28x / 6s (0.8s Stagger)
+
+  Bastard Sword & Shield                       Sword Level                  Tier A   38      0.82x / 0.65s   1.15x / 5.5s (0.6s Stagger)
+
+  Dual Catacomb Daggers                        Sword Level                  Tier B   34      0.64x / 0.45s   1.30x / 7s (+20% vs <35% HP)
+
+  Dual Rustic Crossbows (1/hand)               Distance Level               Tier C   22      0.72x / 0.60s   1.05x / 4s (Twin Bolt + 2s Bleed)
+
+
+ETHER RUNES & SEALS BALANCE TABLE (MAGIC LEVEL SCALING)
+
+  Rune / Seal                              Tier              Requirement                   Scaling / ML      Power @ ML 100                Cost / Cooldown
+
+  Execution Rune                           Tier S            Lv. 40 / ML 35                +0.77 / ML        194 dmg                       40 Ether / 18s CD
+
+  Intense Healing Rune                     Tier S            Lv. 20 / ML 20                +0.81 / ML        216 heal                      30 Ether / 12s CD
+
+  Seal of Aegis                            Tier S            Lv. 50 / ML 40                +3.20 / ML        663 shield                    30 Ether / 26s CD
+
+  Seal of Translation                      Tier S            Lv. 1 / ML 1                  +0.01m / ML       9.9m range                    25 Ether / 14s CD
+
+  Seal of Restoration                      Tier A            Lv. 60 / ML 45                +2.20 / ML        384 heal                      55 Ether / 28s CD
+
+  Cataclysm Rune                           Tier A            Lv. 35 / ML 30                +0.63 / ML        159 dmg                       45 Ether / 24s CD
+
+  Voltaic Rune                             Tier A            Lv. 25 / ML 25                +0.55 / ML        138 dmg                       35 Ether / 20s CD
+
+  Squad Regen Rune                         Tier A            Lv. 30 / ML 28                +1.75 / ML        401 heal                      45 Ether / 22s CD
+
+  Abyssal Rupture Seal                     Tier A            Lv. 45 / ML 35                +0.40 / ML        121 dmg                       30 Ether / 16s CD
+
+
+VIAL BELT POTIONS & ELIXIRS (KEYS 1-4)
+
+  Elixir / Vial                                     Tier               Req Lv              Scaling / Lv      Effect (Lv 100 / 200)               CD / Cast
+
+  Master Crimson Elixir                             Tier S             Lv. 120             +1.85 / lv        405 / 590 HP                        1.0s CD / 0.8s Cast
+
+  Anti-Miasma Purifying Elixir                      Tier S             Lv. 1               +0.60 / lv        200 / 260 HP (4s HoT)               1.0s CD / 0.8s Cast
+
+  Tempered Crimson Vial                             Tier A             Lv. 50              +1.10 / lv        250 / 360 HP                        1.0s CD / 0.8s Cast
+
+  Concentrated Ether Vial                           Tier A             Lv. 1               +1.25 / lv        215 / 340 Ether                     1.0s CD / 0.8s Cast
+
+  Starter Minor Crimson Vial                        Tier B             Lv. 1               +0.50 / lv        130 / 180 HP                        1.0s CD / 0.8s Cast
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                           Page 8
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                 08 · Decoupled Gear, Combat Integrity & Live-Ops
+
+08 · DECOUPLED MODULAR ARCHITECTURE & LIVE-OPS (EPISODE I)
+
+Logical Gear Data vs. Launch Cosmetic Skins Zero Pay-to-Win
+
+   PILLAR A · STATS VS. VISUALS · ISOLATED WEAPON MASTERY VS. ATTACK TYPE & DEFENSE
+
+   Decoupled Modular Progression & 3 Separate Mastery Axes
+   Valdris Chronicle: Last Relic (Episode I) decouples in-match Logical Gear Data from independent Cosmetic Slots (the 90 launch 3D skins) and isolates a dedicated
+   Weapon Mastery track completely separate from Attack Type Level and Defense Level.
+    - Logical Gear vs. Launch Skins: Equipped gear modifies numerical Attack, Defense, Block %, and affixes onlyleaving your 3D mesh unchanged. The 90 3D designs serve
+    independently as Episode I Launch Cosmetic Skins with zero stat binding.
+
+    - Separate Weapon Mastery Track: Every weapon features a standalone Weapon Mastery gauge strictly isolated from Attack Type Level (Sword/Club/Axe/Distance/Magic)
+    and Defense Level.
+
+    - Dual Unlock Symmetry: Purchasing a weapon skin immediately masterizes that weapons separate Weapon Mastery to 100% Max Weapon Attack (without modifying Attack
+    Type or Defense Level); completing that Weapon Mastery organically unlocks the weapons Cosmetic Skin for free.
+
+
+
+
+   PILLAR B · VISUAL MESH OVERRIDE VS. INVARIANT HITBOXES & FRAME DATA
+
+   Technical Architecture & Tactical Combat Precision
+   To safeguard high-precision PvPvE duels across 200 concurrent Warriors in Unreal Engine 5, Skins alter client visuals only and Weapon Mastery remains strictly
+   capped at each weapons canonical organic ceiling.
+    - Rendering-Only Overrides: Equipped skins swap only Modular Skeletal Mesh components, PBR material instances, textures, and non-intrusive GPU Niagara VFX trails.
+
+    - Locked Collision & Frame Data: Canonical Hitboxes, Hurtboxes, swing arc geometry, active Parry windows, Riposte recovery timings, and Dodge Invulnerability Frames
+    (i-Frames) remain 100% invariant and server-authoritative.
+
+    - Bounded Parity & Fair-Match Matchmaking: Whenever a Skin auto-maxes Weapon Mastery to 100% (or a Warrior unlocks Omni-Lv.100s 50% Gold Cap), Server
+    Matchmaking updates their Combat Power Indexpairing them strictly with equivalent-power opponents inside tight Lv_avg lobbies.
+
+
+
+
+   PILLAR C · POWER-WEIGHTED LOBBY PARITY + DIRECT SKIN STOREFRONT
+
+   Ethical Monetization & Fair-Match Live-Ops
+   True Zero Pay-to-Win requires Fair-Match Matchmaking: any purchased Skin granting 100% Separate Weapon Mastery immediately queues that Warrior into
+   Mastered Brackets alongside equal-power organic players, while Attack Type, Defense Level, and Anti-Smurf squad anchoring protect every lobby.
+    - Fair-Match Bracket Isolation: MM_Index weighs General Level, Attack/Defense Levels, active Weapon Mastery %, and Omni-Lv.100 50%-cap statuspreventing maxed
+    veterans or skin-mastered buyers from facing unmastered newcomers.
+
+    - Anti-Smurf Oath Squad Anchor: In Oath Mode (Duos/Trios/Quads), matchmaking anchors to the highest-rated squadmate so veterans cannot smurf into beginner lobbies.
+
+    - Protected Progression & Multi-Episode Scale: Attack Type Level, Defense Level, and the 50% Omni-Lv.100 Gold Cap remain strictly non-purchasable across Episode I and
+    future Valdris Chronicle Episodes.
+
+
+
+
+UNREAL ENGINE 5 NETWORKING & AUTHORITATIVE SECURITY
+
+Replication Graph, Canonical Hitboxes & Multi-Layer Anti-Cheat
+
+  Replication Graph & Spatial Relevancy (5080m)                                             Fair-Match Server Authority & 3-Track Mastery Ledger
+
+  High-frequency replication for parry frames, dual-crossbow bolts, and Ether Seals         Server authority enforces power-weighted MM_Index lobby brackets (matching
+  inside a 5080m combat radius, conserving bandwidth across the rest of the                 Weapon Mastery %, Attack Type, Defense Level & 35%/50% Gold Cap parity),
+  200-player map.                                                                           anti-smurf Oath squad anchoring, Lv_avg + 100 PvE scaling, and Coronation.
+
+
+
+
+  Decoupled Cosmetic Mesh Swapping & Canonical Frame Data                                   Multi-Layer Anti-Cheat Defense
+
+  Cosmetic Skins swap Modular Skeletal Meshes, PBR materials, textures, and                 Kernel-level memory/DLL injection shielding, server-side anti-ESP occlusion culling
+  non-intrusive Niagara VFX via independent Transmog Slotswhile Hitboxes,                   (hidden foes, bosses, and sealed chests never replicate without valid LOS),
+  Hurtboxes, Animation Timings, and Invulnerability Frames remain 100% locked               speed/dupe physics validation, and heuristic auto-parry (<80ms) & solo teaming
+  and unaffected.                                                                           telemetry.
+
+
+
+
+  STUDIO & ORIGINAL IP:          Dimpz Games | isaacgestrada94@gmail.com | +52 33 1835 9421 | https://github.com/Orb-lite/Game-Design-document
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                     Page 9
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                         09 · Limited-Time Holiday Loot Events & Reactive Skins
+
+SEASONAL LIVE-OPS & HOLIDAY EVENTS
+
+Limited-Time Holiday Loot Events (1-2w) Inside Full-Season Worlds
+Valdris Chronicle cleanly separates Full-Season Environmental Storms (transforming lighting, skybox & hazards across the entire Winter, Summer, or Spring/Autumn
+season with zero map rebuilds) from Limited-Time Holiday Loot Events (running strictly 12 weeks on marked dates):
+
+
+
+
+  HALLOWEEN LOOT · 1 WEEK | Oct 25 Nov 1 · 1 Entry / 24h MIDWINTER LOOT · 2 WEEKS | Dec 24 Jan 7 · 1 Entry / 24h SUMMER LOOT · 1 WEEK | Jun 21 Jun 28 · June Summer Kickoff
+
+  Night of the Hollow Bell (Wish or Threat)                        Dark Santa's Wish                                                  Solar-Ash Reckoning
+  A giant blood-orange harvest moon hangs above Valdris            Framed inside the all-winter snowbound Citadel blizzard,           Kicking off inside the all-summer Scorching Heat Storm,
+  while wrought-iron jack-o-lantern braziers line Citadel          crimson-iron Yule banners and Dark Santa altars spawn              Solar Eclipse shrines ignite duel bounties across parched
+  drawbridges inside Autumns baseline Miasma haze.                 strictly for the 2-week Christmas & New Year loot run.             Citadel flagstones for one high-intensity opening week.
+
+
+
+  Twist: Pre-match Wish or Threat loot ritual (1 week only):       Twist: During this 2-week loot window, players lock in a           Twist: 1-week Summer opening loot contract: Solar Eclipse
+  fight normally for a Gold-Tier set (Spectral Harvester Plate /   desired Gold-Tier set via the Wish UI and defeat Dark              Altars fuel Ash-Guardian gauntlets for direct Solstice Skin
+  Hollow Executioner Cloak) or accept a Threat curse for an        Santa inside the winter storm; defeat triggers a 24-hour           progression while the Heat Storm remains active all
+  exclusive Cursed VFX / Ether Seal.                               personal cooldown.                                                 summer.
+
+
+
+
+  Reward: Gold-Tier Halloween Set + Optional Threat                Reward: Chosen Gold-Tier Set + Instant Social Hub                  Reward: Sun-Baked Eclipse Sentinel Set (Solar Gold
+  Cursed VFX / Ether Seal                                          Showcase (Frostbound Hearth-Breaker)                               Plate & Dual Hand Crossbows)
+
+
+
+
+CLIMATE-REACTIVE SEASONAL EVENT SKINS
+Limited-time cosmetics earned during Holiday Events feature lightweight UE5 Material Parameter Collections that react dynamically to the active match stormmaximizing visual
+cohesion while keeping canonical hitboxes and combat timing 100% untouched.
+
+
+
+
+  HALLOWEEN · NIGHT OF THE HOLLOW BELL                             WINTER · DARK SANTA'S WISH EVENT                                   SUMMER · SOLAR-ASH RECKONING EVENT
+
+  Hollow Lantern Warden Set                                        Frostbound Hearth-Breaker Set                                      Sun-Baked Eclipse Sentinel Set
+  Carved iron jack-o-lantern skull visor and jagged                Blackened gothic wrought iron layered with                         Tarnished eclipse gold and scorched obsidian armor
+  blackened plate housing a spirit-lit ribcage. Inside Autumns     wolf-fur-trimmed crimson wool. Inside Winters Glacial Ice          wielding Dual Hand Crossbows (1 per hand). Under
+  Toxic Miasma Gas, emerald-violet soul flames and blade           Storm, rime frost crystals and glacial rune-glow intensify         Summers Scorching Heat Storm, engraved solar veins
+  runes surge brighter.                                            across pauldrons and axe edges.                                    ignite with live ember trails and rising cinders.
+
+
+
+
+  Reactive Under Toxic Miasma Gas                                  Reactive Under Glacial Ice Storm                                   Reactive Under Scorching Heat Storm
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                                    Page 10
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                                  10 · Full-Season World Storms & Timed Loot Rituals
+
+FULL-SEASON ENVIRONMENT SCENARIOS (ALL WINTER / SUMMER / SPRING-AUTUMN)
+
+4-Season Dynamic Storm & World Cycle
+Valdris Chronicle cleanly separates Full-Season Environmental Storms (transforming lighting, skybox & hazards across the entire Winter, Summer, or
+Spring/Autumn season with zero map rebuilds) from Limited-Time Holiday Loot Events (running strictly 12 weeks on marked dates):
+
+
+
+
+  SPRING & AUTUMN (FULL SEASONS)                                          WINTER (ENTIRE SEASON)                                             SUMMER (ENTIRE SEASON)
+
+  Toxic Miasma Gas (Baseline)                                             Glacial Ice Storm                                                  Scorching Heat Storm
+  Active throughout all of Spring and Autumnthe signature                 Active across the entire Winter seasonthe toxic gas                Active across the entire Summer seasonthe
+  Valdris zone hazard rolls out of the Miasma Marshes                     gives way to a lethal sub-zero blizzard bringing howling           encroaching zone transforms into a blistering heatwave
+  with choking green-violet spores and low-visibility                     frost winds, freezing screen vignettes, and snow-dusted            and ember-ash tempest featuring heat-haze distortion
+  tension.                                                                Citadel architecture all winter long.                              and dried-earth lighting.
+
+
+
+
+  UE5 Volumetric Exponential Height Fog + modular                         World-aligned snow/ice shader mask + Sub-Zero                      Refractive heat-haze post-process material + Scorched
+  emerald-violet Niagara spore ribbons.                                   Blizzard Niagara VFX & Frost Vignette post-process.                Directional Sun preset & ember-ash Niagara swirl.
+
+
+  Hosts 1-Week Halloween Loot Event (Oct 25 Nov 1)                        Hosts 2-Week Dark Santa's Wish Loot Event (Dec 24 Jan 7)           Hosts 1-Week Solar-Ash Reckoning Loot Event (Jun 21 Jun
+                                                                                                                                             28)
+
+
+
+
+   ART PIPELINE & RETENTION STRATEGY
+
+   Why This Works for Production & Live-Ops
+   Persistent Full-Season Storm environments keep Valdris visually transformed for months via modular UE5 Niagara VFX & shaders, while short 12 week
+   Holiday Loot Events concentrate player urgency without map rebuilds.
+
+
+
+      Partner Art Studio Advantage                                                                         Publisher Retention Driver
+      Zero map geometry rebuilds across seasonsone master world shifts atmosphere for                      Full-season weather resets sustain quarterly visual freshness, while timed 12 week
+      3-month stretches via reusable shader layers, volumetric fog profiles, and modular                   holiday loot windows drive FOMO spikes, lapsed-player reactivation, and
+      Niagara emitters.                                                                                    streamable rituals.
+
+
+
+
+   24/7 QUEUE | MARKED LOOT DATES ONLY (1W HALLOWEEN · 2W DEC 24-JAN 7) | 1 ENTRY / 24H
+
+   Limited-Time Loot Lineup: 1 Attempt Every 24 Hours (Zero Pay-to-Win)
+   While each seasonal weather scenario lasts the entire quarter, these marquee Loot Events open exclusively during their marked calendar dates on an Always-Open 24/7 Queue
+   with a strict 1-Entry-Per-24h Personal Cooldown:
+
+
+
+      Halloween Wish or Threat                                                                             Midwinter Dark Santa's Wish
+      Loot Event Window · 1 Week Only (Oct 25 Nov 1)                                                       Loot Event Window · 2 Weeks Only (Dec 24 Jan 7)
+
+      WISH (STANDARD RULES):                                                                               Players lock in their desired Gold-Tier cosmetic set via the pre-match Wish UI and enter
+                                                                                                           the full-winter snow arena during the 2-week Christmas & New Year loot window to defeat
+      Pick your target Halloween Gold-Tier cosmetic set (e.g., Spectral Harvester Plate or Hollow
+      Executioner Cloak) and fight under standard rules to claim it on victory.                            the Dark Santa encounter. Winners claim their selected set immediately to showcase in
+                                                                                                           the Social Hub; losers wait 24 hours for their next attempt.
+
+
+      THREAT (CURSED STAKES / +VFX VARIANT):                                                               - Loot Contract Window: Strictly 2 weeks (Christmas & New Year through Jan 7) inside the
+      Voluntarily accept a match-wide curse (such as cursed blood-fog, disabled radar, enraged             full-winter storm.
+      World Boss, or public bounty mark). Triumphing under Threat awards the chosen Gold-Tier
+      set plus an exclusive Cursed VFX / Ether Seal variantwhile defeat locks the player out for 24        - Pre-Match Wish UI: Lock in your target Gold-Tier Winter set before queuing.
+      hours.                                                                                               - Victory & Cooldown Rule: Instant unlock & Social Hub showcase on win; 24-hour lockout
+                                                                                                           on defeat.
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                                          Page 11
+THE LAST RELIC | MASTER DESIGN DOCUMENT                                                                                              11 · Commercial Co-Pitching & Studio Alliance Model
+
+COMMERCIAL PACKAGING · PUBLISHER CO-PITCHING BLUEPRINT
+
+Co-Pitching & Studio Alliance Model
+Engineered as a publisher-ready commercial package rather than an unverified megaproject. Phase 1 isolates a high-impact 1015 minute Vertical Slice so partner
+art studios capture an 1824 month funded production contract with zero upfront cash outlay.
+
+
+
+  Phase 1 Studio Window                              Target Publisher Deal                               Vertical Slice Cut                                 Milestone Status
+
+  23 Months (In-Kind Art)                            1824 Mo Funded Production                           1015 Min Playable Demo                             UE5 Combat Loop Active
+
+DIVISION OF LABOR (PHASE 1 — VERTICAL SLICE)
+
+  $0 UPFRONT STUDIO COST                                                                                   IN-KIND INVESTMENT (PHASE 1)
+
+  Creator & Technical Lead Contribution (Phase 1)                                                          Art & Co-Development Studio Contribution
+  Core UE5 gameplay engineering, scalable multiplayer foundation, deterministic                            Focused 23 month visual execution solely on the locked Vertical Slice scopenever
+  combat/loot math, and full publisher documentation delivered at zero upfront studio                      speculative full-map Battle Royale assets.
+
+   - Core Gameplay & Combat Programming: Directional melee, tight Parry/Riposte windows,                   - Cohesive Dark Medieval Fantasy Art Direction, shaders, and lighting mood.
+   Dual Hand Crossbows, hit-stop, and responsive enemy/boss AI.
+                                                                                                           - 1 complete playable Vertical Slice environment taken from graybox blockout to final PBR
+   - Scalable Multiplayer Foundation: Server-authoritative combat architecture in UE5 built for            art.
+   small-squad co-op / PvP testing in Phase 1, designed to scale up to large-scale modes
+   (Siege & 200-player Battle Royale via Replication Graph) during full production.                        - 23 fully modeled, rigged, and animated characters/enemies + production UI/UX HUD
+                                                                                                           pass + 6090s Publisher Pitch Trailer.
+   - Systems & Commercial Documentation: Deterministic combat/loot math, decoupled
+   Gear/Skin economy, Full GDD, and Publisher Pitch Deck.
+
+
+
+
+   STUDIO VALUE PROPOSITION & COMMERCIAL RETURN
+
+   Why Investing 23 Months Locks In an 1824 Month Production Contract
+   Once the Vertical Slice closes publisher financing, the partner studio transitions immediately from co-pitching partner into the Official Full-Production Vendoreliminating speculative
+   business risk.
+
+   Official Commercial Production Vendor                             Revenue Share or IP Co-Ownership                                 Asymmetric Studio ROI
+   The studio bills its standard commercial production rates         In addition to commercial production fees, the founding art      Risking 23 months of focused Vertical Slice art to lock in 1824
+   directly out of the publishers funded development budget for      partner secures a negotiated Rev-Share percentage or             months of guaranteed publisher cashflow plus long-term
+   the full 1824 month roadmap.                                      co-ownership stake in the Valdris Chronicle IP.                  live-ops upside.
+
+
+
+
+TESTING & SCALING ROADMAP
+
+  MILESTONE 0                                                          MILESTONE 1                                                         MILESTONE 2
+  Current / Pre-Studio                                                 Phase 1 Vertical Slice (23 Mo)                                      Full Production Publisher Funded
+  Single-player / local graybox combat prototype proving               Full visual polish with partner studio + small-scale                Progressive scaling of lobby concurrency, Replication
+  core game feel (Catacombs arena + Black Bell                         multiplayer stress testing (24 player Co-op / PvP) to               Graph optimization, dedicated server infrastructure, and
+  Executioner mechanics).                                              validate netcode responsiveness for the Publisher Pitch.            rollout of large-scale modes (Siege Battles & 200-player
+                                                                                                                                           Battle Royale) toward final build.
+
+
+
+
+STRICT VERTICAL SLICE SCOPE CUT (1015 MINUTE PUBLISHER DEMO)
+
+  1 ENVIRONMENT                                                        2 COMBAT STYLES                                                     1 SIGNATURE BOSS
+
+  Catacombs of the Nameless King                                       Sword & Shield vs. Dual Hand Crossbows                              Black Bell Executioner
+  Single high-contrast torchlit crypt arena & vault                    Proves both tactical close-quarters Parry/Riposte + Shield          Full boss encounter with clear attack telegraphs, poise
+  junctioncompact enough for AAA lighting polish within 68             Block and high-mobility ranged Dual Crossbow (1 per                 break windows, and climax reward drop to close the 1015
+  weeks.                                                               hand) + Ether Seal spacing.                                         minute publisher demo.
+
+
+
+
+   CURRENT TECHNICAL STATUS (PLAYABLE PROTOTYPE)
+   - Core Combat Loop Functional: Directional melee, Parry/Riposte timing, Dual Crossbow spacing, and base boss AI behaviors are implemented in UE5.
+
+   - Iterative Netcode Approach: Built on a clean server-authoritative foundation tested periodically in controlled builds before scaling concurrency in full production.
+
+
+
+
+Dimpz Games · Original IP Edition · World of Valdris · Unreal Engine 5                                                                                                                          Page 12
+
