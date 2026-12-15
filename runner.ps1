@@ -56,7 +56,7 @@ function Invoke-Compile {
     return $false
 }
 function Invoke-Agent($taskFile) {
-    aider --model ollama_chat/qwen2.5-coder:7b --yes-always --no-suggest-shell-commands --no-detect-urls --no-check-update --no-analytics --message-file $taskFile
+    aider --model ollama_chat/qwen2.5-coder:7b --edit-format diff --yes-always --no-suggest-shell-commands --no-detect-urls --no-check-update --no-analytics --message-file $taskFile
 }
 $tasks = Get-ChildItem $TasksDir -Filter *.md | Sort-Object Name
 $done = 0
