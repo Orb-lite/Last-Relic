@@ -52,9 +52,12 @@ enum class EValdrisLogicalSlot : uint8
 	Greaves			UMETA(DisplayName = "Greaves"),
 	Boots			UMETA(DisplayName = "Boots"),
 	VialBelt		UMETA(DisplayName = "Vial Belt"),
-	EtherSeal		UMETA(DisplayName = "Ether Seal")
-};
 
+	EtherSeal		UMETA(DisplayName = "Ether Seal"),
+	Shoulders		UMETA(DisplayName = "Shoulders"),
+	Gauntlets		UMETA(DisplayName = "Gauntlets"),
+	Cape			UMETA(DisplayName = "Cape")
+};
 UENUM(BlueprintType)
 enum class EValdrisEtherSealType : uint8
 {

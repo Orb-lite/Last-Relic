@@ -1,5 +1,6 @@
 #include "RelicChestRewards.h"
 #include "ValdrisHUDWidget.h"
+#include "ValdrisInventoryComponent.h"
 
 #include "Animation/AnimInstance.h"
 #include "Animation/AnimMontage.h"
@@ -676,6 +677,14 @@ float FRelicRewardHelpers::ComputePlayerSwordDamage(AActor* PlayerActor)
 		return 95.0f;
 	}
 
+	if (const UValdrisInventoryComponent* GearInventory = PlayerActor->FindComponentByClass<UValdrisInventoryComponent>())
+	{
+		if (GearInventory->GetActiveWeapon().IsValidItem())
+		{
+			return GearInventory->GetCurrentNetDamagePreview(0.0f);
+		}
+	}
+
 	AActor* SwordActor = RelicRewardsInternal::FindAttachedSwordActor(PlayerActor);
 
 	const int32 PlayerLevel = RelicRewardsInternal::ResolveValidPlayerLevel(PlayerActor);
@@ -827,15 +836,21 @@ bool FRelicRewardHelpers::ApplyDamageToTargetActor(AActor* Target, float RawDama
 
 	const float HealthBefore = GetTargetCurrentHealth(Target);
 	const float MaxHealth = GetTargetMaxHealth(Target);
+	float DamageAfterArmor = RawDamage;
+	if (const UValdrisInventoryComponent* GearInventory = Target->FindComponentByClass<UValdrisInventoryComponent>())
+	{
+		const float ArmorMitigation = UValdrisFormulaLibrary::CalculateArmorMitigation(GearInventory->GetCurrentEffectiveArmor());
+		DamageAfterArmor *= 1.0f - ArmorMitigation;
+	}
 
-	const float AppliedEngineDamage = UGameplayStatics::ApplyDamage(Target, RawDamage, InstigatorController, DamageCauser, nullptr);
+	const float AppliedEngineDamage = UGameplayStatics::ApplyDamage(Target, DamageAfterArmor, InstigatorController, DamageCauser, nullptr);
 	const float HealthAfter = GetTargetCurrentHealth(Target);
 
 	bool bChangedHealth = (HealthBefore - HealthAfter) > 0.01f;
 
 	if (!bChangedHealth && HealthBefore > 0.0f)
 	{
-		const float NewHealth = FMath::Max(0.0f, HealthBefore - RawDamage);
+		const float NewHealth = FMath::Max(0.0f, HealthBefore - DamageAfterArmor);
 		if (WriteNumericProperty(Target, RelicRewardsInternal::GetCurrentHealthCandidates(), NewHealth))
 		{
 			bChangedHealth = true;
@@ -1632,6 +1647,105 @@ bool URelicChestRewardComponent::TryCollectByActor(AActor* Collector)
 	if (URelicPlayerRewardInventoryComponent* Inv = FRelicRewardHelpers::GetOrCreatePlayerInventory(Collector))
 	{
 		Inv->AddRewards(PotionsReward, FoodReward, MageScrollsReward, FString::Printf(TEXT("%s Tier %d"), *SourceEnemyName, ChestTier));
+	}
+
+	if (Collector->HasAuthority())
+	{
+		UValdrisInventoryComponent* GearInventory = Collector->FindComponentByClass<UValdrisInventoryComponent>();
+		if (!GearInventory)
+		{
+			GearInventory = NewObject<UValdrisInventoryComponent>(Collector, TEXT("ValdrisInventoryRuntime"));
+			if (GearInventory)
+			{
+				GearInventory->RegisterComponent();
+			}
+		}
+		if (GearInventory)
+		{
+			if (!GearInventory->GetActiveWeapon().IsValidItem())
+			{
+				GearInventory->InitializeStarterWarriorLoadout();
+			}
+
+			const int32 TierIndex = FMath::Clamp(ChestTier - 1, 0, 4);
+			static const EValdrisItemTier TierValues[] =
+			{
+				EValdrisItemTier::RustedForge,
+				EValdrisItemTier::TemperedSteel,
+				EValdrisItemTier::AstralAlchemy,
+				EValdrisItemTier::CursedRelic,
+				EValdrisItemTier::RoyalVestige
+			};
+			static const TCHAR* TierNames[] = { TEXT("Grey"), TEXT("Green"), TEXT("Blue"), TEXT("Purple"), TEXT("Gold") };
+
+			const int32 GearRoll = FMath::RandRange(0, 10);
+			const TCHAR* PartName = TEXT("Helm");
+			EValdrisLogicalSlot LogicalSlot = EValdrisLogicalSlot::Helm;
+			EValdrisAttackType AttackType = EValdrisAttackType::Sword;
+			if (GearRoll == 1) { PartName = TEXT("Cuirass"); LogicalSlot = EValdrisLogicalSlot::Cuirass; }
+			else if (GearRoll == 2) { PartName = TEXT("Shoulder"); LogicalSlot = EValdrisLogicalSlot::Shoulders; }
+			else if (GearRoll == 3) { PartName = TEXT("Gauntlet"); LogicalSlot = EValdrisLogicalSlot::Gauntlets; }
+			else if (GearRoll == 4) { PartName = TEXT("Greave"); LogicalSlot = EValdrisLogicalSlot::Greaves; }
+			else if (GearRoll == 5) { PartName = TEXT("Boot"); LogicalSlot = EValdrisLogicalSlot::Boots; }
+			else if (GearRoll == 6) { PartName = TEXT("Cape"); LogicalSlot = EValdrisLogicalSlot::Cape; }
+			else if (GearRoll == 7) { PartName = TEXT("Sword"); LogicalSlot = EValdrisLogicalSlot::WeaponPrimary; AttackType = EValdrisAttackType::Sword; }
+			else if (GearRoll == 8) { PartName = TEXT("Axe"); LogicalSlot = EValdrisLogicalSlot::WeaponPrimary; AttackType = EValdrisAttackType::Axe; }
+			else if (GearRoll == 9) { PartName = TEXT("Mace"); LogicalSlot = EValdrisLogicalSlot::WeaponPrimary; AttackType = EValdrisAttackType::Club; }
+			else if (GearRoll == 10) { PartName = TEXT("Shield"); LogicalSlot = EValdrisLogicalSlot::ShieldOffhand; }
+
+			FValdrisGearItemData GearReward;
+			GearReward.ItemId = FName(*FString::Printf(TEXT("Warrior_%s_%s"), TierNames[TierIndex], PartName));
+			GearReward.DisplayName = FText::FromString(FString::Printf(TEXT("%s Warrior %s"), TierNames[TierIndex], PartName));
+			GearReward.LogicalSlot = LogicalSlot;
+			GearReward.Tier = TierValues[TierIndex];
+			GearReward.AttackType = AttackType;
+			static const float SwordAttackByTier[] = { 18.0f, 32.0f, 39.0f, 44.0f, 58.0f };
+			static const float AxeAttackByTier[] = { 23.0f, 33.0f, 42.0f, 52.0f, 61.0f };
+			static const float ClubAttackByTier[] = { 21.0f, 27.0f, 39.0f, 50.0f, 63.0f };
+			if (LogicalSlot == EValdrisLogicalSlot::WeaponPrimary)
+			{
+				if (AttackType == EValdrisAttackType::Axe)
+				{
+					GearReward.WeaponAtk = AxeAttackByTier[TierIndex];
+				}
+				else if (AttackType == EValdrisAttackType::Club)
+				{
+					GearReward.WeaponAtk = ClubAttackByTier[TierIndex];
+				}
+				else
+				{
+					GearReward.WeaponAtk = SwordAttackByTier[TierIndex];
+				}
+				GearReward.ComboFactor = 1.0f;
+			}
+			else if (LogicalSlot == EValdrisLogicalSlot::ShieldOffhand)
+			{
+				static const float ShieldDefenseByTier[] = { 12.0f, 15.0f, 19.0f, 25.0f, 32.0f };
+				GearReward.ShieldDef = ShieldDefenseByTier[TierIndex];
+			}
+			else
+			{
+				static const float HelmDefenseByTier[] = { 4.0f, 5.0f, 7.0f, 9.0f, 12.0f };
+				static const float CuirassDefenseByTier[] = { 13.0f, 16.0f, 20.0f, 25.0f, 33.0f };
+				static const float ShoulderDefenseByTier[] = { 4.0f, 5.0f, 7.0f, 9.0f, 12.0f };
+				static const float GauntletDefenseByTier[] = { 3.0f, 4.0f, 5.0f, 7.0f, 9.0f };
+				static const float GreaveDefenseByTier[] = { 6.0f, 7.0f, 9.0f, 11.0f, 14.0f };
+				static const float BootDefenseByTier[] = { 4.0f, 5.0f, 6.0f, 7.0f, 9.0f };
+				static const float CapeDefenseByTier[] = { 2.0f, 2.0f, 2.0f, 2.0f, 2.0f };
+				switch (LogicalSlot)
+				{
+				case EValdrisLogicalSlot::Helm: GearReward.ArmorDef = HelmDefenseByTier[TierIndex]; break;
+				case EValdrisLogicalSlot::Cuirass: GearReward.ArmorDef = CuirassDefenseByTier[TierIndex]; break;
+				case EValdrisLogicalSlot::Shoulders: GearReward.ArmorDef = ShoulderDefenseByTier[TierIndex]; break;
+				case EValdrisLogicalSlot::Gauntlets: GearReward.ArmorDef = GauntletDefenseByTier[TierIndex]; break;
+				case EValdrisLogicalSlot::Greaves: GearReward.ArmorDef = GreaveDefenseByTier[TierIndex]; break;
+				case EValdrisLogicalSlot::Boots: GearReward.ArmorDef = BootDefenseByTier[TierIndex]; break;
+				case EValdrisLogicalSlot::Cape: GearReward.ArmorDef = CapeDefenseByTier[TierIndex]; break;
+				default: GearReward.ArmorDef = 0.0f; break;
+				}
+			}
+			GearInventory->AddItemToBackpack(GearReward);
+		}
 	}
 
 	if (ARelicRewardChest* ChestActor = Cast<ARelicRewardChest>(GetOwner()))

@@ -1,0 +1,121 @@
+{
+  "skeleton_attachment_names": {
+    "helm": "head",
+    "chest": "spine_03",
+    "cape": "spine_03",
+    "weapon": "hand_r",
+    "shield": "hand_l",
+    "shoulders": [
+      "clavicle_l",
+      "clavicle_r"
+    ],
+    "gauntlets": [
+      "hand_l",
+      "hand_r"
+    ],
+    "greaves": [
+      "calf_l",
+      "calf_r"
+    ],
+    "boots": [
+      "foot_l",
+      "foot_r"
+    ]
+  },
+  "vfx_anchors": {
+    "Blue_Frost": [
+      {
+        "bone": "head",
+        "offset_cm": [
+          0,
+          0,
+          18
+        ]
+      },
+      {
+        "bone": "clavicle_l",
+        "offset_cm": [
+          0,
+          0,
+          8
+        ]
+      },
+      {
+        "bone": "clavicle_r",
+        "offset_cm": [
+          0,
+          0,
+          8
+        ]
+      },
+      {
+        "bone": "hand_r",
+        "offset_cm": [
+          0,
+          0,
+          12
+        ]
+      }
+    ],
+    "Purple_BlackSmoke": [
+      {
+        "bone": "spine_03",
+        "offset_cm": [
+          0,
+          -12,
+          0
+        ]
+      },
+      {
+        "bone": "clavicle_l",
+        "offset_cm": [
+          0,
+          0,
+          10
+        ]
+      },
+      {
+        "bone": "clavicle_r",
+        "offset_cm": [
+          0,
+          0,
+          10
+        ]
+      }
+    ],
+    "Gold_Fire": [
+      {
+        "bone": "spine_03",
+        "offset_cm": [
+          0,
+          0,
+          14
+        ]
+      },
+      {
+        "bone": "hand_r",
+        "offset_cm": [
+          0,
+          0,
+          20
+        ]
+      },
+      {
+        "bone": "clavicle_l",
+        "offset_cm": [
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "bone": "clavicle_r",
+        "offset_cm": [
+          0,
+          0,
+          12
+        ]
+      }
+    ]
+  }
+}

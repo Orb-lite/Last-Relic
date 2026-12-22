@@ -40,11 +40,14 @@ public:
 	void InitializeStarterWarriorLoadout();
 
 	UFUNCTION(BlueprintCallable, Category = "Valdris|Inventory")
+
 	bool EquipGearItem(const FValdrisGearItemData& ItemData, int32 TargetSubIndex = 0);
 
 	UFUNCTION(BlueprintCallable, Category = "Valdris|Inventory")
-	bool QuickSwapWeapon();
+	bool EquipItemFromBackpack(FName ItemId, int32 TargetSubIndex = 0);
 
+	UFUNCTION(BlueprintCallable, Category = "Valdris|Inventory")
+	bool QuickSwapWeapon();
 	UFUNCTION(BlueprintCallable, Category = "Valdris|Inventory")
 	bool UseVialSlot(int32 VialIndex);
 
@@ -119,7 +122,7 @@ protected:
 	UPROPERTY(ReplicatedUsing = OnRep_InventoryState, VisibleAnywhere, Category = "Valdris|Logic")
 	int32 ActiveWeaponIndex = 0;
 
-	/** 4 Armor Data Slots: [0] Helm, [1] Cuirass, [2] Greaves, [3] Boots */
+	/** 7 armor slots: helm, cuirass, greaves, boots, shoulders, gauntlets, and cape. */
 	UPROPERTY(ReplicatedUsing = OnRep_InventoryState, VisibleAnywhere, Category = "Valdris|Logic")
 	TArray<FValdrisGearItemData> EquippedArmor;
 

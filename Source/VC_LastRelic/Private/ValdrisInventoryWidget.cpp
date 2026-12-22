@@ -388,7 +388,7 @@ void UValdrisInventoryWidget::RefreshAllPanels()
 		const FValdrisGearItemData Shield = BoundInventory->GetEquippedShield();
 		const float RoyalCap = UValdrisFormulaLibrary::GetRoyalVestigeDropCap(Prog) * 100.0f;
 		TXT_LogicalLoadoutList->SetText(FText::FromString(FString::Printf(
-			TEXT("LOGICAL LOADOUT (STATS ONLY)\nActive Weapon: %s (Atk %.0f)\nShield: %s (Def %.0f)\nArmor Def Sum: %.0f | Effective_Armor: %.1f (%.1f%% Mitig)\nRoyal Vestige Drop Cap: %.0f%%"),
+			TEXT("EQUIPPED LOADOUT\nActive Weapon: %s (Atk %.0f)\nShield: %s (Def %.0f)\nArmor Def Sum: %.0f | Effective_Armor: %.1f (%.1f%% Mitig)\nRoyal Vestige Drop Cap: %.0f%%"),
 			ActiveWep.IsValidItem() ? *ActiveWep.DisplayName.ToString() : TEXT("None"),
 			ActiveWep.WeaponAtk,
 			Shield.IsValidItem() ? *Shield.DisplayName.ToString() : TEXT("None"),
@@ -455,7 +455,10 @@ void UValdrisInventoryWidget::HandleEquipCandidateClicked()
 {
 	if (BoundInventory.IsValid() && bHasCandidateItem)
 	{
-		BoundInventory->EquipGearItem(CachedCandidateItem, 0);
+		if (!BoundInventory->EquipItemFromBackpack(CachedCandidateItem.ItemId, 0))
+		{
+			BoundInventory->EquipGearItem(CachedCandidateItem, 0);
+		}
 		RefreshAllPanels();
 		InspectCandidateItem(CachedCandidateItem, 60.0f);
 	}

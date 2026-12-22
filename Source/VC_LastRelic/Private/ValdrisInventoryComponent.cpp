@@ -1,4 +1,6 @@
+
 #include "ValdrisInventoryComponent.h"
+#include "ValdrisEquipmentVisualComponent.h"
 #include "Engine/World.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
@@ -12,11 +14,27 @@ UValdrisInventoryComponent::UValdrisInventoryComponent()
 
 void UValdrisInventoryComponent::BeginPlay()
 {
+
 	Super::BeginPlay();
 	EnsureArraySizes();
 
-	if (GetOwnerRole() == ROLE_Authority && !GetActiveWeapon().IsValidItem())
+	if (AActor* OwnerActor = GetOwner())
 	{
+		if (!OwnerActor->FindComponentByClass<UValdrisEquipmentVisualComponent>())
+		{
+			UValdrisEquipmentVisualComponent* VisualComponent = NewObject<UValdrisEquipmentVisualComponent>(
+				OwnerActor,
+				UValdrisEquipmentVisualComponent::StaticClass(),
+				TEXT("ValdrisEquipmentVisuals")
+			);
+			if (VisualComponent)
+			{
+				VisualComponent->RegisterComponent();
+			}
+		}
+	}
+
+	if (GetOwnerRole() == ROLE_Authority && !GetActiveWeapon().IsValidItem())	{
 		InitializeStarterWarriorLoadout();
 	}
 }
@@ -42,9 +60,10 @@ void UValdrisInventoryComponent::EnsureArraySizes()
 	{
 		EquippedWeapons.SetNum(2);
 	}
-	if (EquippedArmor.Num() != 4)
+
+	if (EquippedArmor.Num() != 7)
 	{
-		EquippedArmor.SetNum(4);
+		EquippedArmor.SetNum(7);
 	}
 	if (VialBelt.Num() != 4)
 	{
@@ -60,7 +79,7 @@ void UValdrisInventoryComponent::InitializeStarterWarriorLoadout()
 {
 	EnsureArraySizes();
 
-	// Todos inician como Warrior: cuchillo de hierro, harapos y 2 viales menores.
+	// Every character starts with a knife, ragged clothes, and two minor vials.
 	FValdrisGearItemData IronKnife;
 	IronKnife.ItemId = FName(TEXT("Starter_IronKnife"));
 	IronKnife.DisplayName = FText::FromString(TEXT("Iron Knife"));
@@ -71,14 +90,8 @@ void UValdrisInventoryComponent::InitializeStarterWarriorLoadout()
 	IronKnife.ComboFactor = 1.0f;
 	EquippedWeapons[0] = IronKnife;
 
-	FValdrisGearItemData RagsCuirass;
-	RagsCuirass.ItemId = FName(TEXT("Starter_WarriorRags"));
-	RagsCuirass.DisplayName = FText::FromString(TEXT("Tattered Warrior Rags"));
-	RagsCuirass.LogicalSlot = EValdrisLogicalSlot::Cuirass;
-	RagsCuirass.Tier = EValdrisItemTier::RustedForge;
-	RagsCuirass.ArmorDef = 8.0f;
-	EquippedArmor[1] = RagsCuirass;
 
+	// The base character begins with no armor; armor pieces come from loot.
 	FValdrisGearItemData MinorVial;
 	MinorVial.ItemId = FName(TEXT("Starter_MinorCrimsonVial"));
 	MinorVial.DisplayName = FText::FromString(TEXT("Starter Minor Crimson Vial"));
@@ -115,10 +128,14 @@ bool UValdrisInventoryComponent::EquipGearItem(const FValdrisGearItemData& ItemD
 		EquippedShield = ItemData;
 		break;
 
+
 	case EValdrisLogicalSlot::Helm:
 	case EValdrisLogicalSlot::Cuirass:
 	case EValdrisLogicalSlot::Greaves:
 	case EValdrisLogicalSlot::Boots:
+	case EValdrisLogicalSlot::Shoulders:
+	case EValdrisLogicalSlot::Gauntlets:
+	case EValdrisLogicalSlot::Cape:
 	{
 		const int32 ArmorIdx = ArmorSlotToIndex(ItemData.LogicalSlot);
 		if (ArmorIdx == INDEX_NONE)
@@ -141,6 +158,82 @@ bool UValdrisInventoryComponent::EquipGearItem(const FValdrisGearItemData& ItemD
 		return false;
 	}
 
+
+	OnInventoryChanged.Broadcast();
+	return true;
+}
+
+bool UValdrisInventoryComponent::EquipItemFromBackpack(FName ItemId, int32 TargetSubIndex)
+{
+	const int32 BackpackIndex = BackpackItems.IndexOfByPredicate([ItemId](const FValdrisGearItemData& Item)
+	{
+		return Item.ItemId == ItemId;
+	});
+	if (!BackpackItems.IsValidIndex(BackpackIndex))
+	{
+		return false;
+	}
+
+	EnsureArraySizes();
+	const FValdrisGearItemData ItemToEquip = BackpackItems[BackpackIndex];
+	FValdrisGearItemData PreviousItem;
+	switch (ItemToEquip.LogicalSlot)
+	{
+	case EValdrisLogicalSlot::WeaponPrimary:
+	case EValdrisLogicalSlot::WeaponSecondary:
+	{
+		const int32 SlotIndex = ItemToEquip.LogicalSlot == EValdrisLogicalSlot::WeaponSecondary
+			? 1
+			: FMath::Clamp(TargetSubIndex, 0, 1);
+		PreviousItem = EquippedWeapons[SlotIndex];
+		break;
+	}
+	case EValdrisLogicalSlot::ShieldOffhand:
+		PreviousItem = EquippedShield;
+		break;
+	case EValdrisLogicalSlot::Helm:
+	case EValdrisLogicalSlot::Cuirass:
+	case EValdrisLogicalSlot::Greaves:
+	case EValdrisLogicalSlot::Boots:
+	case EValdrisLogicalSlot::Shoulders:
+	case EValdrisLogicalSlot::Gauntlets:
+	case EValdrisLogicalSlot::Cape:
+	{
+		const int32 ArmorIndex = ArmorSlotToIndex(ItemToEquip.LogicalSlot);
+		if (!EquippedArmor.IsValidIndex(ArmorIndex))
+		{
+			return false;
+		}
+		PreviousItem = EquippedArmor[ArmorIndex];
+		break;
+	}
+	case EValdrisLogicalSlot::VialBelt:
+	{
+		const int32 VialIndex = FMath::Clamp(TargetSubIndex, 0, 3);
+		PreviousItem = VialBelt[VialIndex];
+		break;
+	}
+	case EValdrisLogicalSlot::EtherSeal:
+	{
+		const int32 SealIndex = FMath::Clamp(TargetSubIndex, 0, 2);
+		PreviousItem = EquippedEtherSeals[SealIndex];
+		break;
+	}
+	default:
+		return false;
+	}
+
+	BackpackItems.RemoveAt(BackpackIndex);
+	if (!EquipGearItem(ItemToEquip, TargetSubIndex))
+	{
+		BackpackItems.Insert(ItemToEquip, FMath::Clamp(BackpackIndex, 0, BackpackItems.Num()));
+		return false;
+	}
+
+	if (PreviousItem.IsValidItem())
+	{
+		BackpackItems.Add(PreviousItem);
+	}
 	OnInventoryChanged.Broadcast();
 	return true;
 }
@@ -372,7 +465,10 @@ int32 UValdrisInventoryComponent::ArmorSlotToIndex(EValdrisLogicalSlot Slot) con
 	case EValdrisLogicalSlot::Helm:		return 0;
 	case EValdrisLogicalSlot::Cuirass:	return 1;
 	case EValdrisLogicalSlot::Greaves:	return 2;
-	case EValdrisLogicalSlot::Boots:	return 3;
+	case EValdrisLogicalSlot::Boots:		return 3;
+	case EValdrisLogicalSlot::Shoulders:	return 4;
+	case EValdrisLogicalSlot::Gauntlets:	return 5;
+	case EValdrisLogicalSlot::Cape:		return 6;
 	default:							return INDEX_NONE;
 	}
 }
